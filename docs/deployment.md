@@ -28,7 +28,7 @@ Create a separate `azd env new` environment. Keep values only in the ignored `.a
 
 ## Provision from the repository root
 
-For **each** phase inspect `azd provision --preview` privately before `azd provision --no-state`. Preview alone may skip hooks. The actual provision runs [preflight](../infra/preflight.py) to match the active context, require owner-approved inputs and check the ARM what-if result. Stop on missing or incomplete previews, unexpected deletions, changes outside the selected group, or any unapproved location. The managed environment requests a second platform-owned group `rg-post-hub-<environment>-platform-<token>`; confirm its actual name. Never weaken checks to work around provider limitations.
+For **each** phase inspect `azd provision --preview` privately before `azd provision --no-state`. Preview alone may skip hooks. The actual provision runs [preflight](../infra/preflight.py) to match the active context, require owner-approved inputs and check the ARM what-if result. Stop on missing or incomplete previews, unexpected deletions, changes outside the selected group, or any unapproved location. The template names a second platform-owned group `rg-post-hub-<environment>-platform-<token>`. A consumption-only environment did not create it in the rehearsal; if it appears, confirm its actual name. Never weaken checks to work around provider limitations.
 
 1. **Bootstrap.** Provision the group, budget, consumption environment, Basic registry, pull identity and single-tenant registration. No app listener is created. Verify the service principal requires assignment, the only role is user-only `Presenter`, only ID-token issuance is enabled, no client secret exists, and only the generated web callback and local loopback redirect are registered. Check that the notification recipients resolve. Assign presenters individually through the approved administrator process, never to a group or application.
 2. **Build the image.** Run the command below with `ENV_NAME` set to the selected environment name. The helper checks that the registry belongs to this environment and submits only the tracked backend package and build inputs to the registry. It prints the resulting digest. Record `HUB_IMAGE_DIGEST` in the private environment.
@@ -46,7 +46,7 @@ Rehearse the [local flow and hosted identity mapping](../src/backends/README.md#
 
 | Check | Expected result |
 | --- | --- |
-| Anonymous direct page, asset, fixture path and `/api/catalog` | Authentication challenge or denial before routing; no hub bytes |
+| Anonymous direct page, asset, fixture path and `/api/catalog` | Authentication challenge or denial before routing; no hub bytes. Browser navigation is redirected to Microsoft sign-in. Other clients receive a 401 with a `Bearer` challenge. |
 | Personal, wrong-directory, unassigned and application-only identities | No access even with a direct API request |
 | Individually assigned Presenter | Local and hosted sign-in succeed. The host returns `{"demos":[]}` with `Cache-Control: no-store`; verify mapped claims privately. |
 | Sign-out and cross-site submission | Same-origin sign-out invalidates access. A new direct request must reauthenticate. Cross-site mutations are refused. |
