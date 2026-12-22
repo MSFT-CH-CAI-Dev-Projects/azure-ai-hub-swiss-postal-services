@@ -9,6 +9,10 @@ __pycache__/
 .venv/
 dist/
 build/
+.openapi.json
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
 
 # OS and editor files
 .DS_Store

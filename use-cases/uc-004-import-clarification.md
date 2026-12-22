@@ -184,6 +184,7 @@ The specialist confirms P1 on both pages and checks zero shipping. The unit and 
 
 ## Implementation links
 
+- [Approved implementation plan](../docs/implementation/uc-004-import-clarification.md) · [Parent issue #2](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/2)
 - [Workshop 01, idea 2](../workshops/2026-12-22-swiss-postal-ai/opportunities.md#2-import-clarification) · [Workshop 02, idea 04](../workshops/2026-12-22-postal-envisioning/README.md).
 
 ### Process and rules

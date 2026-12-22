@@ -1,10 +1,10 @@
 # Implementation plan: Hub foundation
 
-**Status:** Draft
+**Status:** Approved
 
 **Spec:** [Hub requirements](../hub-requirements.md) and [profile](../hub-profile.md)
 
-**Parent issue:** Create after plan approval, with scope `hub`.
+**Parent issue:** [#1 Hub foundation](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1)
 
 **Hub requirements:** [HUB-001 through HUB-016](../hub-requirements.md#overview). The foundation provides the common controls. Live AI verification belongs to the first demo.
 
@@ -72,14 +72,16 @@ No model calls in the foundation. Define shared types for language, perspective,
 
 | # | Work package | Done when | Issue |
 | --- | --- | --- | --- |
-| 1 | Toolchains and pull request checks | Locked frontend and backend builds, lint, type checks, tests and contract generation run on GitHub-hosted runners with read-only permissions and no Azure access. | Pending |
-| 2 | Protected host and release catalog | Server checks precede all routes, both identity adapters pass contract and denial tests, and missing configuration fails closed. | Pending |
-| 3 | Azure deployment and identity rehearsal | Bicep and `azd` automate registration, budget notification, protected deployment and teardown. CI compiles and lints templates and rejects bad group names and locations. Verify live local and hosted sign-in and direct denial before building the workspace. | Pending |
-| 4 | Shell and design system | Shared tokens documented in `docs/design-system.md`, landing and empty state, translated labels, language and theme controls, notices and Swiss formatting pass keyboard and visual review. | Pending |
-| 5 | Perspective and review components | Single indicator or switch, linked evidence, loading, error, missing and review states pass synthetic tests; no test routes in the build. | Pending |
-| 6 | Verification and handover | Run the checks below, document build, run, test and recovery commands, post sanitised evidence to the parent issue and request sign-off. | Pending |
+| 1 | Toolchains and pull request checks | Locked frontend and backend builds, lint, type checks, tests and contract generation run on GitHub-hosted runners with read-only permissions and no Azure access. | [#3](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/3) |
+| 2 | Protected host and release catalog | Server checks precede all routes, both identity adapters pass contract and denial tests, and missing configuration fails closed. | [#4](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/4) |
+| 3 | Azure deployment and identity rehearsal | Bicep and `azd` automate registration, budget notification, protected deployment and teardown. CI compiles and lints templates and rejects bad group names and locations. Verify live local and hosted sign-in and direct denial before building the workspace. | [#5](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/5) |
+| 4 | Shell and design system | Shared tokens documented in `docs/design-system.md`, landing and empty state, translated labels, language and theme controls, notices and Swiss formatting pass keyboard and visual review. | [#6](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/6) |
+| 5 | Perspective and review components | Single indicator or switch, linked evidence, loading, error, missing and review states pass synthetic tests; no test routes in the build. | [#7](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/7) |
+| 6 | Verification and handover | Run the checks below, document build, run, test and recovery commands, post sanitised evidence to the parent issue and request sign-off. | [#8](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/8) |
 
 ## Verification
+
+For package 1, run the [backend](../../src/backends/README.md#shared-hub-toolchain) and [frontend](../../src/frontends/README.md#shared-hub-toolchain) commands from the repository checkout. The [pull request workflow](../../.github/workflows/checks.yml) also rejects stale generated types. These checks require neither an Azure account nor a running hub.
 
 | Acceptance criterion | How we check |
 | --- | --- |

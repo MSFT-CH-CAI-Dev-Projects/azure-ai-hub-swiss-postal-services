@@ -1,0 +1,13 @@
+{
+	"files": {
+		"includes": [
+			"src/**",
+			"tests/**",
+			"*.ts",
+			"*.json",
+			"!!src/generated",
+			"!!.openapi.json",
+			"!!package-lock.json"
+		]
+	}
+}
