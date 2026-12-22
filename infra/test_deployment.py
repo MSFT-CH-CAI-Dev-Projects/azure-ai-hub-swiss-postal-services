@@ -110,6 +110,17 @@ def test_compiled_release_cannot_open_ingress_before_authentication():
     gate = host["gate"]["properties"]["template"]["outputs"]["protected"]["value"]
     assert "fail(" in gate and "excludedPaths" in gate and "openIdIssuer" in gate
     auth = host["auth"]["properties"]
+    container = host["app"]["properties"]["template"]["containers"][0]
+    env = {entry["name"]: entry["value"] for entry in container["env"]}
+    registration = auth["identityProviders"]["azureActiveDirectory"]["registration"]
+    assert (
+        env["HUB_CLIENT_ID"] == registration["clientId"] == "[parameters('clientId')]"
+    )
+    assert env["AZURE_TENANT_ID"] == "[tenant().tenantId]"
+    assert "AZURE_CLIENT_ID" not in env
+    assert ".env, 'HUB_CLIENT_ID', parameters('clientId')" in gate
+    assert ".env, 'AZURE_TENANT_ID', tenant().tenantId" in gate
+    assert ".env, 'HUB_AUTH_MODE', 'container-apps'" in gate
     assert auth["platform"]["enabled"]
     assert auth["globalValidation"] == {
         "unauthenticatedClientAction": "RedirectToLoginPage",

@@ -68,9 +68,7 @@ class PresenterGate(BaseHTTPMiddleware):
                 return result
             identity = result
         else:
-            principal = ingress_identity(
-                request.headers.getlist("x-ms-client-principal")
-            )
+            principal = ingress_identity(request.headers)
             if principal is None:
                 return Response(status_code=401)
             identity = principal
