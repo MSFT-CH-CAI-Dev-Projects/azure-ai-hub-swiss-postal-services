@@ -1,0 +1,100 @@
+# Implementation plan: Hub foundation
+
+**Status:** Draft
+
+**Spec:** [Hub requirements](../hub-requirements.md) and [profile](../hub-profile.md)
+
+**Parent issue:** Create after plan approval, with scope `hub`.
+
+**Hub requirements:** [HUB-001 through HUB-016](../hub-requirements.md#overview). The foundation provides the common controls. Live AI verification belongs to the first demo.
+
+**Decisions:** [0001–0007](../decisions/README.md#decision-log)
+
+## Summary
+
+Build a presenter-only application with a shared landing page, language and theme controls, protected API and repeatable Azure deployment. Start with an honest empty catalog; a scoped demo is not a working demo. The foundation needs no AI resources.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    P["Presenter"] --> G["New: Container Apps authentication"]
+    G <--> E["Existing: demo tenant, new app registration"]
+    G --> R["New: FastAPI Presenter check"]
+    R --> U["New: compiled React hub"]
+    R --> A["New: same-origin catalog API"]
+    A --> C["New: packaged release manifest"]
+    I["New: private registry"] --> H["New: Container App revision"]
+    H --> R
+```
+
+One image serves the frontend and API. Use a single-tenant registration, require assignment and grant `Presenter` to individual people only. Restrict issuer and audience at ingress. Require the validated user identity and role before serving any page, document, static file or API. Only trust identity metadata supplied by the configured authentication layer, never browser claims. No alternate backend listener or unauthenticated startup window. Use transport-level health probes, not an anonymous application route.
+
+Use one authorisation policy with two trusted inputs: [Container Apps user claims](https://learn.microsoft.com/en-us/azure/container-apps/authentication#access-user-claims-in-application-code) in Azure and the verified result of an [MSAL Python](https://learn.microsoft.com/en-us/entra/msal/python/getting-started/acquiring-tokens) interactive user flow with a registered loopback redirect locally. Local requests must never accept identity headers. Test both adapters against the same user and role matrix; verify the actual role mapping at ingress before releasing the shell. Do not serve Vite directly. Test substitutes belong to isolated tests, not a runtime switch. Reject cross-site mutations and clear the open case on logout.
+
+## Azure services
+
+Microsoft Learn and read-only Azure provider metadata checked **22 December 2026**. The regional checks establish advertised support, not successful deployment. Resolve the location from `AZURE_LOCATION` and compare with [0005](../decisions/0005-region.md).
+
+| Service | Purpose | Region and availability | Authentication |
+| --- | --- | --- | --- |
+| [Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/scale-app) | One HTTP-scaled app, minimum zero replicas, warm up before presenting | App and environment listed in Switzerland North | [Entra ingress](https://learn.microsoft.com/en-us/azure/container-apps/authentication-entra) plus [server-side role checks](https://learn.microsoft.com/en-us/entra/identity-platform/howto-add-app-roles-in-apps) |
+| [Container Registry](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull) | Store the release image by digest | Switzerland North listed | Admin disabled; dedicated user-assigned identity for image pulls only |
+| [Managed identities](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity) | Separate image pull and application service permissions | User-assigned identity listed in Switzerland North | App's system identity for downstream inference when enabled |
+| [Key Vault reference](https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets) | Browser sign-in credential for the server-directed flow | Switzerland North listed | Read only the required secret using managed identity; no value in Bicep, parameter files, repository or logs |
+| [Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/what-is-access-management) | Sign-in and individual assignments | Tenant service, not a regional workload | Directory administrator approves registration; keep identifiers out of public artefacts |
+
+Stable Bicep references checked on the same date: [resource groups](https://learn.microsoft.com/en-us/azure/templates/microsoft.resources/resourcegroups) `2025-04-01`; [environment](https://learn.microsoft.com/en-us/azure/templates/microsoft.app/managedenvironments), [app](https://learn.microsoft.com/en-us/azure/templates/microsoft.app/containerapps) and [auth configuration](https://learn.microsoft.com/en-us/azure/templates/microsoft.app/containerapps/authconfigs) `2026-07-01`; [registry](https://learn.microsoft.com/en-us/azure/templates/microsoft.containerregistry/registries) `2026-11-01`; [identity](https://learn.microsoft.com/en-us/azure/templates/microsoft.managedidentity/userassignedidentities) `2024-11-30`; [role assignments](https://learn.microsoft.com/en-us/azure/templates/microsoft.authorization/roleassignments) `2022-04-01`; optional [vault](https://learn.microsoft.com/en-us/azure/templates/microsoft.keyvault/vaults) `2026-05-15`. Prefer verified modules and check the emitted schemas at build time.
+
+Provision with Bicep and `azd`: validate configuration, create registry and pull identity, publish the image, then deploy the protected revision. If authentication configuration is incomplete, serve no hub content. Preview all groups and reject anything outside `rg-post-hub-` plus a non-empty environment suffix.
+
+Additional references checked 22 December 2026: declare the [application](https://learn.microsoft.com/en-us/graph/templates/bicep/reference/applications?view=graph-bicep-1.0), redirect addresses, user-only role and [assignment-required service principal](https://learn.microsoft.com/en-us/graph/templates/bicep/reference/serviceprincipals?view=graph-bicep-1.0) via Microsoft Graph Bicep. Directory permissions are prerequisites, not portal setup per deployment. A private, idempotent provisioning step uses [Graph credential creation](https://learn.microsoft.com/en-us/graph/api/application-addpassword?view=graph-rest-1.0) only when needed, transferring the generated value directly to the vault in memory. Verify rotation before removing the previous credential. Keep individual onboarding manual and outside CI. Configure a [budget notification](https://learn.microsoft.com/en-us/azure/templates/microsoft.consumption/budgets) (`2026-06-01`) at resource group scope after the owner sets a budget; this is an alert, not a hard spending cap.
+
+## Data and contracts
+
+- **Synthetic fixtures:** Isolated component tests in `data/synthetic/shared/` with a generation note. Include a reviewable finding, missing evidence and two fictional perspectives. Never publish a test route.
+- **API:** `GET /api/catalog` returns `{ "demos": [] }` initially. Released entries contain a stable use case ID, localised title key, same-origin route and supported perspective IDs. Build the manifest from explicitly released demos; verify each entry against the catalog. No customer, tenant or presenter identifiers.
+- **Stored data:** Language, theme and open review stay in browser memory for the session, not a replica. Do not cache protected responses publicly. No saved interactions, analytics or content logging. Check platform diagnostic settings separately.
+
+## AI design
+
+No model calls in the foundation. Define shared types for language, perspective, reviewing role, review status, source references and unavailable evidence. Require later demos to validate these server-side. Keep generated text visually separate from rules and allow review, edit, accept and reject. A missing source cannot silently become a supported finding.
+
+## Evaluation
+
+| Case | Expected result | How we check |
+| --- | --- | --- |
+| Empty and populated test manifests | No fake live demos; released entries open the right route | Component and contract tests with a test-only manifest |
+| Review in progress | Theme changes preserve drafts; switching perspective keeps the case and language but updates role and evidence | Keyboard test across both themes and all four languages |
+| No permission | Neither hub content nor fixture bytes returned | Check anonymous, unassigned, wrong-tenant and app-only requests separately from an assigned presenter |
+
+## Work packages
+
+| # | Work package | Done when | Issue |
+| --- | --- | --- | --- |
+| 1 | Toolchains and pull request checks | Locked frontend and backend builds, lint, type checks, tests and contract generation run on GitHub-hosted runners with read-only permissions and no Azure access. | Pending |
+| 2 | Protected host and release catalog | Server checks precede all routes, both identity adapters pass contract and denial tests, and missing configuration fails closed. | Pending |
+| 3 | Azure deployment and identity rehearsal | Bicep and `azd` automate registration, budget notification, protected deployment and teardown. CI compiles and lints templates and rejects bad group names and locations. Verify live local and hosted sign-in and direct denial before building the workspace. | Pending |
+| 4 | Shell and design system | Shared tokens documented in `docs/design-system.md`, landing and empty state, translated labels, language and theme controls, notices and Swiss formatting pass keyboard and visual review. | Pending |
+| 5 | Perspective and review components | Single indicator or switch, linked evidence, loading, error, missing and review states pass synthetic tests; no test routes in the build. | Pending |
+| 6 | Verification and handover | Run the checks below, document build, run, test and recovery commands, post sanitised evidence to the parent issue and request sign-off. | Pending |
+
+## Verification
+
+| Acceptance criterion | How we check |
+| --- | --- |
+| HUB-001–004 | Inspect generation notes, notices, labels, reviewer actions and source navigation in isolated tests. Defer claims about real AI results until UC-004 verification. |
+| HUB-005–006, HUB-009 | Exercise German by default, French, Italian and English with the same case. Check dates, times, amounts, perspective labels, icons and role changes. |
+| HUB-007–008, HUB-014 | Inspect both themes at 390 and 1440 pixels, contrast, focus, keyboard, reduced motion, long labels and automated accessibility results. Verify no state loss or extra network calls on a theme change. |
+| HUB-010–011 | Verify the live empty state, direct page, asset and API access matrix, sign-out and cold start. Recheck the first released route with UC-004. |
+| HUB-012–013, HUB-015–016 | Review generated deployment and permissions. From clean configuration deploy, repeat without unintended changes, check a second environment name, verify region and group names, then tear down the disposable environment. |
+
+At foundation sign-off, only mark HUB-007–009 and HUB-011–015 Implemented where the full check has evidence. Keep HUB-001–006, HUB-010 and HUB-016 Agreed until a real demo verifies the end-to-end data, AI, language, perspective, release and processing paths. Verify those in UC-004, with the multi-perspective switch tested separately in the shared component suite.
+
+## Risks
+
+Cold starts can disrupt a presentation. Rehearse with a signed-in presenter and measure the first load. Idle hosting does not eliminate registry or other resource costs. If the trusted role is unavailable, block access and resolve the integration rather than bypassing it.
+
+## Open points
+
+Before provisioning, confirm the [operating limits](../hub-requirements.md#open-questions), registration permissions, redirect automation, sign-in credential lifecycle and diagnostic retention. Do not create paid resources or record user activity as part of plan approval.

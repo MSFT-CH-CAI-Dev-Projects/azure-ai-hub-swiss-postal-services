@@ -1,8 +1,8 @@
 # Hub profile
 
-**Status:** Not configured
+**Status:** Configured
 
-Discovery is in progress. The [first workshop](../workshops/2026-12-22-swiss-postal-ai/README.md) suggests workflows, not agreed perspectives. Complete the `setup-hub` review before creating specifications, fixtures or code. Confirm the rules, domain primer and remaining design choices then.
+The [envisioning workshop](../workshops/2026-12-22-postal-envisioning/README.md) selects the first workflows. This profile and the [hub requirements](hub-requirements.md) describe the demonstration, not operational policy. See the [primer](domain-primer.md) for industry context.
 
 ## Identity
 
@@ -11,13 +11,26 @@ Discovery is in progress. The [first workshop](../workshops/2026-12-22-swiss-pos
 | Hub name | Azure AI Demo Hub for Swiss Postal Services |
 | Industry | Postal services and logistics |
 | Country or region | Switzerland (not an Azure deployment region decision) |
+| Preferred Azure location | Switzerland North for hosting and demo processing. Check each service and deployment type separately under [HUB-016](hub-requirements.md#hub-016-processing-locations). |
 | Audience | Software engineers, data scientists, product managers and technical and business stakeholders |
-| Domain primer | Not written |
+| Domain primer | [Swiss postal services](domain-primer.md), draft for review |
 | Purpose statement | Explore current Azure AI and machine learning capabilities through credible postal workflows, showing both the potential and the limits of each approach. |
 
 ## Perspectives
 
-Deferred until we select workflows. For each perspective record a stable ID, name, represented users, reviewing roles, accent token and label in each supported language. The audience, sign-in role and visual theme are not workflow perspectives.
+These describe whose work is on screen, not who signs in. A voice caller is a simulated participant, not a separate login or reviewer.
+
+| ID | Name | Who it represents | Typical reviewing roles | Accent |
+| --- | --- | --- | --- | --- |
+| `operations` | Operations | Teams planning and running the parcel network | Incident lead, maintenance engineer, parcel planner | `--persp-a` |
+| `service` | Service | Teams resolving consignment and document exceptions | Clearance specialist, service agent | `--persp-b` |
+
+| Language | Operations | Service |
+| --- | --- | --- |
+| German | Betrieb | Kundenservice |
+| French | Exploitation | Service à la clientèle |
+| Italian | Esercizio | Servizio clienti |
+| English | Operations | Service |
 
 ## Languages and formats
 
@@ -35,11 +48,12 @@ Deferred until we select workflows. For each perspective record a stable ID, nam
 
 | Setting | Value |
 | --- | --- |
-| Data protection law and sector rules | Review Swiss data protection, postal confidentiality and applicable sector rules during setup. |
-| Preferred official sources | Confirm during setup; see the [workshop evidence](../workshops/2026-12-22-swiss-postal-ai/evidence.md). |
+| Data protection law | Swiss Federal Act on Data Protection (FADP; DSG, LPD). |
+| Sector rules to respect | Postal Services Act and Ordinance, postal confidentiality, universal service and applicable customs procedures. Check current scope per workflow; never infer permissions from public examples. |
+| Preferred official sources | Fedlex, Federal Data Protection and Information Commissioner, Federal Office of Communications, PostCom, Federal Office for Customs and Border Security and published operator procedures. See [primer sources](domain-primer.md#sources). |
 | Data that must never appear, even de-identified | Real records, personal or customer data, mail contents, labels, tracking histories, recordings, staff data or non-public operational information. Fabricate all demo inputs. |
 | Real organizations that must not be named in fixtures | Use fictional organisations only. Public sources may be attributed in research. |
-| Decisions AI must never make on its own | No operational decisions. A qualified person reviews all suggestions. Confirm workflow-specific exclusions during setup. |
+| Decisions AI must never make on its own | No dispatch, staffing, maintenance release, safety decision, customs valuation or clearance, delivery or loss determination, liability, compensation, employee evaluation or external communication. The assigned specialist reviews every proposal; the hub never acts on live systems. |
 | Demo disclaimer | Synthetic data only. Not for production use or operational decisions. |
 
 ## Access and work tracking
@@ -54,5 +68,5 @@ Deferred until we select workflows. For each perspective record a stable ID, nam
 | Setting | Value |
 | --- | --- |
 | Character | [HUB-014](hub-requirements.md#hub-014-presentation-theme-switch): standard Azure and a Swiss Post-inspired presentation mode instead of a light/dark switch. Use an original Swiss postal treatment with yellow surfaces, dark type and clear navigation. No third-party logos, copied assets or suggestion of an official service. |
-| Signature accent and perspective accents | Final tokens and accessible contrast pairs to be confirmed during setup; theme and perspective must remain independent. |
-| Imagery theme and UI density priority | Choose with the first workflows. |
+| Signature accent and perspective accents | `--signature` Swiss red `#DA291C`; `--persp-a` teal `#00695C`; `--persp-b` violet `#5C2D91`. Keep perspective independent of theme. Use dark text on postal yellow, not yellow text on white. |
+| Imagery theme and UI density priority | Alpine delivery routes, unbranded parcels and sorting equipment. Keep event times, quantities, confidence ranges and source fields readable side by side. |

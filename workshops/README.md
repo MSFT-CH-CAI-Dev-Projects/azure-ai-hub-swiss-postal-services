@@ -2,6 +2,7 @@
 
 **English** · [Deutsch](README.de.md)
 
+- [22 December 2026 · Workshop 02: Postal envisioning](2026-12-22-postal-envisioning/README.md) — all 20 ideas, demo potential and the first five drafts.
 - [22 December 2026 · Swiss postal AI opportunities](2026-12-22-swiss-postal-ai/README.md) — public evidence, ten ranked hypotheses and a review of reusable demo patterns.
 
 Use one folder per session, named `YYYY-MM-DD-topic/`. Keep sketches, ideas, draft diagrams, and synthetic throwaway examples together. Publish workshop materials in English and Swiss Standard German. Pair each `name.md` with `name.de.md` and update both together. Do not include real records or identifiable workshop material.

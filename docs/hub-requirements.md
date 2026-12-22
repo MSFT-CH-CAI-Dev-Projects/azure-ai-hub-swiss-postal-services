@@ -9,26 +9,26 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Profile values.** Requirements refer to the values in the [hub profile](hub-profile.md), such as the languages, formats, and who may sign in, instead of repeating them.
 - **Enforced in.** Each requirement names the Copilot instructions that make agents respect it. When a requirement changes, update those files in the same pull request.
 
-The `setup-hub` skill walks through the remaining Proposed requirements with the product owner and sets each confirmed one to Agreed.
-
 ## Overview
 
 | ID | Requirement | Category | Status |
 | --- | --- | --- | --- |
-| [HUB-001](#hub-001-synthetic-data-only) | Synthetic data only | Data and privacy | Proposed |
-| [HUB-002](#hub-002-demo-notice-on-every-screen) | Demo notice on every screen | Data and privacy | Proposed |
-| [HUB-003](#hub-003-ai-output-is-decision-support) | AI output is decision support | AI behaviour | Proposed |
-| [HUB-004](#hub-004-source-linked-ai-findings) | Source-linked AI findings | AI behaviour | Proposed |
-| [HUB-005](#hub-005-supported-languages) | Supported languages | Languages and perspectives | Proposed |
-| [HUB-006](#hub-006-visible-perspective) | Visible perspective | Languages and perspectives | Proposed |
-| [HUB-007](#hub-007-deliberately-designed-ui) | Deliberately designed UI | User experience | Proposed |
-| [HUB-008](#hub-008-accessibility) | Accessibility | User experience | Proposed |
-| [HUB-009](#hub-009-local-formats) | Local formats | User experience | Proposed |
-| [HUB-010](#hub-010-one-hub-with-a-landing-page) | One hub with a landing page | User experience | Proposed |
-| [HUB-011](#hub-011-restricted-sign-in) | Restricted sign-in | Access and security | Proposed |
-| [HUB-012](#hub-012-no-secrets-identity-based-access-to-azure) | No secrets, identity-based access to Azure | Access and security | Proposed |
-| [HUB-013](#hub-013-reproducible-deployment) | Reproducible deployment | Azure and operations | Proposed |
+| [HUB-001](#hub-001-synthetic-data-only) | Synthetic data only | Data and privacy | Agreed |
+| [HUB-002](#hub-002-demo-notice-on-every-screen) | Demo notice on every screen | Data and privacy | Agreed |
+| [HUB-003](#hub-003-ai-output-is-decision-support) | AI output is decision support | AI behaviour | Agreed |
+| [HUB-004](#hub-004-source-linked-ai-findings) | Source-linked AI findings | AI behaviour | Agreed |
+| [HUB-005](#hub-005-supported-languages) | Supported languages | Languages and perspectives | Agreed |
+| [HUB-006](#hub-006-visible-perspective) | Visible perspective | Languages and perspectives | Agreed |
+| [HUB-007](#hub-007-deliberately-designed-ui) | Deliberately designed UI | User experience | Agreed |
+| [HUB-008](#hub-008-accessibility) | Accessibility | User experience | Agreed |
+| [HUB-009](#hub-009-local-formats) | Local formats | User experience | Agreed |
+| [HUB-010](#hub-010-one-hub-with-a-landing-page) | One hub with a landing page | User experience | Agreed |
+| [HUB-011](#hub-011-restricted-sign-in) | Restricted sign-in | Access and security | Agreed |
+| [HUB-012](#hub-012-no-secrets-identity-based-access-to-azure) | No secrets, identity-based access to Azure | Access and security | Agreed |
+| [HUB-013](#hub-013-reproducible-deployment) | Reproducible deployment | Azure and operations | Agreed |
 | [HUB-014](#hub-014-presentation-theme-switch) | Presentation theme switch | User experience | Agreed |
+| [HUB-015](#hub-015-azure-resource-group-names) | Azure resource group names | Azure and operations | Agreed |
+| [HUB-016](#hub-016-processing-locations) | Processing locations | Azure and operations | Agreed |
 
 ## Data and privacy
 
@@ -37,7 +37,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** The hub uses fabricated data only. It contains none of the data listed under "Data that must never appear" in the hub profile, even if de-identified, and no content copied from production systems. Fixtures use fictional organisation names, never the real organisations listed in the profile.
 - **Why:** Keeps the demos clear of personal data under the data protection law named in the hub profile, and lets presenters show them to any audience.
 - **How we check:** Every fixture folder in `data/synthetic/` has a README that explains how its data was made. Pull request reviews check new fixtures.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md` (Non-negotiable rules), `.github/instructions/synthetic-data.instructions.md`
 
 ### HUB-002: Demo notice on every screen
@@ -45,7 +45,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** Every demo screen shows a visible "Synthetic demo data" notice. The hub shows the demo disclaimer from the hub profile.
 - **Why:** The audience must never mistake a demo for a real system or real data.
 - **How we check:** Screenshots of every demo screen in each language show the notice.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
 
 ## AI behaviour
@@ -55,7 +55,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** The hub presents AI output as decision support that a qualified person reviews. Generated content is labelled as AI-generated, names the reviewing role for the current perspective (one of the typical reviewing roles in the hub profile), and offers an explicit step to review, edit, accept, or reject it. AI output is never presented as one of the protected decisions listed in the hub profile.
 - **Why:** The demos must be credible and safe for the audience, and each use case spec names what the AI must never decide.
 - **How we check:** Every AI result on every screen has the label, the reviewer role, and the review step.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md` (Non-negotiable rules), `.github/instructions/frontend.instructions.md`
 
 ### HUB-004: Source-linked AI findings
@@ -63,7 +63,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** Every AI finding links to the place in the input it is based on, such as a page, a field, or a passage. Missing information is shown as missing and never filled in by guessing.
 - **Why:** Reviewers can only trust and check a finding they can trace. Every use case's acceptance criteria require this.
 - **How we check:** In each demo, open the source of every finding for the synthetic cases, including the case where the AI must find nothing.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/instructions/use-cases.instructions.md`, `.github/instructions/frontend.instructions.md`, `use-cases/_template.md` (Demo acceptance criteria)
 
 ## Languages and perspectives
@@ -73,7 +73,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** Every user-facing text is available in every supported language in the hub profile, and the presenter can switch the language at runtime. The profile's default language is used unless a use case spec says otherwise. AI prompts and output follow the selected language.
 - **Why:** The audience works in these languages.
 - **How we check:** Each screen switches language without losing the open case, and the AI output of at least one synthetic case is checked in the default language and one other supported language.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/instructions/implementation.instructions.md`
 
 ### HUB-006: Visible perspective
@@ -81,7 +81,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** Every demo screen shows which perspective from the hub profile is active, with a label, an icon, and the perspective colour, never colour alone. A use case that supports more than one perspective has a switch that keeps the open case and language. AI prompts and output follow the selected perspective.
 - **Why:** The perspectives are different sides of the same processes, and the audience must always know whose work the screen shows.
 - **How we check:** Screenshots of each screen show the indicator. For use cases with more than one perspective, switching changes the content and the reviewer role together.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/instructions/implementation.instructions.md`
 
 ## User experience
@@ -91,7 +91,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** The hub looks deliberately designed, like a premium product website with the visual character set in the hub profile, not like a generic AI-generated UI. All screens use the shared design tokens and components, with no one-off colours, font sizes, or spacing.
 - **Why:** The demos are shown to decision makers, and a polished experience makes the ideas credible.
 - **How we check:** UI pull requests include screenshots and follow the `frontend-design` skill.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/skills/frontend-design/SKILL.md`
 
 ### HUB-008: Accessibility
@@ -99,7 +99,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** The hub meets WCAG 2.2 level AA. It uses calm layouts, readable type, sufficient contrast, and never shows status by colour alone.
 - **Why:** The audience includes people with different abilities, and accessibility is part of a credible design.
 - **How we check:** An automated accessibility check and a keyboard-only walk-through of each new screen.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
 
 ### HUB-009: Local formats
@@ -107,7 +107,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** Dates, times, numbers, and currency follow the formats in the hub profile.
 - **Why:** The demos must feel native to the audience.
 - **How we check:** Screenshots of screens with dates, times, and amounts.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
 
 ### HUB-010: One hub with a landing page
@@ -115,7 +115,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** All demos live in one shared hub frontend unless a demo needs a separate app. A landing page lists each available demo with the perspectives it supports.
 - **Why:** Presenters move between demos in one session, and the audience should see the whole range at a glance.
 - **How we check:** The landing page lists every Implemented use case with its perspectives and opens it.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/instructions/frontend.instructions.md`, `src/frontends/README.md`
 
 ### HUB-014: Presentation theme switch
@@ -133,7 +133,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** Only the people set under "Who may sign in" in the hub profile can open the hub and call its APIs. Everyone else is refused. There is no anonymous access and no shared account.
 - **Why:** Demos show ideas that aren't meant for everyone, and they run on paid Azure resources.
 - **How we check:** An account that is allowed can sign in. An account that isn't allowed, for example a personal account or one from another organisation, is refused. A request to the API without a valid sign-in is rejected.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Notes:** How to implement it, for example the Microsoft Entra ID setup, is decided in a decision record during the hub foundation. That decision must check whether registering an app in the organisation's tenant needs internal approval.
 - **Enforced in:** `.github/copilot-instructions.md` (Non-negotiable rules), `.github/instructions/implementation.instructions.md`
 
@@ -142,7 +142,7 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** No keys, connection strings, or other secrets appear in code, configuration, or infrastructure parameters. Services authenticate to Azure with Microsoft Entra ID: managed identities in Azure and the developer's own sign-in locally. Local key-based authentication is disabled on services that support it.
 - **Why:** Keys leak, especially from repositories.
 - **How we check:** GitHub secret scanning, and a review of the Bicep files for disabled local authentication and role assignments.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/implementation.instructions.md`, `.github/instructions/infra.instructions.md`
 
 ## Azure and operations
@@ -152,14 +152,31 @@ The `setup-hub` skill walks through the remaining Proposed requirements with the
 - **Requirement:** All Azure resources are defined as code and can be deployed to a new, empty environment from configuration alone. No Azure region or resource name is hard-coded.
 - **Why:** Anyone on the team must be able to stand up their own copy of the hub for a presentation or for development.
 - **How we check:** A deployment into a new environment succeeds without manual steps in the Azure portal.
-- **Status:** Proposed
+- **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`. Decision: [0001](decisions/0001-bicep-and-azd-for-infrastructure.md).
+
+### HUB-015: Azure resource group names
+
+- **Requirement:** Every Azure resource group created for this hub must begin with the exact lowercase prefix `rg-post-hub-` followed by a non-empty, environment-specific suffix. This applies to shared infrastructure and individual demos, including temporary environments.
+- **Why:** Presenters and operators can identify groups belonging to this hub without relying on subscription details.
+- **How we check:** Inspect every resource group in the deployment preview and after provisioning. `rg-post-hub-demo1` is valid for environment `demo1`; `rg-post-hub-`, `rg-demo1` and `RG-POST-HUB-demo1` are not. A second environment must produce distinct names with the same prefix.
+- **Status:** Agreed
+- **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`
+
+### HUB-016: Processing locations
+
+- **Requirement:** Use the preferred Azure location in the [profile](hub-profile.md#identity) first for the app, documents and regional model inference. Any alternative location or wider processing boundary requires explicit product owner approval before use. No automatic geographic fallback.
+- **Why:** The region of a resource alone does not establish where model inference runs.
+- **How we check:** Compare the deployment preview and deployed resource locations, model versions and deployment types with the approved plan. An unapproved global deployment or alternate location must stop the deployment even when the account is in the preferred region.
+- **Status:** Agreed
+- **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`. Decision: [0005](decisions/0005-region.md).
 
 ## Open questions
 
 Questions that may become requirements. Settle them with the product owner, at the latest during the hub foundation.
 
-- **Region and data residency:** Must the hub run in a specific Azure region, for example in the hub's country? Check which candidate Azure AI services are offered there.
-- **Availability and cost:** Does the hub run all the time, or is it deployed before a presentation and removed afterwards? Is there a monthly cost limit?
-- **Presenting setting:** Which devices and screen sizes must work, for example a laptop on a projector or a tablet?
-- **Usage data:** What, if anything, may the hub record about its use?
+These are proposals for review, not agreed requirements.
+
+- **Availability and cost:** With [on-demand hosting](decisions/0004-hosting.md), confirm acceptable start-up delay and a monthly budget before provisioning.
+- **Presenting setting:** Prioritise a laptop and projector with keyboard navigation, and retain a usable narrow layout. Is any other presentation device essential?
+- **Usage data:** Start without product analytics or saved interactions. Limit application diagnostics to aggregate counts, error categories and timings, never content or user identifiers. Confirm retention and platform logging settings before deployment.

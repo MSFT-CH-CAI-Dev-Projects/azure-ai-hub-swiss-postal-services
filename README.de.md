@@ -13,7 +13,7 @@
 ![Workshopsprachen](https://img.shields.io/badge/Workshops-DE%20%7C%20EN-087473)
 ![Ausschliesslich synthetische Demodaten](https://img.shields.io/badge/Demodaten-100%25%20synthetisch-32634F)
 
-**[Workshop auf Deutsch](workshops/2026-12-22-swiss-postal-ai/README.de.md) · [Workshop in English](workshops/2026-12-22-swiss-postal-ai/README.md)**
+**[20 Ideen auf Deutsch](workshops/2026-12-22-postal-envisioning/README.de.md) · [20 ideas in English](workshops/2026-12-22-postal-envisioning/README.md)**
 
 [Anwendungsfälle](use-cases/README.md) · [Anforderungen](docs/hub-requirements.md) · [Dokumentation](docs/README.md) · [Alle Workshops](workshops/README.de.md) · [Issues](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues)
 
@@ -34,7 +34,9 @@ Kurz vor Weihnachten kommt eine Onlinebestellung aus dem Ausland in die Schweiz.
 
 **Warum diese Fragen?** Die Post hat bereits über Mengenprognosen, Automatisierung und einen Sprachassistenten berichtet. Das [Quellenverzeichnis](workshops/2026-12-22-swiss-postal-ai/evidence.de.md) zeigt, was belegt ist. Die [Prioritäten aus dem Workshop](workshops/2026-12-22-swiss-postal-ai/README.de.md) helfen uns zu prüfen, wo ein Modell mehr leisten könnte als ein Formular, eine Regel oder eine Checkliste.
 
-**Projektstand:** Noch ist kein Anwendungsfall verbindlich festgelegt oder umgesetzt. Das [Hub-Profil](docs/hub-profile.md) beschreibt die geplanten Demosprachen Deutsch, Französisch, Italienisch und Englisch. Die Recherche ist öffentlich. Die spätere Anwendung und ihre Schnittstellen sind Personen mit der Rolle «Presenter» vorbehalten.
+**Projektstand:** [Workshop 02](workshops/2026-12-22-postal-envisioning/README.de.md) erweitert die ersten zehn Fragen auf 20 Ideen. [Fünf Spezifikationen](use-cases/README.md) zeigen zwei Perspektiven: Der **Betrieb** untersucht Auffälligkeiten, plant für Paketspitzen und koordiniert Störungen. Der **Kundenservice** klärt Importfragen und bearbeitet bestrittene Zustellungen im Sprachdialog. Der Umfang der ersten Demo zur [Importverzollung](use-cases/uc-004-import-clarification.md) ist festgelegt. Die vier anderen sind Entwürfe. Noch ist keine Demo in Betrieb.
+
+Das [Hub-Profil](docs/hub-profile.md) beschreibt die geplanten Demosprachen Deutsch, Französisch, Italienisch und Englisch. Die Recherche ist öffentlich. Die spätere Anwendung und ihre Schnittstellen sind Personen mit der Rolle «Presenter» vorbehalten.
 
 ## 🗂️ Aufbau des Repositorys
 

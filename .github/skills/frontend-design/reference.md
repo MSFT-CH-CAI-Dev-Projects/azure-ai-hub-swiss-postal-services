@@ -118,10 +118,10 @@ Use `font-variant-numeric: tabular-nums` for every domain value, time, table col
 | `--azure` | `#0078D4` | Filled primary buttons, focus rings, selected states | 4.5:1 (white text on it) |
 | `--azure-text` | `#0067B8` | Text links and Azure-blue text | 5.8:1 |
 | `--azure-tint` | `#F3F8FD` | AI-output panel background | n/a |
-| `--signature` | `#DA291C` (set from the hub profile) | Hub signature mark and one accent moment per page; never for errors | Check ≥ 4.5:1 |
-| `--persp-a` | `#00695C` (set from the hub profile) | First perspective's indicator and header rule only | Check ≥ 4.5:1 |
+| `--signature` | `#DA291C` (set from the hub profile) | Hub signature mark and one accent moment per page; never for errors | 4.87:1 |
+| `--persp-a` | `#00695C` (set from the hub profile) | Operations indicator and header rule only | 6.61:1 |
 | `--persp-a-tint` | `#EEF6F4` | First perspective's indicator background | n/a |
-| `--persp-b` | `#5C2D91` (set from the hub profile) | Second perspective's indicator and header rule only | Check ≥ 4.5:1 |
+| `--persp-b` | `#5C2D91` (set from the hub profile) | Service indicator and header rule only | 9.38:1 |
 | `--persp-b-tint` | `#F5F1FA` | Second perspective's indicator background | n/a |
 | `--success` / `--warning` / `--danger` | Fluent semantic palette | Status, always with an icon or text | AA required |
 

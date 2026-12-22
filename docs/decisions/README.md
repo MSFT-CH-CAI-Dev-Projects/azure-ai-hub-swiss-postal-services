@@ -32,3 +32,8 @@ Accepted decisions aren't edited later. To change one, write a new record and se
 | --- | --- | --- | --- |
 | [0001](0001-bicep-and-azd-for-infrastructure.md) | Bicep and the Azure Developer CLI for infrastructure | Accepted | Template default |
 | [0002](0002-specs-in-repo-work-in-github-issues.md) | Specs in the repository, work in GitHub Issues | Accepted | Template default |
+| [0003](0003-application-stack.md) | React and TypeScript frontend with a Python API | Accepted | 2026-12-22 |
+| [0004](0004-hosting.md) | One Azure Container App for the first demos | Accepted | 2026-12-22 |
+| [0005](0005-region.md) | Switzerland North first, explicit processing boundaries | Accepted | 2026-12-22 |
+| [0006](0006-presenter-access.md) | Single-tenant Microsoft Entra sign-in with individual Presenter assignments | Accepted | 2026-12-22 |
+| [0007](0007-pull-request-checks.md) | GitHub Actions checks without Azure access | Accepted | 2026-12-22 |

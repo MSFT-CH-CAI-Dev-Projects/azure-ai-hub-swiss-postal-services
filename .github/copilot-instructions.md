@@ -35,8 +35,8 @@ Place new files according to this layout. If something doesn't fit, ask rather t
 
 ## Technical conventions
 
-- **Stack:** Not chosen yet. It is decided during the hub foundation stage of the `implement-use-case` skill. Record the stack and its build, run, and test commands here then.
-- **Azure:** Infrastructure is Bicep deployed with `azd`. No Azure region is fixed yet. Take the location from parameters or environment, never hard-code it.
+- **Stack:** React, TypeScript and Vite with a Python FastAPI backend, deployed as one Azure Container App. Follow [decisions 0003–0007](../docs/decisions/README.md#decision-log). Record verified build, run and test commands when the foundation is implemented.
+- **Azure:** Infrastructure is Bicep deployed with `azd`. Take the location from parameters or environment, never hard-code it. Follow the preferred location in the hub profile and obtain explicit approval for a different location or wider inference boundary (HUB-016). Every Azure resource group created for the hub must start with `rg-post-hub-` and have a non-empty environment-specific suffix (HUB-015).
 - **Authentication:** Use `DefaultAzureCredential` (or the language equivalent) with managed identity in Azure and the developer's `az login` locally. Don't use API keys or connection strings.
 - **UI design:** Frontends must look deliberately designed, not generic. Use the `frontend-design` skill for any UI work.
 - **Languages:** Demos support the languages listed in the hub profile. AI prompts and outputs must follow the language the user selects.

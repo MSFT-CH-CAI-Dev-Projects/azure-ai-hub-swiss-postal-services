@@ -1,35 +1,59 @@
-# Domain primer
+# Swiss postal services: a primer for engineers
 
-**Status:** Not written
+**Status:** Draft for review · 22 December 2026
 
-A short introduction to the industry for engineers who have never worked in it. Use case specs link here for hub-wide background and explain only their own terms in Key terms. To write it, ask Copilot to run the `setup-hub` skill, or skip it and set "Domain primer" in the [hub profile](hub-profile.md) to "not needed".
-
-Write it from official sources, open every link before citing it, and mark anything a source doesn't support as an assumption. Keep it under about 300 lines and prefer diagrams and tables to prose.
+Follow one parcel through the [draft workflows](../use-cases/README.md). The sequence is a simplified teaching model, not an operator's internal architecture. A scan is evidence of a recorded event, not conclusive proof of receipt. A model output is not an event.
 
 ## Big picture
 
-One paragraph and a Mermaid diagram of how money, data, and responsibility flow between the main parties of the hub's industry and region.
+A sender buys carriage in this illustrative flow. A carrier sorts and delivers the parcel. For imported goods the carrier may need more information before customs processing can proceed. Charges depend on the arrangement. Recipient enquiries and the physical flow of goods are separate processes.
+
+```mermaid
+flowchart LR
+    S["Sender"] -->|"Parcel, postage and declaration if applicable"| O["Carrier operations"]
+    O -->|"Import documents when required"| C["Clearance specialist"]
+    C -->|"Declaration"| A["Customs authority"]
+    A -->|"Customs response"| C
+    C -->|"Request for evidence or applicable charges"| R["Recipient"]
+    R -->|"Supporting evidence or payment if due"| C
+    O -->|"Delivery"| R
+    O -->|"Tracking events"| H["Service agent"]
+    R -->|"Enquiry"| H
+```
 
 ## Who is who
 
 | Party | Role | Perspective in this hub |
 | --- | --- | --- |
-| Example party | What they do and who they deal with. | Perspective ID from the hub profile, or "none" |
+| Sender and recipient | Hand over or receive goods and supply evidence when needed. | None; fictional participants |
+| Carrier's planning, incident and maintenance teams | Review volumes, available capacity and equipment observations. | `operations` |
+| Carrier's clearance and customer teams | Ask for missing information and review disputes. | `service` |
+| Customs authority | Administers customs procedures. A carrier's clarification is not an authority decision. | None |
+| Federal Postal Services Commission (PostCom) | Supervises the postal market and reports on service quality. | None |
 
 ## How the core process works
 
-The two or three processes most use cases build on, for example how a request, order, claim, or case moves between the parties, with the documents involved and who decides what.
+1. **Sorting and onward transport.** A centre groups parcels by destination. Planners estimate arrivals and compare them with available processing time. The demo separates forecasting, engineering investigation and coordination: a high forecast does not prove a fault, and a suspected fault does not authorise a reroute.
+2. **Import clarification.** If a declaration is insufficient, the recipient can be asked for value information and supporting documents. An order can cover multiple parcels. Compare evidence for the same parcel and cost basis before treating differing totals as a conflict.
+3. **Delivery enquiry.** A recipient may report non-receipt despite a delivery event. Preserve both accounts. Do not assume that a disputed delivery qualifies for the ordinary missing-item process, or treat damage as loss.
 
 ## Rules and confidentiality
 
-The laws and rules that shape what the parties may share and decide, with links to the official sources from the hub profile.
+Swiss postal legislation frames universal service, including access and delivery quality. Targets change: historical measurements are not current rules. The Swiss data protection regulator explains that data protection law applies to AI processing of personal data. The hub adopts a stricter demonstration boundary: respect postal confidentiality by using no real mail, labels, addresses, identifiers, voice recordings or production extracts, even de-identified. Only fictional examples and human-reviewed proposals belong here. This overview is not legal advice.
 
 ## Glossary
 
 | Term | Local-language term | Meaning |
 | --- | --- | --- |
-| Example term | Term in the hub's local language | Plain-language meaning. |
+| Consignment | Sendung / envoi / invio | An item carried through the network; an order may contain several. |
+| Parcel centre | Paketzentrum / centre colis / centro pacchi | Facility that sorts parcels for onward movement. |
+| Import clearance | Importverzollung / dédouanement à l’importation / sdoganamento all’importazione | Customs processing of goods arriving from abroad. |
+| Tracking | Sendungsverfolgung / suivi des envois / tracciamento degli invii | The recorded event history of an item. |
+| Universal service | Grundversorgung / service universel / servizio universale | The nationwide basic service defined by postal legislation. |
 
 ## Sources
 
-- Publisher: [Title](https://example.org). What it covers and its limits.
+- Federal Office of Communications: [Postal services](https://www.bakom.admin.ch/en/postal-services). Policy and universal service, not site operations.
+- PostCom: [legislation index](https://www.postcom.admin.ch/de/gesetzgebung). Links the Postal Services Act and Ordinance; check the effective text for each scenario.
+- Federal Data Protection and Information Commissioner: [AI and data protection](https://www.edoeb.admin.ch/en/ai-and-data-protection). General guidance, not approval of a demo.
+- [Workshop evidence register](../workshops/2026-12-22-swiss-postal-ai/evidence.md): M1 for supervision, P1–P3 for logistics, P4–P6 and P11 for import and enquiry procedures. Roles, thresholds and interfaces in the demos are illustrative unless explicitly sourced.

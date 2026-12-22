@@ -2,6 +2,8 @@
 
 **English** · [Deutsch](README.de.md) · [All workshops](../README.md)
 
+**Follow-up:** [Workshop 02](../2026-12-22-postal-envisioning/README.md) maps all ten ideas. Selected: 1 → [UC-003](../../use-cases/uc-003-peak-planning.md), 2 → [UC-004](../../use-cases/uc-004-import-clarification.md), 3 + 9 → [UC-005](../../use-cases/uc-005-delivery-dispute.md), 7 → [UC-002](../../use-cases/uc-002-sorter-investigation.md). Ideas 1 and 5 also informed [UC-001](../../use-cases/uc-001-incident-coordination.md); the label outage remains distinct.
+
 **22 December 2026 · Desk research, not customer interviews.** These are hypotheses for a discussion with operations, product, engineering and data science teams. They are not an agreed roadmap, statements about internal systems or claims of savings. The public examples below do not imply endorsement.
 
 **Start with import clarification.** Incomplete declarations can stop clearance. Can a specialist see which fields disagree across languages without asking for information twice? Then switch to **peak-day recovery**. Swiss Post handled 1.3 million parcels on 2 December 2025 and has described using volume forecasts. What could a planner still change if a late arrival threatens the last departure? Compare doing nothing with two alternatives, then change one assumption live.

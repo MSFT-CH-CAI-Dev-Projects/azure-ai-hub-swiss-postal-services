@@ -18,4 +18,5 @@ Create and update plans with the `implement-use-case` skill. Start from [_templa
 
 | Plan | Spec | Status | Parent issue |
 | --- | --- | --- | --- |
-| No plans yet. | | | |
+| [Hub foundation](hub-foundation.md) | [Hub requirements](../hub-requirements.md) | Draft | After approval |
+| [Import declaration clarification](uc-004-import-clarification.md) | [UC-004](../../use-cases/uc-004-import-clarification.md) | Draft | After approval |

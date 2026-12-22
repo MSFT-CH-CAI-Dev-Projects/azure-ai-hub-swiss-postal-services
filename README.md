@@ -13,7 +13,7 @@
 ![Workshop languages](https://img.shields.io/badge/workshops-DE%20%7C%20EN-087473)
 ![Synthetic demo data only](https://img.shields.io/badge/demo%20data-100%25%20synthetic-32634F)
 
-**[Workshop auf Deutsch](workshops/2026-12-22-swiss-postal-ai/README.de.md) · [Workshop in English](workshops/2026-12-22-swiss-postal-ai/README.md)**
+**[20 Ideen auf Deutsch](workshops/2026-12-22-postal-envisioning/README.de.md) · [20 ideas in English](workshops/2026-12-22-postal-envisioning/README.md)**
 
 [Use cases](use-cases/README.md) · [Hub requirements](docs/hub-requirements.md) · [Documentation](docs/README.md) · [All workshops](workshops/README.md) · [Issues](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues)
 
@@ -34,7 +34,9 @@ Imagine an online order crossing the border just before the holiday rush. At eac
 
 **Why these questions?** Swiss Post has already described using forecasts, automation and a voicebot. The [evidence register](workshops/2026-12-22-swiss-postal-ai/evidence.md) shows what is known. The [workshop ranking](workshops/2026-12-22-swiss-postal-ai/README.md) asks where a model might add value over a form, a rule or a checklist.
 
-**Project status:** No use case has been scoped or built. The [hub profile](docs/hub-profile.md) sets out the planned demo languages (German, French, Italian and English) and presenter-only access. The research is public.
+**Project status:** [Workshop 02](workshops/2026-12-22-postal-envisioning/README.md) expands the first ten questions into 20 ideas. [Five specs](use-cases/README.md) cover two perspectives: **Operations** investigates anomalies, plans for peaks and coordinates disruptions; **Service** clarifies imports and handles disputed deliveries by voice. [Import clarification](use-cases/uc-004-import-clarification.md) is the first scoped demo. The other four are drafts. None is live.
+
+The research is public. The [hub profile](docs/hub-profile.md) sets out the planned demo languages (German, French, Italian and English) and presenter-only access.
 
 ## 🗂️ Repository layout
 

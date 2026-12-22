@@ -2,6 +2,8 @@
 
 [English](README.md) · **Deutsch** · [Alle Workshops](../README.de.md)
 
+**Fortsetzung:** [Workshop 02](../2026-12-22-postal-envisioning/README.de.md) ordnet alle zehn Ideen zu. Ausgewählt: 1 → [UC-003](../../use-cases/uc-003-peak-planning.md), 2 → [UC-004](../../use-cases/uc-004-import-clarification.md), 3 + 9 → [UC-005](../../use-cases/uc-005-delivery-dispute.md), 7 → [UC-002](../../use-cases/uc-002-sorter-investigation.md). Die Ideen 1 und 5 inspirierten auch [UC-001](../../use-cases/uc-001-incident-coordination.md). Der Ausfall des Etikettendienstes bleibt ein eigener Fall.
+
 **22. Dezember 2026 · Recherche anhand öffentlicher Quellen, keine Kundeninterviews.** Diese Hypothesen sollen die Diskussion mit Fachleuten aus Betrieb, Produktmanagement, Softwareentwicklung und Data Science anregen. Sie sind weder ein vereinbarter Projektplan noch Aussagen über interne Systeme oder mögliche Einsparungen. Aus den öffentlichen Beispielen lässt sich keine Zustimmung der erwähnten Organisationen ableiten.
 
 **Einstieg: Rückfragen bei der Importverzollung.** Eine unvollständige Deklaration kann die Verzollung blockieren. Wie erkennt eine Fachperson Widersprüche zwischen Dokumenten in verschiedenen Sprachen, ohne dieselbe Information zweimal anzufordern? Danach geht es um **Paketspitzen**. Am 2. Dezember 2025 verarbeitete die Schweizerische Post 1,3 Millionen Pakete. Sie hat bereits beschrieben, wie sie Mengenprognosen nutzt. Was kann die Disposition noch ändern, wenn eine verspätete Anlieferung die letzte Abfahrt gefährdet? Wir vergleichen zwei Alternativen mit dem unveränderten Plan und ändern dann während der Demo eine Annahme.
