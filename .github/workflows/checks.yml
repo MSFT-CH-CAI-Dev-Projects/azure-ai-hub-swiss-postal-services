@@ -43,3 +43,31 @@ jobs:
           npm run typecheck
           npm test
           npm run build
+      - name: Check infrastructure without Azure access
+        working-directory: infra
+        run: |
+          curl --fail --silent --show-error --location https://github.com/Azure/bicep/releases/download/v0.50.24/bicep-linux-x64 -o "$RUNNER_TEMP/bicep"
+          echo "34ed5bae619f0f3ed2a131ea8b297a4a7236ca848ff31118a36732b52885a01f  $RUNNER_TEMP/bicep" | sha256sum --check -
+          chmod +x "$RUNNER_TEMP/bicep"
+          export PATH="$RUNNER_TEMP:$PATH"
+          bicep build main.bicep --stdout >/dev/null
+          bicep lint main.bicep --no-restore
+          uv run --locked ruff format --check .
+          uv run --locked ruff check .
+          uv run --locked pytest -q
+      - name: Build and inspect the unprivileged host image
+        working-directory: src/backends/hub
+        run: |
+          docker build -t hub-check .
+          docker run --rm --network none --entrypoint /app/.venv/bin/python hub-check -c '
+          import os
+          from postal_hub.catalog import released_catalog
+          from postal_hub.host import create_app
+          assert os.getuid() != 0
+          released_catalog()
+          try:
+              create_app()
+          except RuntimeError as error:
+              assert "registration" in str(error)
+          else:
+              raise AssertionError("Unexpected startup without registration")'

@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!src/
+!src/postal_hub/
+!src/postal_hub/*.py
+!src/postal_hub/releases.json

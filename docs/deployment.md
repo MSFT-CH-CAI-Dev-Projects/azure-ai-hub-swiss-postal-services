@@ -1,0 +1,64 @@
+# Deployment and identity rehearsal
+
+This is a rehearsal procedure, **not evidence of a deployed environment**. Follow [foundation package 3](implementation/hub-foundation.md#work-packages). Use a private operator terminal and the dedicated demo directory. Do not record commands with expanded values, dump configuration or attach raw deployment output, claims, URLs, credentials or identifiers to an issue.
+
+## Before provisioning
+
+Get the approvals recorded against [the foundation](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1#issuecomment-7956451583). Do not start with a default spend, shared account or substitute tenant.
+
+- Confirm the monthly amount, billing currency, acceptable cold start and an existing notification action group in the same subscription. The proposed group budget alerts Owners and that action group at 80% and 100% actual spend. **Not a cap:** charges can continue and a resource group budget does not cover separately billed platform resources outside that group.
+- Confirm permission for subscription deployments, role assignments, Graph app and service principal management, regional registry builds and credential rotation. Arrange time-limited vault list/set access for the operator after bootstrap. The templates do not grant the operator persistent data access. Confirm cleanup authority and subscription support for budgets.
+- Review platform and directory audit retention. No diagnostic exports, product analytics, request logs or saved interactions are requested. This does not disable mandatory platform records. Review public service endpoints: the registry and vault require identity, with anonymous pulls and registry admin credentials disabled. Approve network boundaries before use.
+- Use a clean reviewed revision, the [offline prerequisites and checks](../infra/README.md#offline-checks), Azure CLI and `azd`. Sign in interactively with `az login` and `azd auth login` in the approved directory. Check the selected subscription privately. No service principal credentials or shared accounts. Use a private local configuration directory for CLI state.
+
+## Private configuration
+
+Create a separate `azd env new` environment. Keep values only in the ignored `.azure/<environment>/.env`. Never use an existing non-hub resource group. Select the environment explicitly with `azd env select` before running any step. Avoid overrides in the parent shell.
+
+| Input | Required value |
+| --- | --- |
+| `AZURE_ENV_NAME` | 3–24 lowercase letters, digits and hyphens, beginning with a letter and ending with a letter or digit |
+| `AZURE_SUBSCRIPTION_ID`, `AZURE_TENANT_ID` | Approved private context matching the Azure CLI |
+| `AZURE_LOCATION` | Azure location code for the [profile's preferred location](hub-profile.md#identity), without spaces and in lowercase |
+| `AZURE_RESOURCE_GROUP` | Leave unset for bootstrap or use exactly `rg-post-hub-<environment>` |
+| `HUB_MONTHLY_BUDGET`, `HUB_BUDGET_START` | Approved positive whole billing units and first day of the initial budget month as `YYYY-MM-01T00:00:00Z`; retain the same date on repeat |
+| `HUB_ALERTS_RESOURCE_GROUP`, `HUB_ALERTS_NAME` | Existing Azure Monitor action group's resource group and name, not a contact address |
+| `HUB_CREDENTIAL_DAYS` | Approved credential lifetime in days (1–365) |
+| `HUB_PHASE`, `HUB_IMAGE_DIGEST` | Start with `bootstrap` and `none`; later use the approved digest, never a tag |
+| `HUB_APPROVED_ENV` | Set to the selected environment name only after approval; remove after the rehearsal. This operator safeguard is not a substitute for Azure access controls. |
+
+## Provision from the repository root
+
+For **each** phase inspect `azd provision --preview` privately before `azd provision --no-state`. Preview alone may skip hooks. The actual provision runs [preflight](../infra/preflight.py) to match the active context, require owner-approved inputs and check the ARM what-if result. Stop on missing or incomplete previews, unexpected deletions, changes outside the selected group, or any unapproved location. The managed environment requests a second platform-owned group `rg-post-hub-<environment>-platform-<token>`; confirm its actual name. Never weaken checks to work around provider limitations.
+
+1. **Bootstrap.** Provision the group, budget, consumption environment, Basic registry, identities, vault and single-tenant registration. No app listener is created. Verify the service principal requires assignment, the only role is user-only `Presenter`, and only the generated web callback and local loopback redirect are registered. Check that the notification recipients resolve. Assign presenters individually through the approved administrator process, never to a group or application.
+2. **Prepare privately.** After granting the operator the agreed temporary permissions, run the command below with `ENV_NAME` set to the selected environment name. The helper checks the application and vault, transfers a newly generated sign-in credential directly to Key Vault when absent, and submits only the tracked backend package and build inputs to the registry. It prints the resulting digest, not the credential. Record `HUB_IMAGE_DIGEST` in the private environment. Remove temporary vault permissions after the write.
+
+   ```sh
+   uv run --locked --project infra --env-file ".azure/$ENV_NAME/.env" python infra/prepare.py
+   ```
+
+3. **Stage.** Set `HUB_PHASE=stage`, preview and provision. This phase requests no ingress. Verify no listening application URL, the expected image digest, TCP readiness probe, a pull-only identity, separate single-secret reader and the versionless Key Vault reference. Neither user-assigned identity should be accessible to application code. Allow RBAC propagation; if the reference fails, investigate privately and rerun staging rather than injecting a credential.
+4. **Release for rehearsal.** Verify the live `current` authentication configuration, then set `HUB_PHASE=release`, preview and provision with the same digest. The [release gate](../infra/check-auth.bicep) reads back the staged image and Entra configuration. A missing configuration, excluded path, unexpected issuer, audience, client or credential reference must stop release. Only the HTTPS-protected origin should reach the single host. No UI is needed for this rehearsal: `/` leads to the protected empty catalog.
+
+## Live evidence required
+
+Rehearse the [local flow and hosted identity mapping](../src/backends/README.md#protected-host). Use a new browser session for each account. Never use fabricated identity headers as evidence of a successful sign-in.
+
+| Check | Expected result |
+| --- | --- |
+| Anonymous direct page, asset, fixture path and `/api/catalog` | Authentication challenge or denial before routing; no hub bytes |
+| Personal, wrong-directory, unassigned and application-only identities | No access even with a direct API request |
+| Individually assigned Presenter | Local and hosted sign-in succeed. The host returns `{"demos":[]}` with `Cache-Control: no-store`; verify mapped claims privately. |
+| Sign-out and cross-site submission | Same-origin sign-out invalidates access. A new direct request must reauthenticate. Cross-site mutations are refused. |
+| Repeat and recover | Repeat the release with unchanged inputs. Check drift, group names, region, alert configuration, idle scaling and measured warm-up. Preview a second distinct name without applying it. |
+
+Post only sanitised outcomes and timings to the foundation issue. Stop before the workspace if any identity check fails. Recheck actual assets and fixtures when those exist.
+
+## Recovery, rotation and teardown
+
+- If the boundary is uncertain, disable ingress immediately and stop the rehearsal. Restore the last reviewed digest through staging and release; never expose a diagnostic port. If the private helper reports inconsistent credential metadata, reconcile the directory and vault manually before retrying. A failed vault write can leave an unused directory credential.
+- For approved rotation, repeat the private command with `--rotate`. It writes one overlapping version without rebuilding the image. Confirm the platform picked up the new version and test fresh sign-in before the custodian removes the prior directory credential. Do not delete a working credential to force a refresh.
+- For an approved disposable environment, verify that only its expected resources are in scope. Remove individual assignments, then run interactive `azd down` in the selected environment. Do not force deletion or purge the vault. Check the application group, managed group, registry, role assignments and cost alerts. Have the directory administrator remove any remaining environment-specific registration, service principal and credentials; do not assume ARM group deletion handles Graph objects. Preserve the existing notification action group. A soft-deleted vault can reserve its name. Confirm cleanup privately before removing local environment state.
+
+References checked 22 December 2026: [azd hooks](https://learn.microsoft.com/en-us/azure/developer/azure-developer-cli/azd-extensibility), [ARM what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-what-if), [budget recipients](https://learn.microsoft.com/en-us/azure/templates/microsoft.consumption/2024-08-01/budgets), [Graph credentials](https://learn.microsoft.com/en-us/graph/api/application-addpassword), [Key Vault client](https://learn.microsoft.com/en-us/azure/key-vault/secrets/quick-create-python), [managed image pull](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity-image-pull), [Entra settings](https://learn.microsoft.com/en-us/azure/container-apps/authentication-entra) and [authentication schema](https://learn.microsoft.com/en-us/azure/templates/microsoft.app/containerapps/authconfigs).
