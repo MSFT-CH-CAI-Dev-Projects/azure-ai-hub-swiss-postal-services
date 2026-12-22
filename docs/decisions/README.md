@@ -37,3 +37,4 @@ Accepted decisions aren't edited later. To change one, write a new record and se
 | [0005](0005-region.md) | Switzerland North first, explicit processing boundaries | Accepted | 2026-12-22 |
 | [0006](0006-presenter-access.md) | Single-tenant Microsoft Entra sign-in with individual Presenter assignments | Accepted | 2026-12-22 |
 | [0007](0007-pull-request-checks.md) | GitHub Actions checks without Azure access | Accepted | 2026-12-22 |
+| [0008](0008-sign-in-without-client-secret.md) | Sign in without a client secret | Accepted | 2026-12-22 |

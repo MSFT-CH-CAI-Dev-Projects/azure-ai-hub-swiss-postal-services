@@ -2,14 +2,11 @@
 
 import json
 import subprocess
-from datetime import UTC, datetime, timedelta
-from types import SimpleNamespace
-from unittest.mock import Mock
 
 import pytest
 
 from preflight import INFRA, approved_location, check_context, check_preview, validate
-from prepare import SECRET, ensure_credential
+from prepare import prepare
 
 
 @pytest.fixture
@@ -102,6 +99,29 @@ def test_environment_saves_no_logs_without_an_unsupported_destination():
     assert "appLogsConfiguration" not in environment
 
 
+def test_sign_in_needs_no_client_secret_or_vault():
+    template = compiled()
+    foundation = template["resources"]["foundation"]["properties"]["template"]
+    assert {"pull", "registry", "environment"} <= set(foundation["resources"])
+    assert not {"vault", "secretReader"} & set(foundation["resources"])
+    resources = template["resources"]
+    web = resources["registration"]["properties"]["web"]
+    assert web["implicitGrantSettings"] == {
+        "enableAccessTokenIssuance": False,
+        "enableIdTokenIssuance": True,
+    }
+    host = resources["host"]["properties"]["template"]["resources"]
+    configuration = host["app"]["properties"]["configuration"]
+    assert "secrets" not in configuration
+    registration = host["auth"]["properties"]["identityProviders"]
+    assert (
+        "clientSecretSettingName"
+        not in registration["azureActiveDirectory"]["registration"]
+    )
+    gate = host["gate"]["properties"]["template"]["outputs"]["protected"]["value"]
+    assert "clientSecretSettingName" in gate and "'secrets'" in gate
+
+
 def test_compiled_release_cannot_open_ingress_before_authentication():
     template = compiled()
     resources = template["resources"]
@@ -138,33 +158,21 @@ def test_compiled_release_cannot_open_ingress_before_authentication():
     }
 
 
-def test_credential_is_written_once_then_rotated_explicitly():
-    graph, vault = Mock(), Mock()
-    metadata = {"uniqueName": "example", "passwordCredentials": []}
-    graph.get.return_value.json.return_value = metadata
-    graph.post.return_value.json.return_value = {
-        "secretText": "synthetic",
-        "keyId": "example",
-    }
-    vault.list_properties_of_secrets.return_value = []
-    args = (graph, vault, "https://example.org/app", "example", 10)
-    ensure_credential(*args, rotate=False)
-    vault.set_secret.assert_called_once()
-    metadata["passwordCredentials"].append(
-        {
-            "displayName": SECRET,
-            "keyId": "example",
-            "endDateTime": (datetime.now(UTC) + timedelta(days=10)).isoformat(),
-        }
+def test_prepare_builds_only_before_staging_for_this_environment(env, monkeypatch):
+    env["HUB_REGISTRY"] = "hubabcdefghijklm.azurecr.io"
+    published = []
+    monkeypatch.setattr("prepare.check_context", lambda _: "rg-post-hub-demo1")
+    monkeypatch.setattr("prepare.run_json", lambda *args: "demo1")
+    monkeypatch.setattr(
+        "prepare.publish", lambda registry: published.append(registry) or "sha"
     )
-    with pytest.raises(ValueError, match="reconcile"):
-        ensure_credential(*args, rotate=False)
-    vault.list_properties_of_secrets.return_value = [
-        SimpleNamespace(name=SECRET, tags={"keyId": "example"}, enabled=True)
-    ]
-    ensure_credential(*args, rotate=False)
-    graph.post.assert_called_once()
-    ensure_credential(*args, rotate=True)
-    assert graph.post.call_count == 2
-    assert vault.set_secret.call_count == 2
-    vault.get_secret.assert_not_called()
+    prepare(env)
+    assert published == ["hubabcdefghijklm"]
+    with pytest.raises(ValueError, match="staging"):
+        prepare({**env, "HUB_PHASE": "stage"})
+    with pytest.raises(ValueError, match="registry"):
+        prepare({**env, "HUB_REGISTRY": "other.azurecr.io"})
+    monkeypatch.setattr("prepare.run_json", lambda *args: "other")
+    with pytest.raises(ValueError, match="match"):
+        prepare(env)
+    assert published == ["hubabcdefghijklm"]
