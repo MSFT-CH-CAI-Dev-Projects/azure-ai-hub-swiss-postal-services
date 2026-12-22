@@ -2,14 +2,28 @@
 name = "postal-hub"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
-dependencies = ["fastapi>=0.115,<1", "pydantic>=2.11,<3"]
+dependencies = [
+    "cachetools>=6,<8",
+    "fastapi>=0.115,<1",
+    "msal>=1.34,<2",
+    "pydantic>=2.11,<3",
+    "requests>=2.32,<3",
+    "uvicorn>=0.34,<1",
+]
 
 [build-system]
 requires = ["uv_build==0.12.22"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = ["mypy>=1.15,<2", "pytest>=8,<10", "ruff>=0.12,<1"]
+dev = [
+    "httpx2>=2,<3",
+    "mypy>=1.15,<2",
+    "pytest>=8,<10",
+    "ruff>=0.12,<1",
+    "types-cachetools",
+    "types-requests",
+]
 
 [tool.mypy]
 strict = true

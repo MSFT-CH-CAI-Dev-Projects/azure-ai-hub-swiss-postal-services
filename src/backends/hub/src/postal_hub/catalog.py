@@ -1,4 +1,5 @@
 from enum import StrEnum
+from importlib.resources import files
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -30,3 +31,8 @@ class Catalog(BaseModel):
         if len({demo.route for demo in self.demos}) != len(self.demos):
             raise ValueError("Duplicate demo route")
         return self
+
+
+def released_catalog() -> Catalog:
+    manifest = files("postal_hub").joinpath("releases.json")
+    return Catalog.model_validate_json(manifest.read_bytes())
