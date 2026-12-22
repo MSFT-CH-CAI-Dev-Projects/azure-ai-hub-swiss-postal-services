@@ -81,6 +81,8 @@ No model calls in the foundation. Define shared types for language, perspective,
 
 ## Verification
 
+For package 1, run the [backend](../../src/backends/README.md#shared-hub-toolchain) and [frontend](../../src/frontends/README.md#shared-hub-toolchain) commands from the repository checkout. The [pull request workflow](../../.github/workflows/checks.yml) also rejects stale generated types. These checks require neither an Azure account nor a running hub.
+
 | Acceptance criterion | How we check |
 | --- | --- |
 | HUB-001–004 | Inspect generation notes, notices, labels, reviewer actions and source navigation in isolated tests. Defer claims about real AI results until UC-004 verification. |
