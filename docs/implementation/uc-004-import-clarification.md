@@ -1,10 +1,10 @@
 # Implementation plan: UC-004 Import declaration clarification
 
-**Status:** Draft
+**Status:** Approved
 
 **Spec:** [UC-004: Import declaration clarification](../../use-cases/uc-004-import-clarification.md)
 
-**Parent issue:** Create after approval, with scope `uc-004`.
+**Parent issue:** [#2 Implement UC-004](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/2)
 
 **Hub requirements:** [HUB-001 through HUB-016](../hub-requirements.md#overview) via the [hub foundation](hub-foundation.md), required before building.
 
@@ -104,12 +104,12 @@ Automate every outcome and call count with deterministic clients. Separately run
 
 | # | Work package | Done when | Issue |
 | --- | --- | --- | --- |
-| 1 | Fixtures and reference outcomes | A–G render at readable scale; generation notes, labels, page locations and isolated expected results pass review. | Pending |
-| 2 | Regional resources and feasibility | After budget approval, deploy optional modules and identity grants in an authorised environment. Verify A and B's French invoice fields, CHF spans, declaration polygons and a structured question for A. Stop on access or region failure. Fabricate deterministic doubles from the observed schema, never copy raw responses. | Pending |
-| 3 | Extraction and evidence API | Protected routes serve only permitted pages. Document adapter, geometry conversion, missing data, E replay after cache eviction and service failures pass contract tests. | Pending |
-| 4 | Comparison and drafting | Server recomputes baseline and rules, checks revisions and constrains drafting. Tests cover all outcomes, refusals and invalid evidence with no cloud connection. | Pending |
-| 5 | Review workspace | Source navigation, corrections, draft controls, replay labels and reset behaviour work in four languages and both themes; keyboard and visual checks pass. | Pending |
-| 6 | Verify and release | Record the checks below, obtain sign-off, then publish the catalog route and implementation links together in the closing change. | Pending |
+| 1 | Fixtures and reference outcomes | A–G render at readable scale; generation notes, labels, page locations and isolated expected results pass review. | [#9](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/9) |
+| 2 | Regional resources and feasibility | After budget approval, deploy optional modules and identity grants in an authorised environment. Verify A and B's French invoice fields, CHF spans, declaration polygons and a structured question for A. Stop on access or region failure. Fabricate deterministic doubles from the observed schema, never copy raw responses. | [#10](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/10) |
+| 3 | Extraction and evidence API | Protected routes serve only permitted pages. Document adapter, geometry conversion, missing data, E replay after cache eviction and service failures pass contract tests. | [#11](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/11) |
+| 4 | Comparison and drafting | Server recomputes baseline and rules, checks revisions and constrains drafting. Tests cover all outcomes, refusals and invalid evidence with no cloud connection. | [#12](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/12) |
+| 5 | Review workspace | Source navigation, corrections, draft controls, replay labels and reset behaviour work in four languages and both themes; keyboard and visual checks pass. | [#13](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/13) |
+| 6 | Verify and release | Record the checks below, obtain sign-off, then publish the catalog route and implementation links together in the closing change. | [#14](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/14) |
 
 ## Verification
 
