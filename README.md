@@ -1,26 +1,40 @@
 <div align="center">
 
+<img src="docs/assets/readme-hero.jpg" alt="AI-generated illustration of parcels on a sorting line, a delivery van and a train crossing a Swiss Alpine valley" width="100%">
+
 # Azure AI Demo Hub for Swiss Postal Services
 
-**Exploring how Azure AI and machine learning could help people plan, deliver and support postal services in Switzerland.**
+**English** · [Deutsch](README.de.md)
 
-![Azure AI](https://img.shields.io/badge/Azure%20AI-Foundry-0078D4?logo=microsoftazure&logoColor=white)
-![Planned languages](https://img.shields.io/badge/planned_languages-DE%20FR%20IT%20EN-555555)
-![Data](https://img.shields.io/badge/data-100%25%20synthetic-2E7D32)
-![Status](https://img.shields.io/badge/use-demo%20only-6E7781)
+**From customs declarations to the last delivery run: where could Azure AI help Swiss postal teams make better decisions?**
 
-[Research workshop](workshops/2026-12-22-swiss-postal-ai/README.md) · [Use cases](use-cases/README.md) · [Hub requirements](docs/hub-requirements.md) · [Issues](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues) · [Documentation](docs/README.md)
+![Azure AI and machine learning](https://img.shields.io/badge/Azure-AI%20%26%20ML-12658D)
+![Discovery stage](https://img.shields.io/badge/stage-discovery-28435E)
+![Workshop languages](https://img.shields.io/badge/workshops-DE%20%7C%20EN-087473)
+![Synthetic demo data only](https://img.shields.io/badge/demo%20data-100%25%20synthetic-32634F)
+
+**[Workshop auf Deutsch](workshops/2026-12-22-swiss-postal-ai/README.de.md) · [Workshop in English](workshops/2026-12-22-swiss-postal-ai/README.md)**
+
+[Use cases](use-cases/README.md) · [Hub requirements](docs/hub-requirements.md) · [Documentation](docs/README.md) · [All workshops](workshops/README.md) · [Issues](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues)
 
 </div>
 
 > [!IMPORTANT]
-> **Synthetic data only. Not for production use or operational decisions.** A qualified person reviews AI output. Public research references do not imply endorsement.
+> This independent project draws on public research about **Swiss Post (Die Schweizerische Post)** and the wider Swiss postal market. It is not an official Swiss Post service. Demos use **synthetic data only**. A qualified person reviews AI suggestions. Not for production use or operational decisions.
 
-## Start with the research
+## 📦 One parcel, three decisions
 
-**Discovery stage.** No demos have been scoped or implemented. The [first workshop](workshops/2026-12-22-swiss-postal-ai/README.md) ranks ten opportunities, starting with import clarification and peak-day parcel planning. It pairs each idea with evidence, a simpler alternative and a question for practitioners.
+Imagine an online order crossing the border just before the holiday rush. At each stage, a different person has a question. These are three of the ten ideas from our first workshop, **not live demos**.
 
-The [hub profile](docs/hub-profile.md) records the initial direction. Perspectives and reviewing roles will follow the choice of workflows. The source is public; the future application and APIs are for authorised presenters only. Keep internal material, real records and environment details out of this repository, including its issues and commit history.
+| At the… | What the team needs to know | What we could show |
+| --- | --- | --- |
+| [Border](workshops/2026-12-22-swiss-postal-ai/opportunities.md#2-import-clarification) | Is CHF 40 the price per item or the total for both? | Highlight the conflicting invoice and declaration fields. A specialist decides whether to ask for clarification. |
+| [Parcel centre](workshops/2026-12-22-swiss-postal-ai/opportunities.md#1-peak-day-recovery) | A truck is late. What can still leave tonight? | Update the arrival forecast after a scan. Let a planner compare options and see why a transfer no longer fits. |
+| [Service desk](workshops/2026-12-22-swiss-postal-ai/opportunities.md#3-missing-parcel-enquiry) | Tracking says “delivered”. The recipient says otherwise. What next? | Put the two accounts side by side with the applicable guidance. An agent checks the draft reply before acting. |
+
+**Why these questions?** Swiss Post has already described using forecasts, automation and a voicebot. The [evidence register](workshops/2026-12-22-swiss-postal-ai/evidence.md) shows what is known. The [workshop ranking](workshops/2026-12-22-swiss-postal-ai/README.md) asks where a model might add value over a form, a rule or a checklist.
+
+**Project status:** No use case has been scoped or built. The [hub profile](docs/hub-profile.md) sets out the planned demo languages (German, French, Italian and English) and presenter-only access. The research is public.
 
 ## 🗂️ Repository layout
 
@@ -32,7 +46,7 @@ The [hub profile](docs/hub-profile.md) records the initial direction. Perspectiv
 | ⚙️ [src/backends/](src/backends/README.md) | APIs, workflows, and Azure AI integration code. |
 | ☁️ [infra/](infra/README.md) | Azure infrastructure as code (Bicep, deployed with `azd`). |
 | 🧪 [data/synthetic/](data/synthetic/README.md) | Synthetic fixtures and scenario inputs consumed by demos or tests. |
-| 💡 [workshops/](workshops/README.md) | Envisioning sessions: sketches, brainstorms, draft diagrams, and disposable sample data. |
+| 💡 [workshops/](workshops/README.md) | Research, ranked ideas and working material in [German](workshops/README.de.md) and [English](workshops/README.md). |
 | 📚 [docs/](docs/README.md) | Hub-wide documentation, including the [hub profile](docs/hub-profile.md), architecture, and diagrams. |
 | 🧭 [docs/hub-requirements.md](docs/hub-requirements.md) | Requirements that every demo must meet, such as languages, sign-in, and design, with stable `HUB-NNN` IDs. |
 | ⚖️ [docs/decisions/](docs/decisions/README.md) | Decision records for choices that affect several demos, such as the stack or sign-in. |
@@ -65,7 +79,7 @@ flowchart LR
 5. **Verify and close.** Check every acceptance criterion in the default language and one other supported language and from each perspective, and post the evidence in the parent issue. Then set the spec to Implemented.
 6. **Change it later.** After a use case is Implemented, behavior changes need a change request issue. For example: “For `uc-001`, add a second demo scenario. Keep the first scenario unchanged. Done when both scenarios run against synthetic inputs.” If a demo doesn't do what its spec says, open a bug instead.
 
-**Requirements for the whole hub**, such as “every demo in all supported languages” or “only our employees can sign in”, go into the [hub requirements](docs/hub-requirements.md), not into a use case. Before the first demo, a hub foundation builds the shared app shell, sign-in, and infrastructure that every demo uses.
+**Requirements for the whole hub**, such as “every demo in all supported languages” or “only authorised presenters can sign in”, go into the [hub requirements](docs/hub-requirements.md), not into a use case. Before the first demo, a hub foundation builds the shared app shell, sign-in, and infrastructure that every demo uses.
 
 Use the same `uc-NNN` ID across specs, plans, issues, labels, and fixtures, and `hub` for shared work. Issues and pull requests must not contain customer names, internal information, or real data.
 

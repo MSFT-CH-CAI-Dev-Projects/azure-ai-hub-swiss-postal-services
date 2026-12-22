@@ -1,5 +1,7 @@
 # Evidence register
 
+**English** · [Deutsch](evidence.de.md)
+
 [Workshop 01](README.md) · Sources opened 22 December 2026. Reporting periods matter: do not combine market totals, group financial results and regulatory full-cost accounts. Public aggregates are research context, not demo inputs.
 
 ## Economics and service

@@ -1,5 +1,7 @@
 # What transfers from earlier demonstrators?
 
+**English** · [Deutsch](reuse.de.md)
+
 [Workshop 01](README.md) · Design review only. The comparison used project descriptions, selected implementation entry points and test names. It did not run prior deployments or establish permission to redistribute them. No customer code, names, assets, prompts, configuration or cases are needed.
 
 | Pattern reviewed | Keep | Change or discard | Candidate and verdict |

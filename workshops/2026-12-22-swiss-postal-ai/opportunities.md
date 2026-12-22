@@ -1,5 +1,7 @@
 # Ten decisions worth testing
 
+**English** · [Deutsch](opportunities.de.md)
+
 [Ranking](README.md) · [Evidence keys](evidence.md) · [Reuse](reuse.md)
 
 All examples are hypothetical. Use invented sites, events, documents, images and voices only. Each result should point to its inputs, expose uncertainty and let the reviewer reject it. No live lookups, messages, equipment actions or transactions. The tests below are ways to disprove an idea, not agreed acceptance criteria.
