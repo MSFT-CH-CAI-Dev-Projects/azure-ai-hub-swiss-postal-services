@@ -12,10 +12,17 @@ resource auth 'Microsoft.App/containerApps/authConfigs@2026-07-01' existing = {
   name: 'current'
 }
 
+func hasSingleSetting(entries array, key string, expected string) bool =>
+  map(filter(entries, entry => entry.name == key), entry => entry.?value) == [expected]
+
+var backend = app.properties.template.containers[0]
 var settings = auth.properties
 var aad = settings.identityProviders.azureActiveDirectory
 var checks = [
-  app.properties.template.containers[0].image == image
+  backend.image == image
+  hasSingleSetting(backend.env, 'AZURE_TENANT_ID', tenant().tenantId)
+  hasSingleSetting(backend.env, 'HUB_CLIENT_ID', clientId)
+  hasSingleSetting(backend.env, 'HUB_AUTH_MODE', 'container-apps')
   settings.platform.enabled
   settings.httpSettings.requireHttps
   settings.globalValidation.unauthenticatedClientAction == 'RedirectToLoginPage'
