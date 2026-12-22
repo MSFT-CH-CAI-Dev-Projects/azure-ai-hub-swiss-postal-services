@@ -6,7 +6,7 @@
 
 **Parent issue:** [#2 Implement UC-004](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/2)
 
-**Hub requirements:** [HUB-001 through HUB-016](../hub-requirements.md#overview) via the [hub foundation](hub-foundation.md), required before building.
+**Hub requirements:** [HUB-001 through HUB-018](../hub-requirements.md#overview) via the [hub foundation](hub-foundation.md), required before building.
 
 **Decisions:** [0001–0008](../decisions/README.md#decision-log)
 
