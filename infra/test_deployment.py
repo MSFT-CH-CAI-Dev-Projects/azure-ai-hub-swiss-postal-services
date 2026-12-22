@@ -88,12 +88,22 @@ def test_preview_checks_every_change_and_managed_group(env):
         check_preview({"changes": []}, group)
 
 
-def test_compiled_release_cannot_open_ingress_before_authentication():
-    template = json.loads(
+def compiled():
+    return json.loads(
         subprocess.check_output(
             ["bicep", "build", str(INFRA / "main.bicep"), "--stdout"]
         )
     )
+
+
+def test_environment_saves_no_logs_without_an_unsupported_destination():
+    resources = compiled()["resources"]["foundation"]["properties"]["template"]
+    environment = resources["resources"]["environment"]["properties"]
+    assert "appLogsConfiguration" not in environment
+
+
+def test_compiled_release_cannot_open_ingress_before_authentication():
+    template = compiled()
     resources = template["resources"]
     assert resources["principal"]["properties"]["appRoleAssignmentRequired"]
     registration = resources["registration"]["properties"]
