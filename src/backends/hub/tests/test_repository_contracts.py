@@ -1,7 +1,7 @@
 import re
 from pathlib import Path
 
-from postal_hub.catalog import Perspective
+from postal_hub.catalog import Perspective, released_catalog
 
 ROOT = Path(__file__).resolve().parents[4]
 SPECS = ROOT / "use-cases"
@@ -24,6 +24,16 @@ def test_catalog_links_match_spec_ids_and_statuses() -> None:
         assert filename.startswith(f"{identifier.lower()}-")
         assert spec.startswith(f"# {identifier}: {title}\n")
         assert f"**Status:** {status}\n" in spec
+
+
+def test_releases_match_implemented_specs() -> None:
+    lines = (SPECS / "README.md").read_text().splitlines()
+    implemented = {
+        line.split("|")[1].strip().lower()
+        for line in lines
+        if line.startswith("| UC-") and line.endswith("| Implemented |")
+    }
+    assert {demo.id for demo in released_catalog().demos} == implemented
 
 
 def workshop_mappings(page: Path) -> list[tuple[str, str, str]]:

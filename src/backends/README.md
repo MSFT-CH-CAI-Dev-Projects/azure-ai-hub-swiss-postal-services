@@ -15,4 +15,30 @@ uv run --locked pytest -q
 uv build --wheel
 ```
 
-The wheel contains the shared catalog models and an offline OpenAPI exporter. No server or anonymous test route is provided. Run the [frontend checks](../frontends/README.md#shared-hub-toolchain) after changing the models. Repository checks also compare the catalog, bilingual workshop references and perspective translations with the profile.
+The wheel contains the host, [release manifest](hub/src/postal_hub/releases.json) and offline OpenAPI exporter. Run the [frontend checks](../frontends/README.md#shared-hub-toolchain) after changing the API. Repository checks compare releases with Implemented specifications, bilingual workshop references and perspective translations with the profile.
+
+## Protected host
+
+Only individually assigned users of the single-tenant `Presenter` role may access the hub. The registration must require assignment and restrict this role to users. Neither developer Azure credentials nor a workflow perspective grants access. Keep environment values in the ignored `.azure/<environment>/.env` and inject them into the process; do not print them. Both modes need `AZURE_TENANT_ID` and `HUB_CLIENT_ID`.
+
+### Local sign-in
+
+Register `http://localhost:8000/auth/callback` as a mobile and desktop (public client) redirect for the app. Set `HUB_AUTH_MODE=local`. From `src/backends/hub` run one worker on loopback, without proxy headers or request logging (the callback carries a code):
+
+```sh
+uv run --locked uvicorn postal_hub.host:create_app --factory --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
+```
+
+Open `http://localhost:8000/` to sign in. MSAL handles the interactive code flow with PKCE and nonce validation. The browser receives only opaque HTTP-only handles; the one-use login expires after five minutes. Sessions expire at token expiry or after one hour, whichever comes first, and disappear on restart. No local identity headers, test login, anonymous API or Vite server. Without a registration use the offline tests above, not a running demo.
+
+### Container Apps
+
+Use `HUB_AUTH_MODE=container-apps` only behind **required** Container Apps Entra authentication. The platform supplies `CONTAINER_APP_NAME`. Set `HUB_ORIGIN` to the exact external HTTPS origin without a trailing slash. No alternate listener, ingress exclusions or direct access to the container: the platform must validate issuer and audience and strip external identity headers before injecting `X-MS-CLIENT-PRINCIPAL`. The app does not verify a signature on that header. Use TCP probes and disable access logs.
+
+Before release, rehearse the mapping at ingress: `aad`, v2 issuer, tenant, client audience, expiry, user object ID, `Presenter` role and user session (`sid` or explicit `idtyp=user`). Deny app identities, missing user evidence and ambiguous claims. Verify individual assignment and these claims against real sign-in without recording values. See the [foundation plan](../../docs/implementation/hub-foundation.md#verification).
+
+### Serving content
+
+`GET /api/catalog` lists only packaged releases. Without `HUB_FRONTEND_DIR`, `/` redirects signed-in presenters to that endpoint. With it, point only to a compiled distribution containing `index.html` and `assets/`. The host serves the entry page at `/` and released paths; it never mounts the project or a fixture directory. All responses are marked `no-store`.
+
+For sign-out, discard any browser review state and submit a same-origin `POST /auth/logout` as a top-level form. Local sign-out invalidates the session; hosted sign-out redirects to the platform logout endpoint. All mutations require the configured `Origin`.
