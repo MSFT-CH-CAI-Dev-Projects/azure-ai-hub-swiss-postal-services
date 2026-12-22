@@ -11,20 +11,27 @@
 		"build": "vite build",
 		"lint": "biome ci .",
 		"typecheck": "tsc --noEmit",
-		"test": "tsc -p tests --noEmit"
+		"test": "tsc -p tests --noEmit && vitest run"
 	},
 	"dependencies": {
+		"@fontsource/selawik": "5.2.1",
 		"react": "19.3.1",
 		"react-dom": "19.3.1"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
+		"@testing-library/dom": "10.4.2",
+		"@testing-library/react": "16.3.3",
+		"@testing-library/user-event": "14.6.15",
 		"@types/node": "24.19.5",
 		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
 		"@vitejs/plugin-react": "6.4.0",
+		"axe-core": "4.14.1",
+		"jsdom": "31.3.0",
 		"openapi-typescript": "7.13.0",
 		"typescript": "5.9.3",
-		"vite": "8.4.5"
+		"vite": "8.4.5",
+		"vitest": "5.1.2"
 	}
 }

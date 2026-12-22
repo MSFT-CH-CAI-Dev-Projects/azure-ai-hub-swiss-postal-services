@@ -1,0 +1,246 @@
+.site-header {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	border-bottom: 1px solid transparent;
+	background: var(--nav-bg);
+	-webkit-backdrop-filter: var(--nav-blur);
+	backdrop-filter: var(--nav-blur);
+	font-size: var(--text-small);
+	line-height: var(--leading-small);
+	transition: border-color var(--duration-base) var(--ease-standard);
+}
+
+.site-header[data-scrolled="true"] {
+	border-bottom-color: var(--line);
+}
+
+.site-header__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2) var(--space-4);
+	width: 100%;
+	max-width: var(--measure-wide);
+	min-height: var(--nav-height);
+	margin-inline: auto;
+	padding: var(--space-2) var(--gutter);
+}
+
+.site-header__controls {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	margin-inline-start: auto;
+}
+
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-3);
+	color: var(--ink);
+	text-decoration: none;
+}
+
+.brand__mark {
+	flex: none;
+	width: 28px;
+	height: 28px;
+}
+
+.brand__text {
+	display: flex;
+	flex-direction: column;
+}
+
+.brand__name {
+	font-weight: var(--weight-semibold);
+}
+
+.brand__tagline {
+	color: var(--ink-secondary);
+}
+
+.notice {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: var(--space-1) var(--space-3);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-pill);
+	background: var(--control-bg);
+	color: var(--ink);
+}
+
+.notice svg {
+	flex: none;
+	width: 16px;
+	height: 16px;
+}
+
+.segmented {
+	display: inline-flex;
+	min-width: 0;
+	margin: 0;
+	gap: 2px;
+	padding: 2px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-pill);
+	background: var(--control-bg);
+}
+
+.segmented button {
+	min-width: 32px;
+	min-height: 28px;
+	padding: 0 var(--space-3);
+	border: 0;
+	border-radius: var(--radius-pill);
+	background: transparent;
+	color: var(--ink);
+	font-size: var(--text-small);
+	line-height: 1;
+	cursor: pointer;
+	transition:
+		background-color var(--duration-fast) var(--ease-standard),
+		color var(--duration-fast) var(--ease-standard);
+}
+
+.segmented button:hover {
+	background: var(--line);
+}
+
+.segmented button[aria-pressed="true"] {
+	background: var(--action);
+	color: var(--action-ink);
+	font-weight: var(--weight-semibold);
+}
+
+.segmented button:focus-visible {
+	outline-offset: 1px;
+}
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: var(--space-3) var(--space-5);
+	border: 1px solid transparent;
+	border-radius: var(--radius-pill);
+	font-size: var(--text-body);
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.button--primary {
+	background: var(--action);
+	color: var(--action-ink);
+}
+
+.button--primary:hover {
+	background: var(--action-hover);
+}
+
+.button--outline {
+	border-color: var(--ink-tertiary);
+	background: transparent;
+	color: var(--ink);
+}
+
+.button--outline:hover {
+	background: var(--line);
+}
+
+.button--inverse {
+	border-color: var(--ink-inverse-secondary);
+	background: transparent;
+	color: var(--ink-inverse);
+}
+
+.button--inverse:hover {
+	background: rgba(255, 255, 255, 0.12);
+}
+
+.text-link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	min-height: 44px;
+	color: var(--action-text);
+	text-decoration: var(--link-decoration);
+	text-underline-offset: 0.2em;
+}
+
+.text-link:hover {
+	text-decoration: underline;
+}
+
+.site-footer {
+	padding-block: var(--space-8);
+	background: var(--surface-inverse);
+	color: var(--ink-inverse);
+	font-size: var(--text-small);
+	line-height: var(--leading-small);
+}
+
+.site-footer__inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-5);
+}
+
+.site-footer__text {
+	display: grid;
+	gap: var(--space-2);
+	max-width: var(--measure-text);
+}
+
+.site-footer__text p:last-child {
+	color: var(--ink-inverse-secondary);
+}
+
+@media (max-width: 719px) {
+	.site-header__controls {
+		order: 2;
+	}
+
+	.notice {
+		order: 3;
+		flex-basis: 100%;
+		justify-content: center;
+	}
+
+	.brand__tagline {
+		display: none;
+	}
+}
+
+/* The mark alone keeps both controls on one row; the brand name stays in the accessible name and the hero. */
+@media (max-width: 599px) {
+	.brand__text {
+		display: none;
+	}
+
+	.site-header__controls {
+		gap: var(--space-2);
+	}
+
+	.segmented button {
+		min-width: 30px;
+		padding: 0 var(--space-2);
+	}
+}
+
+@media (min-width: 720px) {
+	.notice {
+		margin-inline-start: auto;
+	}
+
+	.site-header__controls {
+		margin-inline-start: 0;
+	}
+}
