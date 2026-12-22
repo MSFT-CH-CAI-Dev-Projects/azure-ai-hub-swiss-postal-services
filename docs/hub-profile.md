@@ -63,6 +63,16 @@ These describe whose work is on screen, not who signs in. A voice caller is a si
 | Who may sign in (HUB-011) | Only individually onboarded users of the demo tenant assigned the Presenter role. A public repository does not grant application or API access. |
 | Issue tracking | GitHub organisation issue types Feature, Task and Bug, with scope labels |
 
+## Operating limits
+
+Owner decisions of 22 December 2026. See [HUB-017](hub-requirements.md#hub-017-cost-ceiling-and-idle-friendly-hosting) and [HUB-018](hub-requirements.md#hub-018-minimal-usage-data).
+
+| Setting | Value |
+| --- | --- |
+| Monthly cost ceiling | CHF 1,000 across the hub. A budget notification is an alert, not a spending cap. |
+| Availability | The hosted app scales to zero when idle, and presenters warm it up before a session. A cold start is acceptable. Access is HTTPS only. |
+| Usage data and logging | No product analytics, saved interactions or content logging. Application diagnostics hold aggregate counts, error categories and timings only. This is a demonstration, not a production service. |
+
 ## Visual character
 
 | Setting | Value |

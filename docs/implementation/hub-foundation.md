@@ -6,7 +6,7 @@
 
 **Parent issue:** [#1 Hub foundation](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1)
 
-**Hub requirements:** [HUB-001 through HUB-016](../hub-requirements.md#overview). The foundation provides the common controls. Live AI verification belongs to the first demo.
+**Hub requirements:** [HUB-001 through HUB-018](../hub-requirements.md#overview). The foundation provides the common controls. Live AI verification belongs to the first demo.
 
 **Decisions:** [0001–0008](../decisions/README.md#decision-log)
 
@@ -90,9 +90,10 @@ For package 1, run the [backend](../../src/backends/README.md#shared-hub-toolcha
 | HUB-005–006, HUB-009 | Exercise German by default, French, Italian and English with the same case. Check dates, times, amounts, perspective labels, icons and role changes. |
 | HUB-007–008, HUB-014 | Inspect both themes at 390 and 1440 pixels, contrast, focus, keyboard, reduced motion, long labels and automated accessibility results. Verify no state loss or extra network calls on a theme change. |
 | HUB-010–011 | Verify the live empty state, direct page, asset and API access matrix, sign-out and cold start. Recheck the first released route with UC-004. |
-| HUB-012–013, HUB-015–016 | Review generated deployment and permissions. From clean configuration deploy, repeat without unintended changes, check a second environment name, verify region and group names, then tear down the disposable environment. |
+| HUB-012–013, HUB-015–017 | Review generated deployment and permissions. From clean configuration deploy, repeat without unintended changes, check a second environment name, verify region, group names, budget and recipients, scale to zero when idle and the measured warm-up, then tear down the disposable environment. |
+| HUB-018 | Review log statements and diagnostic settings in the preview, then run a presenter session and confirm that no content, claims or user identifiers appear in application output. |
 
-At foundation sign-off, only mark HUB-007–009 and HUB-011–015 Implemented where the full check has evidence. Keep HUB-001–006, HUB-010 and HUB-016 Agreed until a real demo verifies the end-to-end data, AI, language, perspective, release and processing paths. Verify those in UC-004, with the multi-perspective switch tested separately in the shared component suite.
+At foundation sign-off, only mark HUB-007–009, HUB-011–015 and HUB-017 Implemented where the full check has evidence. Keep HUB-001–006, HUB-010, HUB-016 and HUB-018 Agreed until a real demo verifies the end-to-end data, AI, language, perspective, release, processing and logging paths. Verify those in UC-004, with the multi-perspective switch tested separately in the shared component suite.
 
 ## Risks
 
@@ -100,4 +101,4 @@ Cold starts can disrupt a presentation. Rehearse with a signed-in presenter and 
 
 ## Open points
 
-Before provisioning, confirm the [operating limits](../hub-requirements.md#open-questions), registration permissions, redirect automation and diagnostic retention. Do not create paid resources or record user activity as part of plan approval.
+The operating limits are decided (HUB-017, HUB-018). The remaining [open question](../hub-requirements.md#open-questions) is the presenting setting. Registration permissions and redirect handling are confirmed by the live rehearsal recorded on #5. Do not record user activity as part of the rehearsal.

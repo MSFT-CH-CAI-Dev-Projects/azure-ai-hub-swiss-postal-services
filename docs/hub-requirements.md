@@ -29,6 +29,8 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 | [HUB-014](#hub-014-presentation-theme-switch) | Presentation theme switch | User experience | Agreed |
 | [HUB-015](#hub-015-azure-resource-group-names) | Azure resource group names | Azure and operations | Agreed |
 | [HUB-016](#hub-016-processing-locations) | Processing locations | Azure and operations | Agreed |
+| [HUB-017](#hub-017-cost-ceiling-and-idle-friendly-hosting) | Cost ceiling and idle-friendly hosting | Azure and operations | Agreed |
+| [HUB-018](#hub-018-minimal-usage-data) | Minimal usage data | Data and privacy | Agreed |
 
 ## Data and privacy
 
@@ -47,6 +49,15 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **How we check:** Screenshots of every demo screen in each language show the notice.
 - **Status:** Agreed
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
+
+### HUB-018: Minimal usage data
+
+- **Requirement:** The hub keeps no product analytics, saved interactions or stored documents and AI output beyond the open browser session. Application diagnostics contain only the aggregate counts, error categories and timings allowed in the [hub profile](hub-profile.md#operating-limits), never content, identity claims or user identifiers. No additional log export or diagnostic destination is configured. Azure's default platform and directory audit records are left as provided.
+- **Why:** The hub is a demonstration. Keeping less data reduces exposure and the need for retention rules, even though every input is synthetic.
+- **How we check:** Review log statements and the deployment preview for diagnostic settings. Run a presenter session and confirm that no content, claims or user identifiers appear in application output.
+- **Status:** Agreed
+- **Notes:** Provider-side retention, such as Document Intelligence's temporary result retention, is separate and stated in each use case plan.
+- **Enforced in:** `.github/instructions/implementation.instructions.md`, `.github/instructions/infra.instructions.md`
 
 ## AI behaviour
 
@@ -171,12 +182,19 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`. Decision: [0005](decisions/0005-region.md).
 
+### HUB-017: Cost ceiling and idle-friendly hosting
+
+- **Requirement:** The hub's recurring Azure cost stays below the monthly ceiling in the [hub profile](hub-profile.md#operating-limits). Every deployed environment has a budget notification that does not exceed that ceiling and reaches a destination the owner has confirmed. Hosting scales to zero when idle, and presenters warm it up before a session. A resource with a fixed or usage-independent cost, such as reserved capacity or a dedicated cluster, needs the owner's approval in the plan that introduces it.
+- **Why:** The hub is a demonstration funded from a shared budget. Azure budgets only notify and do not stop spending, so the design itself must keep idle cost low.
+- **How we check:** The deployment preview shows the budget and its recipients. The implementation plan lists each billed resource with its pricing basis. An idle environment shows zero replicas, and the first load after a warm-up is measured before presenting.
+- **Status:** Agreed
+- **Notes:** Budget notifications are alerts, not spending caps. Hosting follows [0004](decisions/0004-hosting.md).
+- **Enforced in:** `.github/instructions/infra.instructions.md`. Decision: [0004](decisions/0004-hosting.md).
+
 ## Open questions
 
 Questions that may become requirements. Settle them with the product owner, at the latest during the hub foundation.
 
 These are proposals for review, not agreed requirements.
 
-- **Availability and cost:** With [on-demand hosting](decisions/0004-hosting.md), confirm acceptable start-up delay and a monthly budget before provisioning.
 - **Presenting setting:** Prioritise a laptop and projector with keyboard navigation, and retain a usable narrow layout. Is any other presentation device essential?
-- **Usage data:** Start without product analytics or saved interactions. Limit application diagnostics to aggregate counts, error categories and timings, never content or user identifiers. Confirm retention and platform logging settings before deployment.
