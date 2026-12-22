@@ -7,5 +7,6 @@ How the hub is built and run:
 - [Hub requirements](hub-requirements.md): what every demo and the hub itself must do, such as languages, sign-in, and design.
 - [Decisions](decisions/README.md): the choices that affect several demos, and why we made them.
 - [Implementation plans](implementation/README.md): how each use case is built, with links to its GitHub issues.
+- [Deployment and identity rehearsal](deployment.md): operator approvals, private configuration, staged release and teardown.
 
 Keep maintained diagrams in [diagrams](diagrams/README.md). Drafts from envisioning sessions belong in [workshops](../workshops/README.md).

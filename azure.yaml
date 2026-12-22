@@ -1,0 +1,9 @@
+name: postal-demo-hub
+infra:
+  provider: bicep
+  path: infra
+  module: main
+hooks:
+  preprovision:
+    shell: sh
+    run: python3 infra/preflight.py

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": { "value": "${AZURE_ENV_NAME}" },
+    "location": { "value": "${AZURE_LOCATION}" },
+    "monthlyBudget": { "value": "${HUB_MONTHLY_BUDGET}" },
+    "startDate": { "value": "${HUB_BUDGET_START}" },
+    "alertsGroup": { "value": "${HUB_ALERTS_RESOURCE_GROUP}" },
+    "alertsName": { "value": "${HUB_ALERTS_NAME}" },
+    "phase": { "value": "${HUB_PHASE}" },
+    "digest": { "value": "${HUB_IMAGE_DIGEST}" }
+  }
+}
