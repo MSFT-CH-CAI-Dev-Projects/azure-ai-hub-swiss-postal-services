@@ -111,16 +111,13 @@ module vault 'br/public:avm/res/key-vault/vault:0.9.0' = {
   ]
 }
 
-// The managed environment AVM does not expose the 'none' log destination.
+// Omitting appLogsConfiguration is "Don't save logs" (HUB-018). The API rejects destination 'none'.
 resource environment 'Microsoft.App/managedEnvironments@2026-07-01' = {
   name: 'env-${token}'
   location: location
   tags: tags
   properties: {
     infrastructureResourceGroup: platformGroupName
-    appLogsConfiguration: {
-      destination: 'none'
-    }
     workloadProfiles: [
       {
         name: 'Consumption'
