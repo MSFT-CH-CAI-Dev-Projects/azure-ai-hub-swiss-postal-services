@@ -43,15 +43,6 @@ module pull 'br/public:avm/res/managed-identity/user-assigned-identity:0.6.0' = 
   }
 }
 
-module secretReader 'br/public:avm/res/managed-identity/user-assigned-identity:0.6.0' = {
-  params: {
-    name: 'auth-${token}'
-    location: location
-    tags: tags
-    enableTelemetry: false
-  }
-}
-
 // AVM 0.9.3 cannot pin the permission mode needed for the AcrPull role.
 resource registry 'Microsoft.ContainerRegistry/registries@2026-11-01' = {
   name: 'hub${token}'
@@ -89,28 +80,6 @@ resource pullGrant 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   }
 }
 
-module vault 'br/public:avm/res/key-vault/vault:0.9.0' = {
-  params: {
-    name: 'kv-${token}'
-    location: location
-    tags: tags
-    enableTelemetry: false
-    sku: 'standard'
-    enableRbacAuthorization: true
-    enableVaultForDeployment: false
-    enableVaultForDiskEncryption: false
-    enableVaultForTemplateDeployment: false
-    publicNetworkAccess: 'Enabled'
-    networkAcls: {
-      defaultAction: 'Allow'
-      bypass: 'None'
-    }
-  }
-  dependsOn: [
-    budget
-  ]
-}
-
 // Omitting appLogsConfiguration is "Don't save logs" (HUB-018). The API rejects destination 'none'.
 resource environment 'Microsoft.App/managedEnvironments@2026-07-01' = {
   name: 'env-${token}'
@@ -133,9 +102,4 @@ resource environment 'Microsoft.App/managedEnvironments@2026-07-01' = {
 output domain string = environment.properties.defaultDomain
 output environmentId string = environment.id
 output registry string = registry.properties.loginServer
-output vaultName string = vault.outputs.name
 output pullIdentity string = pull.outputs.resourceId
-output reader object = {
-  id: secretReader.outputs.resourceId
-  principal: secretReader.outputs.principalId
-}

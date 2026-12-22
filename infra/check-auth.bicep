@@ -1,7 +1,6 @@
 param appName string
 param clientId string
 param issuer string
-param secretName string
 param image string
 
 resource app 'Microsoft.App/containerApps@2026-07-01' existing = {
@@ -30,7 +29,10 @@ var checks = [
   aad.enabled
   aad.registration.clientId == clientId
   aad.registration.openIdIssuer == issuer
-  aad.registration.clientSecretSettingName == secretName
+  empty(aad.registration.?clientSecretSettingName ?? '')
+  empty(aad.registration.?clientSecretCertificateThumbprint ?? '')
+  empty(aad.registration.?clientSecretCertificateSubjectAlternativeName ?? '')
+  empty(app.properties.configuration.?secrets ?? [])
   aad.validation.allowedAudiences == [clientId]
 ]
 

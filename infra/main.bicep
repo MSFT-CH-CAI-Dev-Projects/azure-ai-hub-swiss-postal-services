@@ -90,8 +90,6 @@ module host 'host.bicep' = if (phase != 'bootstrap') {
     environmentId: foundation.outputs.environmentId
     registry: foundation.outputs.registry
     pullIdentity: foundation.outputs.pullIdentity
-    reader: foundation.outputs.reader
-    vaultName: foundation.outputs.vaultName
     digest: digest
     release: phase == 'release'
   }
@@ -102,6 +100,5 @@ module host 'host.bicep' = if (phase != 'bootstrap') {
 
 output AZURE_RESOURCE_GROUP string = group.name
 output HUB_REGISTRY string = foundation.outputs.registry
-output HUB_VAULT_NAME string = foundation.outputs.vaultName
 output HUB_CLIENT_ID string = registration.appId
 output HUB_ORIGIN string = origin

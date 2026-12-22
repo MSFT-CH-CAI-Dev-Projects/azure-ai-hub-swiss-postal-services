@@ -16,4 +16,4 @@ uv run --locked ruff check .
 uv run --locked pytest -q
 ```
 
-The compiler restores pinned modules and the Microsoft Graph extension from Microsoft's public registry. No Azure account is needed. The tests inspect emitted ARM, exercise invalid configuration and previews, and substitute synthetic vault and directory responses. CI also builds the [host image](../src/backends/hub/Dockerfile) and checks startup without network access. These checks are not evidence of a live deployment.
+The compiler restores pinned modules and the Microsoft Graph extension from Microsoft's public registry. No Azure account is needed. The tests inspect emitted ARM, exercise invalid configuration and previews, and use synthetic registry responses. CI also builds the [host image](../src/backends/hub/Dockerfile) and checks startup without network access. These checks are not evidence of a live deployment.

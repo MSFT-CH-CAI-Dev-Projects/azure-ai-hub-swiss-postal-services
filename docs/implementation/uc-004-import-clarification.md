@@ -8,7 +8,7 @@
 
 **Hub requirements:** [HUB-001 through HUB-016](../hub-requirements.md#overview) via the [hub foundation](hub-foundation.md), required before building.
 
-**Decisions:** [0001–0007](../decisions/README.md#decision-log)
+**Decisions:** [0001–0008](../decisions/README.md#decision-log)
 
 ## Summary
 
