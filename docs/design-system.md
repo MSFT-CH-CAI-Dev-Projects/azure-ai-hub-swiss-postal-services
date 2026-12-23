@@ -51,6 +51,12 @@ The Azure tertiary token is slightly darker than the starter reference value so 
 
 The app's providers wrap all pages. Language and theme preferences use `sessionStorage` only and remain for the open browser session. They do not change access, case data or backend behavior. Formatting uses Swiss dates (`dd.mm.yyyy`), 24-hour time in `Europe/Zurich`, locale-sensitive numbers and CHF.
 
+### Sign-out
+
+Submitting the footer form unmounts the open page. The shared shell keeps the notice and focuses a single link back to the protected home page. This is a local prompt to sign in again, not a new route or confirmation of server-side logout. The [host](../src/backends/README.md#serving-content) handles the session and the hosted redirect.
+
+Keyboard captures with a simulated local session: German at 1280 px ([Azure](assets/shell-review/de-azure-sign-out-1280.png), [postal](assets/shell-review/de-postal-sign-out-1280.png)) and French at 1440 px ([Azure](assets/shell-review/fr-azure-sign-out-1440.png), [postal](assets/shell-review/fr-postal-sign-out-1440.png)).
+
 ### Perspective and review component captures
 
 These captures show a synthetic component preview, not a released use case. Each 1280 px screenshot combines the selected perspective, its reviewing role, a source-linked draft, theme and language. The additional 1440 px capture provides a second laptop-width check.
