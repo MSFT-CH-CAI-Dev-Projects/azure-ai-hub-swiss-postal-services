@@ -58,7 +58,7 @@ The [protected host and run instructions](../../src/backends/README.md#protected
 
 ## AI design
 
-No model calls in the foundation. Define shared types for language, perspective, reviewing role, review status, source references and unavailable evidence. Require later demos to validate these server-side. Keep generated text visually separate from rules and allow review, edit, accept and reject. A missing source cannot silently become a supported finding.
+No model calls in the foundation. Define shared types for language, perspective, reviewing role, review status, source references and unavailable evidence. Demo pages supply the current perspective to the [shared header](../design-system.md#perspective-and-review-component-captures). Require later demos to validate these server-side. Keep generated text visually separate from rules and allow review, edit, accept and reject. A missing source cannot silently become a supported finding.
 
 ## Evaluation
 

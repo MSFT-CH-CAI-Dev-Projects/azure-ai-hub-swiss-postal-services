@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+	cleanup,
+	fireEvent,
+	render,
+	screen,
+	within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { type ReactNode, useState } from "react";
@@ -8,6 +14,7 @@ import { Perspective } from "../src/catalog";
 import { LanguageSwitcher, ThemeSwitch } from "../src/components/Controls";
 import { PerspectiveControl } from "../src/components/PerspectiveControl";
 import { ReviewPanel, type ReviewState } from "../src/components/ReviewPanel";
+import { Shell } from "../src/components/Shell";
 import { createFormatters } from "../src/i18n/format";
 import { I18nProvider, MESSAGES, useI18n } from "../src/i18n/I18nProvider";
 import { LANGUAGES, type Language } from "../src/i18n/languages";
@@ -99,6 +106,42 @@ afterEach(() => {
 });
 
 describe("perspective controls", () => {
+	it("keeps the single demo perspective in the translated header until sign-out", async () => {
+		const user = userEvent.setup();
+		render(
+			withI18n(
+				<ThemeProvider>
+					<Shell
+						perspective={{
+							perspectives: [Perspective.service],
+							value: Perspective.service,
+						}}
+					>
+						<h1>{sample.caseId}</h1>
+					</Shell>
+				</ThemeProvider>,
+			),
+		);
+		const header = within(screen.getByRole("banner"));
+		expect(header.getByText(MESSAGES.de.perspectives.service)).toBeTruthy();
+		header.getByRole("button", { name: "FR Français" }).focus();
+		await user.keyboard("{Enter}");
+		header.getByRole("button", { name: MESSAGES.fr.nav.themePostal }).focus();
+		await user.keyboard("{Enter}");
+		expect(header.getByText(MESSAGES.fr.perspectives.service)).toBeTruthy();
+		expect(header.getByText(MESSAGES.fr.notice.synthetic)).toBeTruthy();
+		const scan = await axe.run(document.body, {
+			rules: { "color-contrast": { enabled: false } },
+		});
+		expect(scan.violations.map(({ id }) => id)).toEqual([]);
+		const form = screen
+			.getByRole("button", { name: MESSAGES.fr.footer.signOut })
+			.closest("form");
+		if (!form) throw new Error("No sign-out form");
+		fireEvent.submit(form);
+		expect(header.queryByText(MESSAGES.fr.perspectives.service)).toBeNull();
+	});
+
 	it("shows a single perspective as a labelled icon indicator", () => {
 		render(
 			withI18n(

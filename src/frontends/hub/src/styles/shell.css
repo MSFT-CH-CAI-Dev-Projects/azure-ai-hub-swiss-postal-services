@@ -27,6 +27,26 @@
 	border-bottom-color: var(--line);
 }
 
+.site-header[data-perspective="operations"] {
+	border-bottom: 3px solid var(--persp-a);
+}
+
+.site-header[data-perspective="service"] {
+	border-bottom: 3px solid var(--persp-b);
+}
+
+.site-header .perspective-indicator {
+	border-bottom: 0;
+	font-weight: var(--weight-semibold);
+}
+
+/* A wrapped navigation must not cover the workspace under browser zoom. */
+@media (max-height: 32rem), (max-width: 48rem) {
+	.site-header[data-perspective] {
+		position: static;
+	}
+}
+
 .site-header__bar {
 	display: flex;
 	flex-wrap: wrap;

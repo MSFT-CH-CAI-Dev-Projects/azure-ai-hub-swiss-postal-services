@@ -2,8 +2,16 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { LanguageSwitcher, ThemeSwitch } from "./Controls";
 import { BrandMark, InfoIcon } from "./Icons";
+import {
+	PerspectiveControl,
+	type PerspectiveSelection,
+} from "./PerspectiveControl";
 
-function Header() {
+interface HeaderProps {
+	perspective?: PerspectiveSelection;
+}
+
+function Header({ perspective }: HeaderProps) {
 	const { t } = useI18n();
 	const [scrolled, setScrolled] = useState(false);
 
@@ -15,7 +23,11 @@ function Header() {
 	}, []);
 
 	return (
-		<header className="site-header" data-scrolled={scrolled}>
+		<header
+			className="site-header"
+			data-scrolled={scrolled}
+			data-perspective={perspective?.value}
+		>
 			<div className="site-header__bar">
 				<a
 					className="brand"
@@ -32,6 +44,7 @@ function Header() {
 					<InfoIcon />
 					{t.notice.synthetic}
 				</p>
+				{perspective && <PerspectiveControl {...perspective} />}
 				<div className="site-header__controls">
 					<LanguageSwitcher />
 					<ThemeSwitch />
@@ -82,7 +95,10 @@ function SignInPrompt() {
 	);
 }
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({
+	children,
+	perspective,
+}: HeaderProps & { children: ReactNode }) {
 	const { t } = useI18n();
 	const [closed, setClosed] = useState(false);
 
@@ -91,7 +107,7 @@ export function Shell({ children }: { children: ReactNode }) {
 			<a className="skip-link" href="#main">
 				{t.nav.skip}
 			</a>
-			<Header />
+			<Header perspective={closed ? undefined : perspective} />
 			<main id="main" className={closed ? "hero sign-in-prompt" : undefined}>
 				{closed ? <SignInPrompt /> : children}
 			</main>
