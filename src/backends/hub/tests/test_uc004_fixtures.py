@@ -223,12 +223,39 @@ def test_named_total_disagreement_and_missing_header_prevent_inference() -> None
     total.amount = 70
     words = invoice.pages[0].words
     assert words
-    invoice.pages[0].words = [w for w in words if w.content != "unitaire"]
+    invoice.pages[0].words = [
+        w for w in words if w.content not in {"Quantité", "Article", "unitaire"}
+    ]
     readings = {f.name: f for f in extract(invoice, (1200, 800))}
+    assert readings["quantity"].normalized == 2
+    assert readings["item"].raw == "cahiers"
     assert readings["unitPrice"].status == "missing"
     assert readings["total"].status == "conflict"
     assert readings["total"].raw == "CHF 80"
     assert readings["total"].normalized is readings["unitPrice"].normalized is None
+
+
+def test_shipping_without_its_label_is_not_a_merchandise_row() -> None:
+    invoice = analyse("A", "F1")
+    words = invoice.pages[0].words
+    assert words
+    invoice.pages[0].words = [
+        w
+        for w in words
+        if w.polygon and not 440 <= w.polygon[1] < 500 and w.content != "Port"
+    ]
+    readings = {f.name: f for f in extract(invoice, (1200, 800))}
+    assert readings["unitPrice"].status == "missing"
+    assert readings["shipping"].status == "missing"
+
+
+def test_incomplete_typed_currency_does_not_confirm_the_printed_total() -> None:
+    invoice = analyse("B", "F1")
+    assert invoice.documents and invoice.documents[0].fields
+    field = invoice.documents[0].fields["InvoiceTotal"]
+    field.value_currency = di.CurrencyValue({"currencyCode": "CHF"})
+    total = next(f for f in extract(invoice, (1200, 800)) if f.name == "total")
+    assert total.status == "conflict" and total.normalized is None
 
 
 def test_highlights_land_on_the_printed_fields_across_all_layouts() -> None:

@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass
 from decimal import Decimal
+from math import isfinite
 from typing import Literal
 
 from azure.ai.documentintelligence import models as di
@@ -56,6 +57,8 @@ def normalize(name: FieldName, text: str) -> str | int | Money | None:
 @dataclass(frozen=True)
 class Word:
     text: str
+    start: int
+    end: int
     left: float
     top: float
     right: float
@@ -99,7 +102,7 @@ def _visual_rows(result: di.AnalyzeResult, size: tuple[int, int]) -> list[Row]:
             or min(ys) == max(ys)
         ):
             raise ValueError("Invalid source polygon")
-        words.append(Word(word.content, min(xs), min(ys), max(xs), max(ys)))
+        words.append(Word(word.content, start, end, min(xs), min(ys), max(xs), max(ys)))
 
     rows: list[Row] = []
     for token in sorted(words, key=lambda w: w.middle):
@@ -122,36 +125,64 @@ def _references(row: Row, separator: str) -> tuple[Row, Row]:
     return row[1:i], row[i + 1 :]
 
 
-def _merchandise(rows: list[Row]) -> tuple[Row, Row, Row]:
-    header = _row(rows, "Quantité", "Prix", "Article")
+def _covered(word: Word, field: di.DocumentField) -> bool:
+    return any(
+        span.offset <= word.start and word.end <= span.offset + span.length
+        for span in field.spans or ()
+    )
+
+
+def _aligned(header: Row, line: Row, label: str) -> Row:
     labels = [w.text for w in header]
-    if sorted(labels) != sorted(["Quantité", "Article", "Prix", "unitaire"]):
-        return [], [], []
-    price = labels.index("Prix")
-    if labels.index("unitaire") != price + 1:
-        return [], [], []
-    lines = []
-    for row in rows[rows.index(header) + 1 :]:
-        if row[0].text in {"Port", "Total"}:
-            break
-        lines.append(row)
-    if len(lines) != 1:
-        return [], [], []
+    tokens = label.split()
+    if header and header[0].bottom < line[0].top and labels.count(tokens[0]) == 1:
+        index = labels.index(tokens[0])
+        if labels[index : index + len(tokens)] == tokens:
+            left, right = header[index].left, header[index + len(tokens) - 1].right
+            return [w for w in line if left <= (w.left + w.right) / 2 <= right]
+    return []
 
-    def under(label: str, width: int = 1) -> Row:
-        index = labels.index(label)
-        left, right = header[index].left, header[index + width - 1].right
-        return [w for w in lines[0] if left <= (w.left + w.right) / 2 <= right]
 
-    return under("Quantité"), under("Article"), under("Prix", 2)
+def _merchandise(
+    rows: list[Row], items: list[dict[str, di.DocumentField]]
+) -> tuple[Reading, ...]:
+    header = _row(rows, "Quantité", "Prix", "Article", "unitaire")
+    # A surviving price alone could be the shipping charge or the invoice total.
+    descriptions = [item["Description"] for item in items if "Description" in item]
+    lines = [
+        row
+        for row in rows
+        if row[0].text not in {"Port", "Total"}
+        and (
+            _aligned(header, row, "Article")
+            or any(_covered(w, field) for field in descriptions for w in row)
+        )
+    ]
+    line = lines[0] if len(lines) == 1 else []
+
+    def column(name: FieldName, key: str, label: str) -> Reading:
+        named = tuple(item[key] for item in items if key in item)
+        words = [w for w in line if any(_covered(w, f) for f in named)]
+        if line:
+            words = _aligned(header, line, label) or words
+        return _reading(name, words, named)
+
+    return (
+        column("quantity", "Quantity", "Quantité"),
+        column("item", "Description", "Article"),
+        column("unitPrice", "UnitPrice", "Prix unitaire"),
+    )
 
 
 def _agrees(field: di.DocumentField, name: FieldName, value: str | int | Money) -> bool:
     if field.content and normalize(name, field.content) != value:
         return False
-    if isinstance(value, Money) and (amount := field.value_currency):
+    if isinstance(value, Money) and field.value_currency is not None:
+        amount = field.value_currency
         return (
-            amount.currency_code in (None, value.currency)
+            isinstance(amount.amount, (float, int))
+            and isfinite(amount.amount)
+            and amount.currency_code in (None, value.currency)
             and Decimal(str(amount.amount)) * 100 == value.minor
         )
     if isinstance(value, int) and field.value_number is not None:
@@ -175,7 +206,11 @@ def _reading(
     right, bottom = max(w.right for w in words), max(w.bottom for w in words)
     polygon = (left, top, right, top, right, bottom, left, bottom)
     value = normalize(name, raw)
-    if value is not None and any(not _agrees(f, name, value) for f in named):
+    if value is not None and any(
+        not _agrees(f, name, value)
+        or (f.spans and not all(_covered(w, f) for w in words))
+        for f in named
+    ):
         return Reading(
             name=name, raw=raw, normalized=None, polygon=polygon, status="conflict"
         )
@@ -205,7 +240,6 @@ def extract(result: di.AnalyzeResult, size: tuple[int, int]) -> tuple[Reading, .
         )
 
     order, parcel = _references(_row(rows, "Commande"), "Colis")
-    quantity, item, price = _merchandise(rows)
     fields = [doc.fields for doc in result.documents or () if doc.fields]
     items = [
         line.value_object
@@ -215,15 +249,10 @@ def extract(result: di.AnalyzeResult, size: tuple[int, int]) -> tuple[Reading, .
         if line.value_object
     ]
 
-    def named(key: str) -> tuple[di.DocumentField, ...]:
-        return tuple(line[key] for line in items if key in line)
-
     return (
         _reading("order", order),
         _reading("parcel", parcel),
-        _reading("quantity", quantity, named("Quantity")),
-        _reading("item", item, named("Description")),
-        _reading("unitPrice", price, named("UnitPrice")),
+        *_merchandise(rows, items),
         _reading("shipping", _row(rows, "Port")[1:]),
         _reading(
             "total",

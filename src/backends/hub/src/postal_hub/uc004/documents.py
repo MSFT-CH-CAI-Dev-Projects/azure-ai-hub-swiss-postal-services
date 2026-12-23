@@ -1,5 +1,6 @@
 """Server-selected inputs and an immutable, replica-local cache of original readings."""
 
+import logging
 import os
 import re
 from hashlib import sha256
@@ -20,6 +21,9 @@ from postal_hub.uc004.evidence import Reading, extract, normalize
 INPUTS = Path("data/synthetic/uc-004/inputs")
 API_VERSION = "2024-11-30"
 MAPPING_VERSION = "1"
+
+# Credential chains can log the entire CLI or managed identity failure before raising.
+logging.getLogger("azure.identity").setLevel(logging.CRITICAL + 1)
 
 
 class Context(BaseModel):

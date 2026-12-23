@@ -4,7 +4,8 @@ from contextlib import nullcontext
 from unittest.mock import Mock
 
 import pytest
-from azure.core.exceptions import HttpResponseError
+from azure.core.exceptions import ClientAuthenticationError, HttpResponseError
+from azure.identity import AzureCliCredential, CredentialUnavailableError
 from fastapi.testclient import TestClient
 from test_host import HEADER, HOST, principal
 from test_host import claims as claims  # noqa: PLC0414 - register the host fixture here
@@ -174,6 +175,18 @@ def test_service_failures_are_sanitized_and_retry_is_explicit(
             assert client.get(f"{API}/cases/A/pages/D1").status_code == 200
     assert failed.call_count == 2
     assert client.post(f"{API}/analyse", json=CONTEXT).status_code == 200
+
+
+def test_credential_failure_does_not_log_identity_details(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setenv("HUB_AUTH_MODE", "local")
+    denied = Mock(side_effect=CredentialUnavailableError("synthetic-private-marker"))
+    monkeypatch.setattr(AzureCliCredential, "get_token", denied)
+    monkeypatch.setattr(AzureCliCredential, "get_token_info", denied)
+    with documents.credential() as identity, pytest.raises(ClientAuthenticationError):
+        identity.get_token("https://example.invalid/.default")
+    assert denied.called and "synthetic-private-marker" not in caplog.text
 
 
 def test_obscured_field_has_no_inferred_value(
