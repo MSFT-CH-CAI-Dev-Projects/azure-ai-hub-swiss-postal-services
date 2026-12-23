@@ -41,7 +41,7 @@ The Azure tertiary token is slightly darker than the starter reference value so 
 
 | Component | Contract |
 | --- | --- |
-| `Shell` | Persistent header, synthetic-data notice, keyboard skip link, language and theme controls, and footer with the disclaimer and sign-out. |
+| `Shell` | Persistent header, synthetic-data notice, optional demo perspective, keyboard skip link, language and theme controls, and footer with the disclaimer and sign-out. |
 | `LanguageSwitcher` | German, French, Italian and English buttons with an announced group name and `aria-pressed` state. Each accessible name starts with the visible code and includes the full language name, e.g. `FR Français`. The selected language updates page text, document language and title. |
 | `ThemeSwitch` | Azure and postal buttons with an announced group name and `aria-pressed` state. It changes semantic tokens only and does not reload the catalog. |
 | `CatalogSection` | Explicit loading, empty, ready, error and signed-out states. Released demos show their supported perspectives with labels and icons, not color alone. |
@@ -58,6 +58,15 @@ Submitting the footer form unmounts the open page. The shared shell keeps the no
 Keyboard captures with a simulated local session: German at 1280 px ([Azure](assets/shell-review/de-azure-sign-out-1280.png), [postal](assets/shell-review/de-postal-sign-out-1280.png)) and French at 1440 px ([Azure](assets/shell-review/fr-azure-sign-out-1440.png), [postal](assets/shell-review/fr-postal-sign-out-1440.png)).
 
 ### Perspective and review component captures
+
+Pass a `perspective` selection to [`Shell`](../src/frontends/hub/src/components/Shell.tsx) on demo pages. Supply `value` and the page's `perspectives`; add `onChange` for multiple perspectives. The shell places one `PerspectiveControl` before the language buttons and colours the header rule. Do not add another navigation bar. Shared pages omit the selection. Signing out removes it along with the open view. At high zoom the header scrolls with the page to avoid covering the workspace.
+
+Synthetic header previews with keyboard focus on the theme switch:
+
+| Perspective | German, 1280 px | French, 1440 px |
+| --- | --- | --- |
+| Service | [Azure](assets/shell-review/de-azure-service-header-1280.png) · [Postal](assets/shell-review/de-postal-service-header-1280.png) | [Azure](assets/shell-review/fr-azure-service-header-1440.png) · [Postal](assets/shell-review/fr-postal-service-header-1440.png) |
+| Operations | [Azure](assets/shell-review/de-azure-operations-header-1280.png) · [Postal](assets/shell-review/de-postal-operations-header-1280.png) | [Azure](assets/shell-review/fr-azure-operations-header-1440.png) · [Postal](assets/shell-review/fr-postal-operations-header-1440.png) |
 
 These captures show a synthetic component preview, not a released use case. Each 1280 px screenshot combines the selected perspective, its reviewing role, a source-linked draft, theme and language. The additional 1440 px capture provides a second laptop-width check.
 

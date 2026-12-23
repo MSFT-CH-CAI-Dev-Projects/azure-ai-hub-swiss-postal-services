@@ -10,15 +10,19 @@ function PerspectiveIcon({ perspective }: { perspective: Perspective }) {
 	);
 }
 
+export type PerspectiveSelection = { value: Perspective } & (
+	| { perspectives: readonly [Perspective]; onChange?: never }
+	| {
+			perspectives: readonly Perspective[];
+			onChange: (perspective: Perspective) => void;
+	  }
+);
+
 export function PerspectiveControl({
 	perspectives,
 	value,
 	onChange,
-}: {
-	perspectives: readonly Perspective[];
-	value: Perspective;
-	onChange: (perspective: Perspective) => void;
-}) {
+}: PerspectiveSelection) {
 	const { t } = useI18n();
 
 	if (perspectives.length === 0 || !perspectives.includes(value)) {
@@ -44,7 +48,7 @@ export function PerspectiveControl({
 					key={perspective}
 					type="button"
 					aria-pressed={perspective === value}
-					onClick={() => onChange(perspective)}
+					onClick={() => onChange?.(perspective)}
 				>
 					<PerspectiveIcon perspective={perspective} />
 					<span>{t.perspectives[perspective]}</span>
