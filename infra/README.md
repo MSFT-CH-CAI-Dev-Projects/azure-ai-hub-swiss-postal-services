@@ -16,4 +16,16 @@ uv run --locked ruff check .
 uv run --locked pytest -q
 ```
 
-The compiler restores pinned modules and the Microsoft Graph extension from Microsoft's public registry. No Azure account is needed. The tests inspect emitted ARM, exercise invalid configuration and previews, and use synthetic registry responses. CI also builds the [host image](../src/backends/hub/Dockerfile) and checks startup without network access. These checks are not evidence of a live deployment.
+The compiler restores pinned modules and the Microsoft Graph extension from Microsoft's public registry. No Azure account is needed. The tests inspect emitted ARM, exercise invalid configuration and previews, and use synthetic registry responses. These checks are not evidence of a live deployment.
+
+## Combined host image
+
+From `infra/` with a clean frontend and backend checkout and Docker, use the same [build context](image_context.py) as CI and the registry:
+
+```sh
+context=$(mktemp -d)
+uv run --locked python image_context.py "$context/hub-image"
+docker build -t hub-check "$context/hub-image"
+```
+
+The helper exports only the required files from one commit, not local configuration, test data or prebuilt assets. The [Dockerfile](../src/backends/hub/Dockerfile) builds the UI with Node and copies only its compiled output into the Python runtime. CI checks the page and referenced assets as the non-root user and verifies that missing registration prevents startup. Remove the temporary build directory after use.

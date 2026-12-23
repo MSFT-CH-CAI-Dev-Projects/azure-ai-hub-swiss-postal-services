@@ -6,3 +6,5 @@
 !src/postal_hub/
 !src/postal_hub/*.py
 !src/postal_hub/releases.json
+!frontend/
+!frontend/**
