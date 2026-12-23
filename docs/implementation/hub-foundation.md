@@ -1,10 +1,10 @@
 # Implementation plan: Hub foundation
 
-**Status:** Approved
+**Status:** Implemented
 
 **Spec:** [Hub requirements](../hub-requirements.md) and [profile](../hub-profile.md)
 
-**Parent issue:** [#1 Hub foundation](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1)
+**Parent issue:** [#1 Hub foundation](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1) · [Verification](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1#issuecomment-7987914638) · [Sign-off and HUB-012 evidence](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1#issuecomment-7988430085)
 
 **Hub requirements:** [HUB-001 through HUB-018](../hub-requirements.md#overview). The foundation provides the common controls. Live AI verification belongs to the first demo.
 
@@ -12,7 +12,7 @@
 
 ## Summary
 
-Build a presenter-only application with a shared landing page, language and theme controls, protected API and repeatable Azure deployment. Start with an honest empty catalog; a scoped demo is not a working demo. The foundation needs no AI resources.
+The presenter-only application combines a [shared landing page](../../src/frontends/README.md), language and theme controls, a [protected API](../../src/backends/README.md) and [repeatable Azure deployment](../../infra/README.md). The catalog lists only verified demos. The foundation needs no AI resources.
 
 ## Architecture
 
@@ -92,7 +92,7 @@ For package 1, run the [backend](../../src/backends/README.md#shared-hub-toolcha
 | HUB-012–013, HUB-015–017 | Review generated deployment and permissions. From clean configuration deploy, repeat without unintended changes, check a second environment name, verify region, group names, budget and recipients, scale to zero when idle and the measured warm-up, then tear down the disposable environment. |
 | HUB-018 | Review log statements and diagnostic settings in the preview, then run a presenter session and confirm that no content, claims or user identifiers appear in application output. |
 
-At foundation sign-off, only mark HUB-007–009, HUB-012–015 and HUB-017 Implemented where the full check has evidence. Keep HUB-001–006, HUB-010–011, HUB-016 and HUB-018 Agreed until a real demo verifies the end-to-end data, AI, language, perspective, access, release, processing and logging paths. Verify those in [UC-004 release verification](uc-004-import-clarification.md#verification), with the multi-perspective switch tested separately in the shared component suite.
+Foundation sign-off covers HUB-007–009, HUB-012–015 and HUB-017. HUB-001–006, HUB-010–011, HUB-016 and HUB-018 remain Agreed until a real demo verifies the end-to-end data, AI, language, perspective, access, release, processing and logging paths. Verify those in [UC-004 release verification](uc-004-import-clarification.md#verification), with the multi-perspective switch tested separately in the shared component suite.
 
 ### Operating costs (HUB-017)
 

@@ -18,5 +18,5 @@ Create and update plans with the `implement-use-case` skill. Start from [_templa
 
 | Plan | Spec | Status | Parent issue |
 | --- | --- | --- | --- |
-| [Hub foundation](hub-foundation.md) | [Hub requirements](../hub-requirements.md) | Approved | [#1](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1) |
+| [Hub foundation](hub-foundation.md) | [Hub requirements](../hub-requirements.md) | Implemented | [#1](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1) |
 | [Import declaration clarification](uc-004-import-clarification.md) | [UC-004](../../use-cases/uc-004-import-clarification.md) | Approved | [#2](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/2) |
