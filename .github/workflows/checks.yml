@@ -56,15 +56,25 @@ jobs:
           uv run --locked ruff check .
           uv run --locked pytest -q
       - name: Build and inspect the unprivileged host image
-        working-directory: src/backends/hub
+        working-directory: infra
         run: |
-          docker build -t hub-check .
+          uv run --locked python image_context.py "$RUNNER_TEMP/hub-image"
+          docker build -t hub-check "$RUNNER_TEMP/hub-image"
           docker run --rm --network none --entrypoint /app/.venv/bin/python hub-check -c '
           import os
+          import re
+          from pathlib import Path
           from postal_hub.catalog import released_catalog
           from postal_hub.host import create_app
           assert os.getuid() != 0
           released_catalog()
+          frontend = Path(os.environ["HUB_FRONTEND_DIR"])
+          page = (frontend / "index.html").read_text()
+          assets = re.findall(r"(?:src|href)=\"(/assets/[^\"]+)\"", page)
+          assert any(name.endswith(".js") for name in assets)
+          assert any(name.endswith(".css") for name in assets)
+          for name in assets:
+              assert (frontend / name.lstrip("/")).stat().st_size > 0
           try:
               create_app()
           except RuntimeError as error:

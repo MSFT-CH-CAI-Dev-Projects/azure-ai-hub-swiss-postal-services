@@ -3,40 +3,19 @@
 import logging
 import os
 import re
-import shutil
 import subprocess
 from collections.abc import Mapping
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from preflight import INFRA, check_context, run_json
+from image_context import stage_image
+from preflight import check_context, run_json
 
 
 def publish(registry: str) -> str:
-    source = INFRA.parent / "src/backends/hub"
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    if subprocess.check_output(["git", "status", "--porcelain", "--", str(source)]):
-        raise ValueError("Publish only a clean, reviewed backend revision")
-    image = f"hub:{revision}"
     with TemporaryDirectory() as tmp:
-        build = Path(tmp)
-        for name in ("Dockerfile", ".dockerignore", "pyproject.toml", "uv.lock"):
-            shutil.copyfile(source / name, build / name)
-        package = Path("src/postal_hub")
-        (build / package).mkdir(parents=True)
-        files = subprocess.check_output(
-            [
-                "git",
-                "ls-files",
-                "--",
-                "src/postal_hub/*.py",
-                "src/postal_hub/releases.json",
-            ],
-            cwd=source,
-            text=True,
-        )
-        for filename in files.splitlines():
-            shutil.copyfile(source / filename, build / filename)
+        build = Path(tmp) / "image"
+        image = f"hub:{stage_image(build)}"
         subprocess.run(
             [
                 "az",
