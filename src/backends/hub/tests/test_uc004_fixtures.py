@@ -235,6 +235,16 @@ def test_named_total_disagreement_and_missing_header_prevent_inference() -> None
     assert readings["total"].normalized is readings["unitPrice"].normalized is None
 
 
+def test_named_quantity_with_printed_span_survives_missing_description() -> None:
+    invoice = analyse("A", "F1")
+    words = invoice.pages[0].words
+    assert words
+    invoice.pages[0].words = [word for word in words if word.content != "cahiers"]
+    fields = {f.name: f for f in extract(invoice, (1200, 800))}
+    assert fields["quantity"].normalized == 2 and fields["quantity"].polygon
+    assert fields["item"].status == "missing"
+
+
 def test_shipping_without_its_label_is_not_a_merchandise_row() -> None:
     invoice = analyse("A", "F1")
     words = invoice.pages[0].words

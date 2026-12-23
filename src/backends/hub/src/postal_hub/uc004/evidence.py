@@ -149,6 +149,18 @@ def _merchandise(
     header = _row(rows, "Quantité", "Prix", "Article", "unitaire")
     # A surviving price alone could be the shipping charge or the invoice total.
     descriptions = [item["Description"] for item in items if "Description" in item]
+    quantities = [item["Quantity"] for item in items if "Quantity" in item]
+
+    def has_quantity(row: Row) -> bool:
+        for word in row:
+            value = normalize("quantity", word.text)
+            if value is not None and any(
+                _covered(word, field) and _agrees(field, "quantity", value)
+                for field in quantities
+            ):
+                return True
+        return False
+
     lines = [
         row
         for row in rows
@@ -156,6 +168,7 @@ def _merchandise(
         and (
             _aligned(header, row, "Article")
             or any(_covered(w, field) for field in descriptions for w in row)
+            or has_quantity(row)
         )
     ]
     line = lines[0] if len(lines) == 1 else []
