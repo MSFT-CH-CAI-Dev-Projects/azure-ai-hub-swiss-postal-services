@@ -20,11 +20,11 @@ function Header() {
 				<a
 					className="brand"
 					href="/"
-					aria-label={`${t.brand.name}. ${t.nav.home}`}
+					aria-label={`${t.brand.name} ${t.brand.tagline} ${t.nav.home}`}
 				>
 					<BrandMark />
 					<span className="brand__text">
-						<span className="brand__name">{t.brand.name}</span>
+						<span className="brand__name">{t.brand.name}</span>{" "}
 						<span className="brand__tagline">{t.brand.tagline}</span>
 					</span>
 				</a>

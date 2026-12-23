@@ -12,11 +12,11 @@ export function LanguageSwitcher() {
 					key={code}
 					type="button"
 					lang={code}
-					aria-label={LANGUAGE_NAMES[code]}
 					aria-pressed={code === language}
 					onClick={() => setLanguage(code)}
 				>
-					{code.toUpperCase()}
+					{code.toUpperCase()}{" "}
+					<span className="visually-hidden">{LANGUAGE_NAMES[code]}</span>
 				</button>
 			))}
 		</fieldset>

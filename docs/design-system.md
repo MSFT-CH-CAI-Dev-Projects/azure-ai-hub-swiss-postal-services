@@ -42,7 +42,7 @@ The Azure tertiary token is slightly darker than the starter reference value so 
 | Component | Contract |
 | --- | --- |
 | `Shell` | Persistent header, synthetic-data notice, keyboard skip link, language and theme controls, and footer with the disclaimer and sign-out. |
-| `LanguageSwitcher` | German, French, Italian and English buttons with an announced group name and `aria-pressed` state. The selected language updates page text, document language and title. |
+| `LanguageSwitcher` | German, French, Italian and English buttons with an announced group name and `aria-pressed` state. Each accessible name starts with the visible code and includes the full language name, e.g. `FR Français`. The selected language updates page text, document language and title. |
 | `ThemeSwitch` | Azure and postal buttons with an announced group name and `aria-pressed` state. It changes semantic tokens only and does not reload the catalog. |
 | `CatalogSection` | Explicit loading, empty, ready, error and signed-out states. Released demos show their supported perspectives with labels and icons, not color alone. |
 | `PerspectiveTag` | Uses the profile's operations or service accent and localized label. |
@@ -75,6 +75,8 @@ From `src/frontends/hub`, run `npm run lint`, `npm run typecheck`, `npm test` an
 For visual review, inspect both themes in German and another supported language at 1280 px, then confirm the layout at 1440 px. Check keyboard focus, the complete hero and catalog states, long labels and reduced motion. Keep WCAG 2.2 AA and browser zoom/reflow support; mobile and tablet widths are not release criteria. The 390 px captures below are historical supplementary evidence from the initial shell review, not a supported target. The frontend is a static build; the protected backend serves the compiled assets and `/api/catalog`. See the [frontend run instructions](../src/frontends/README.md#run-and-review-the-hub).
 
 ### Landing-page review captures
+
+The home link's accessible name includes both lines of brand text before the localised home destination, even when browser zoom leaves only the mark visible. The 1280 px header captures show keyboard focus on the selected theme: German [Azure](assets/shell-review/de-azure-header-1280.png) and [postal](assets/shell-review/de-postal-header-1280.png), French [Azure](assets/shell-review/fr-azure-header-1280.png) and [postal](assets/shell-review/fr-postal-header-1280.png).
 
 These full-page captures use a synthetic empty-catalog response. The landing page is shared, so it has no active perspective; the ready-catalog test verifies both perspective labels.
 
