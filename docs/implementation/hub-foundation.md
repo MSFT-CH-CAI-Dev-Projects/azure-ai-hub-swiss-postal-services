@@ -97,8 +97,8 @@ At foundation sign-off, only mark HUB-007–009, HUB-011–015 and HUB-017 Imple
 
 ## Risks
 
-Cold starts can disrupt a presentation. Rehearse with a signed-in presenter and measure the first load. Idle hosting does not eliminate registry or other resource costs. If the trusted role is unavailable, block access and resolve the integration rather than bypassing it.
+Cold starts can disrupt a presentation. In the live rehearsal (22 December 2026), the app scaled to zero after about 5 minutes idle, and the first request after that took about 30 seconds against about 0.1 seconds when warm. Open the hub about a minute before presenting. Rehearse with a signed-in presenter and measure the first load of the real workspace. Idle hosting does not eliminate registry or other resource costs. If the trusted role is unavailable, block access and resolve the integration rather than bypassing it.
 
 ## Open points
 
-The operating limits and laptop presentation target are decided (HUB-007, HUB-017, HUB-018). Registration permissions and redirect handling are confirmed by the live rehearsal recorded on #5. Do not record user activity as part of the rehearsal.
+The operating limits and laptop presentation target are decided (HUB-007, HUB-017, HUB-018). Record individual live verification outcomes and any unfinished work in the foundation issue, not here.
