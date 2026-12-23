@@ -4,7 +4,7 @@ from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel
 
 from postal_hub.uc004.comparison import Finding, ReviewRequest, StaleEvidence, compare
-from postal_hub.uc004.documents import Analysis, Context, analyse, cases, image
+from postal_hub.uc004.documents import Analysis, Context, analyse, image, manifest
 from postal_hub.uc004.drafting import Draft, draft
 
 router = APIRouter(
@@ -28,9 +28,32 @@ def list_cases() -> list[CaseSummary]:
     try:
         return [
             CaseSummary(id=key, labelKey=f"case{key}", pages=list(case.pages))
-            for key, case in cases().items()
+            for key, case in manifest().cases.items()
         ]
     except (OSError, ValueError):
+        raise HTTPException(503, "inputs_unavailable") from None
+
+
+class Transcript(BaseModel):
+    language: str
+    text: str
+
+
+@router.get(
+    "/cases/{case}/transcripts", responses={404: {"description": "Unknown case"}}
+)
+def get_transcripts(case: str) -> dict[str, Transcript]:
+    try:
+        source = manifest()
+        if case not in source.cases:
+            raise HTTPException(404, "unknown_case")
+        return {
+            page: Transcript(
+                language=source.pages[page]["language"], text=source.transcripts[name]
+            )
+            for page, name in source.cases[case].pages.items()
+        }
+    except (KeyError, OSError, ValueError):
         raise HTTPException(503, "inputs_unavailable") from None
 
 
@@ -46,7 +69,7 @@ def list_cases() -> list[CaseSummary]:
 )
 def get_page(case: str, page: str) -> Response:
     try:
-        return Response(image(cases()[case], page), media_type="image/png")
+        return Response(image(manifest().cases[case], page), media_type="image/png")
     except KeyError:
         raise HTTPException(404, "unknown_page") from None
     except (OSError, ValueError):

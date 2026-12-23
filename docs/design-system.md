@@ -88,6 +88,19 @@ The [shared synthetic example](../data/synthetic/shared/README.md) shows the sam
 | German, Operations | [1280 px](assets/review-components/de-azure-formats-1280.png) | [1280 px](assets/review-components/de-postal-formats-1280.png) |
 | French, Service | [1440 px](assets/review-components/fr-azure-formats-1440.png) | [1440 px](assets/review-components/fr-postal-formats-1440.png) |
 
+### UC-004 Service workspace
+
+The [import review](../src/frontends/README.md#uc-004-import-review) places the two original pages and their editable readings beside the rule comparison and `ReviewPanel`. Outlines sit outside the printed text. Source links open a larger view of the same region. Changing the interface language keeps the original German declaration and French invoice.
+
+These are offline Chromium captures of the compiled app with synthetic document and wording responses, not live Azure output. The example misread order references are invented.
+
+| Case A | Azure | Postal |
+| --- | --- | --- |
+| German, 1280 px | [Review](assets/uc-004-review/de-azure-service-1280.png) | [Review](assets/uc-004-review/de-postal-service-1280.png) |
+| French, 1440 px | [Review](assets/uc-004-review/fr-azure-service-1440.png) | [Review](assets/uc-004-review/fr-postal-service-1440.png) |
+
+The same question in [Italian](assets/uc-004-review/it-postal-service-1280.png) and [English](assets/uc-004-review/en-postal-service-1280.png). Compare E's [simulated misreading](assets/uc-004-review/de-postal-replay-1280.png) with the [corrected amount and discarded reply](assets/uc-004-review/de-postal-corrected-1280.png). In [G](assets/uc-004-review/fr-postal-arithmetic-1440.png), the printed and calculated totals disagree, so there is no question.
+
 ## Add a released demo
 
 Only add an entry to the protected release catalog after its use case is implemented and verified. Keep its stable ID, translated `titleKey`, same-origin route and supported perspective IDs in the API contract. Add the title for that key to the `demos` map in all four language resources. The catalog intentionally shows the key if a translation is missing; tests check locale structure and the fallback. Never put demo fixtures in the release catalog or frontend source.

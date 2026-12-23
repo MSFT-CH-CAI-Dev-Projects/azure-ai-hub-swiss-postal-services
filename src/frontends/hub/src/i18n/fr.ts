@@ -1,4 +1,5 @@
 import type { Messages } from "./messages";
+import { uc004 } from "./uc004/fr";
 
 export const fr: Messages = {
 	meta: { title: "Azure AI Demo Hub pour les services postaux suisses" },
@@ -88,5 +89,6 @@ export const fr: Messages = {
 			"Démonstration indépendante d’Azure AI pour les services postaux suisses. Pas un service officiel.",
 		signOut: "Se déconnecter",
 	},
-	demos: {},
+	uc004,
+	demos: { "uc-004.title": uc004.title },
 };

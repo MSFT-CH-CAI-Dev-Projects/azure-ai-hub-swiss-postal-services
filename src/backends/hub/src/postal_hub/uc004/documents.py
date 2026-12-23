@@ -49,6 +49,8 @@ class Case(BaseModel):
 
 class Manifest(BaseModel):
     cases: dict[str, Case]
+    pages: dict[str, dict[str, str]]
+    transcripts: dict[str, str]
 
 
 class EvidencePage(BaseModel, frozen=True):
@@ -61,8 +63,8 @@ class Analysis(Context):
     pages: tuple[EvidencePage, ...]
 
 
-def cases() -> dict[str, Case]:
-    return Manifest.model_validate_json((INPUTS / "manifest.json").read_bytes()).cases
+def manifest() -> Manifest:
+    return Manifest.model_validate_json((INPUTS / "manifest.json").read_bytes())
 
 
 def image(case: Case, page: str) -> bytes:
@@ -141,7 +143,7 @@ def _replay(field: Reading, replay: Replay) -> Reading:
 
 
 def analyse(context: Context) -> Analysis:
-    case = cases()[context.case]
+    case = manifest().cases[context.case]
     pages = []
     version = sha256(context.case.encode())
     for page in case.pages:

@@ -16,6 +16,8 @@ These are original, fictional documents for the `service` perspective of [UC-004
 
 The [fixture tests](../../../src/backends/hub/tests/test_uc004_fixtures.py) consume these files. The [shared image](../../../infra/README.md#combined-host-image) packages only `inputs/` for the [protected API](../../../src/backends/hub/src/postal_hub/uc004/api.py). The directory is not a static asset. The [adapter](../../../src/backends/hub/src/postal_hub/uc004/documents.py) resolves page IDs within the selected case using [manifest.json](inputs/manifest.json). Several cases deliberately share the exact same image. Only the original PNG bytes go to document analysis, never the manifest, generator or test answers.
 
+The manifest's `transcripts` are hand-written text alternatives to the original images for the [accessible page viewer](../../../src/frontends/hub/src/pages/uc004/Documents.tsx). Keep each page in its printed language and column order. D's obscured amount is unreadable; E's original says CHF 80 regardless of the simulation. Update the text when editing a page. The fixture tests compare it with the printed spans. Neither extraction nor comparison nor drafting uses the transcripts.
+
 E's `replay` is a **simulation**, not a recorded service response. Label it in the selected language. Apply it to a copy after extraction on both analysis and review, including after cache eviction. Keep the printed page and original extraction unchanged. After correction, replay a delayed copy of the old draft with its old revision, not a new drafting call. It must not restore the draft or prior approval.
 
 These files outside `inputs/` are for tests only. Never package them or pass them to a live service:
