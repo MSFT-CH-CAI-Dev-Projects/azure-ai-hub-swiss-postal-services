@@ -9,7 +9,7 @@ The skill explains how to apply them.
 
 ## What well-designed sites actually do
 
-These patterns come from measuring the computed styles of several highly regarded product and design-system websites, in a desktop browser (1440 × 900) and a mobile browser (390 × 844). They describe principles, not designs to copy. Never reuse another brand's fonts, assets, wording, or layouts.
+These patterns come from measuring the computed styles of several highly regarded product and design-system websites, in a desktop browser (1440 × 900) and a mobile browser (390 × 844). They describe principles, not designs to copy or supported hub viewports; the hub targets laptop presentations. Never reuse another brand's fonts, assets, wording, or layouts.
 
 ### Page patterns
 
@@ -70,7 +70,7 @@ Implement these as CSS custom properties (or the framework's theme equivalent) i
   --font-display: "Segoe UI Variable Display", "Segoe UI", "Selawik", sans-serif;
   --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, monospace;
 
-  /* Showcase scale (fluid from 390 to 1440 px) */
+  /* Showcase scale (the hub's supported presentation target is laptop) */
   --text-display: clamp(2.75rem, 1.6rem + 4.7vw, 5rem);       /* 44 → 80 px */
   --text-headline: clamp(2rem, 1.45rem + 2.25vw, 3.5rem);     /* 32 → 56 px */
   --text-title: clamp(1.5rem, 1.2rem + 1.15vw, 2.25rem);       /* 24 → 36 px */
@@ -195,5 +195,5 @@ A reveal moves at most 16–24 px and fades from 0 to 1 opacity. It runs once, w
 | AI-output panel | `--azure-tint` background, 3 px `--azure` left rule, `--radius-card`. Header shows "AI draft" (localized), model or source chips, and a timestamp. Footer has Accept, Edit, and Reject actions. |
 | Synthetic-data notice | Small, persistent pill in the nav or page footer: "Synthetic demo data" (localized) with an info icon. Calm, never alarming. |
 | Language switcher | Pill segmented control with the language codes from the hub profile (for example DE · FR · IT · EN), current language in semibold. |
-| Perspective indicator | Used when the use case has a single perspective. Pill in the header, left of the language switcher. It has a perspective tint background, a 16 px icon and a 14 px semibold label in the perspective accent: an icon that represents each perspective, with its localized label from the hub profile. A 3 px rule in the same accent runs along the header's bottom edge. At 390 px, keep the icon and a short label; never hide it. |
-| Perspective switch | Shown only when the use case supports more than one perspective. Pill segmented control in the same header position, replacing the indicator; never show both. The selected segment uses the indicator styling (tint, icon, label, accent, and header rule), the other is neutral. At 390 px, both segments keep their icon and short label. Switching uses `--duration-base` and keeps scroll position, open case, and language. |
+| Perspective indicator | Used when the use case has a single perspective. Pill in the header, left of the language switcher. It has a perspective tint background, a 16 px icon and a 14 px semibold label in the perspective accent: an icon that represents each perspective, with its localized label from the hub profile. A 3 px rule in the same accent runs along the header's bottom edge. Keep its icon and full label visible at supported laptop widths; never hide it. |
+| Perspective switch | Shown only when the use case supports more than one perspective. Pill segmented control in the same header position, replacing the indicator; never show both. The selected segment uses the indicator styling (tint, icon, label, accent, and header rule), the other is neutral. Keep both icons and full labels visible at supported laptop widths. Switching uses `--duration-base` and keeps scroll position, open case, and language. |

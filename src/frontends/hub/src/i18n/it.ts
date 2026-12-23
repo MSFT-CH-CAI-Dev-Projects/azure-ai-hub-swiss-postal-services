@@ -64,6 +64,22 @@ export const it: Messages = {
 		reload: "Ricarica",
 	},
 	perspectives: { operations: "Esercizio", service: "Servizio clienti" },
+	perspectiveControl: { switch: "Scegliere la prospettiva" },
+	review: {
+		heading: "Proposta dell’IA",
+		reviewer: "Verifica da parte di",
+		loading: "Caricamento della proposta",
+		error: "Proposta non disponibile",
+		missing: "Nessuna proposta da verificare",
+		draft: "Da verificare",
+		sources: "Fonti",
+		accept: "Accetta",
+		edit: "Modifica",
+		reject: "Rifiuta",
+		accepted: "Accettata",
+		edited: "Modificata",
+		rejected: "Rifiutata",
+	},
 	footer: {
 		independent:
 			"Dimostrazione indipendente di Azure AI per i servizi postali svizzeri. Non è un servizio ufficiale.",

@@ -132,7 +132,7 @@ Most of the effort goes into the foundation once. Each new screen should then co
    Then pick the recipes you'll use.
 2. **Foundation first.** If the tokens and core components from [reference.md](./reference.md) don't exist yet, build them before any screen and document them in `docs/design-system.md`. Don't introduce one-off colors, sizes, or spacing values in a screen.
 3. **Build** with real synthetic content from `data/synthetic/`, never lorem ipsum, and first in the supported language with the longest labels (often German or French).
-4. **Review visually.** When the Playwright MCP server is available, take screenshots at 1440 px and 390 px wide. Review them with the checklist below, including a squint test: blur your view and check that the one important thing still stands out.
+4. **Review visually.** When the Playwright MCP server is available, take screenshots at 1280 px and 1440 px wide, in line with the laptop presentation scope in the hub profile. Review them with the checklist below, including a squint test: blur your view and check that the one important thing still stands out. Mobile and tablet widths are not release criteria; preserve accessibility under browser zoom.
 5. **Stop after two review rounds.** If the result still falls short, report what remains and ask the user rather than iterating at length.
 
 ## Review checklist
@@ -146,8 +146,8 @@ Most of the effort goes into the foundation once. Each new screen should then co
 - [ ] The signature accent appears at most once per page; actions use the selected theme's interactive tokens.
 - [ ] Showcase pages are composed from the recipes, and workspace screens follow the workspace recipe.
 - [ ] Nothing from the "Avoid the generic AI look" list is present.
-- [ ] The layout works at 390 px and 1440 px, display type scales down to about 55–60 % on mobile, and labels in the longest supported language fit.
+- [ ] The layout works at representative laptop widths of 1280 px and 1440 px, and labels in the longest supported language fit. Mobile and tablet layouts are out of scope.
 - [ ] AI output uses the AI-output panel with review actions and names the reviewing role, and the synthetic-data notice is visible.
-- [ ] Every demo screen shows the current perspective (label, icon, and accent) at 390 px and 1440 px, using the indicator for one perspective or the switch for several, never both. Where several perspectives exist, the switch works and the selected segment, content, and reviewer role change together.
+- [ ] Every demo screen shows the current perspective (label, icon, and accent) at supported laptop widths, using the indicator for one perspective or the switch for several, never both. Where several perspectives exist, the switch works and the selected segment, content, and reviewer role change together. Keep the control accessible under browser zoom.
 - [ ] Contrast meets WCAG 2.2 AA, focus states are visible, and motion respects `prefers-reduced-motion`.
 - [ ] Imagery is original or generated for this hub, with no real people, real organizations from the hub profile, or third-party brand assets.

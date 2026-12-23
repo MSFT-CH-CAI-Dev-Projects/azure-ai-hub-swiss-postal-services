@@ -99,9 +99,9 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 
 ### HUB-007: Deliberately designed UI
 
-- **Requirement:** The hub looks deliberately designed, like a premium product website with the visual character set in the hub profile, not like a generic AI-generated UI. All screens use the shared design tokens and components, with no one-off colours, font sizes, or spacing.
+- **Requirement:** The hub is optimized for laptop presentations, as set in the [hub profile](hub-profile.md#identity); mobile phones and tablets are out of scope. It looks deliberately designed, like a premium product website with the visual character set in the profile, not like a generic AI-generated UI. All screens use the shared design tokens and components, with no one-off colours, font sizes, or spacing.
 - **Why:** The demos are shown to decision makers, and a polished experience makes the ideas credible.
-- **How we check:** UI pull requests include screenshots and follow the `frontend-design` skill.
+- **How we check:** UI pull requests include screenshots in both themes and in the default language and one other supported language at a representative laptop width. Visual review checks layout at 1280 and 1440 CSS pixels and follows the `frontend-design` skill. Keyboard and browser-zoom accessibility remain required under HUB-008.
 - **Status:** Agreed
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/skills/frontend-design/SKILL.md`
 
@@ -190,11 +190,3 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Status:** Agreed
 - **Notes:** Budget notifications are alerts, not spending caps. Hosting follows [0004](decisions/0004-hosting.md).
 - **Enforced in:** `.github/instructions/infra.instructions.md`. Decision: [0004](decisions/0004-hosting.md).
-
-## Open questions
-
-Questions that may become requirements. Settle them with the product owner, at the latest during the hub foundation.
-
-These are proposals for review, not agreed requirements.
-
-- **Presenting setting:** Prioritise a laptop and projector with keyboard navigation, and retain a usable narrow layout. Is any other presentation device essential?
