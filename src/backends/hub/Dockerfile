@@ -17,6 +17,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY --from=builder /app/.venv .venv
 COPY --from=frontend /ui/dist ./frontend
+COPY uc004_inputs/ ./data/synthetic/uc-004/inputs/
 ENV HUB_FRONTEND_DIR=/app/frontend
 USER 10001:10001
 EXPOSE 8000
