@@ -42,7 +42,11 @@ For **each** phase inspect `azd provision --preview` privately before `azd provi
 
 ## Live evidence required
 
-Rehearse the [local flow and hosted identity mapping](../src/backends/README.md#protected-host). Use a new browser session for each account. Never use fabricated identity headers as evidence of a successful sign-in.
+Keep Presenter-only access and the automated role and tenant checks in force from the first build. Only the timing of the manual checks differs:
+
+- **Foundation:** verify the assigned Presenter on the hosted catalog and anonymous denial. No additional accounts are needed to build the workspace.
+- **Next authorised interactive session:** verify [local Presenter sign-in with MSAL](../src/backends/README.md#local-sign-in) using the registered loopback redirect. Hosted sign-in does not verify the local flow.
+- **First working demo, before release ([#14](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/14)):** complete the matrix below, including an unassigned user in the demo directory and a user from another directory. Check the actual demo route, assets, fixtures and API. Use a fresh session per account. Synthetic tests are not live evidence.
 
 | Check | Expected result |
 | --- | --- |
@@ -52,7 +56,7 @@ Rehearse the [local flow and hosted identity mapping](../src/backends/README.md#
 | Sign-out and cross-site submission | Same-origin sign-out invalidates access. A new direct request must reauthenticate. Cross-site mutations are refused. |
 | Repeat and recover | Repeat the release with unchanged inputs. Check drift, group names, region, alert configuration, idle scaling and measured warm-up. Preview a second distinct name without applying it. |
 
-Post only sanitised outcomes and timings to the foundation issue. Stop before the workspace if any identity check fails. Recheck actual assets and fixtures when those exist.
+Post only sanitised outcomes and timings to the foundation issue and link them from the release task. Stop on any failed identity check. Do not release the demo or mark HUB-011 Implemented while any live check is outstanding.
 
 ## Recovery and teardown
 

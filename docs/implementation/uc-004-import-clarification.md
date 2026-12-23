@@ -109,7 +109,7 @@ Automate every outcome and call count with deterministic clients. Separately run
 | 3 | Extraction and evidence API | Protected routes serve only permitted pages. Document adapter, geometry conversion, missing data, E replay after cache eviction and service failures pass contract tests. | [#11](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/11) |
 | 4 | Comparison and drafting | Server recomputes baseline and rules, checks revisions and constrains drafting. Tests cover all outcomes, refusals and invalid evidence with no cloud connection. | [#12](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/12) |
 | 5 | Review workspace | Source navigation, corrections, draft controls, replay labels and reset behaviour work in four languages and both themes; keyboard and visual checks pass. | [#13](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/13) |
-| 6 | Verify and release | Record the checks below, obtain sign-off, then publish the catalog route and implementation links together in the closing change. | [#14](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/14) |
+| 6 | Verify and release | Complete the [live access matrix](../deployment.md#live-evidence-required) and the checks below, obtain sign-off, then publish the catalog route and implementation links together in the closing change. | [#14](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/14) |
 
 ## Verification
 
@@ -119,7 +119,7 @@ Automate every outcome and call count with deterministic clients. Separately run
 | Stale results and human control | Replay E with delayed responses, edit, reject and accept locally. No external communication. Switch cases mid-request. |
 | Incompatible evidence and baseline | Run F and G, then compare baseline and full checks on A and B with the same readings. |
 | Perspective, language and notices | Verify Service and the clearance specialist on every screen. Walk all cases in German and French, check labels and A's question in Italian and English, and switch themes mid-review. |
-| Protected release | Verify direct page and API denial without Presenter access. Test a candidate revision before listing it. Recheck the [deferred hub requirements](hub-foundation.md#verification) with the live model and released route. Post sanitised results and screenshots in the parent issue. |
+| Protected release | On a candidate revision, verify local and hosted Presenter sign-in and confirm that neither an unassigned user nor a user from another directory can read the demo or its API. Recheck the [deferred hub requirements](hub-foundation.md#verification) with the live model and release candidate before listing it. Post sanitised results and screenshots in the parent issue. |
 
 ## Risks
 
