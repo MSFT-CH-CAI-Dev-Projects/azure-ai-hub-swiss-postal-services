@@ -4,6 +4,8 @@ Every Azure resource group created for the hub must follow [HUB-015](../docs/hub
 
 Use the [operator runbook](../docs/deployment.md) for prerequisites, gates, identity rehearsal and teardown. The subscription entry point [main.bicep](main.bicep) is driven by [azure.yaml](../azure.yaml). Do not deploy a module directly or bypass the preprovision hook.
 
+`bootstrap`, `stage` and `release` deploy no AI services. The [separately approved UC-004 trial](../docs/deployment.md#isolated-uc-004-trial) shares only the group pattern and [budget](budget.bicep). Its [preflight](uc004_trial.py) checks prices, capacity and the expected create-only preview; the operator must verify live settings and remove the disposable resources.
+
 ## Offline checks
 
 From `infra/` with Bicep CLI 0.50.24 on `PATH`, Python 3.12 and uv 0.12.22:

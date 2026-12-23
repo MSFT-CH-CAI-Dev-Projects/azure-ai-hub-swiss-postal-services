@@ -71,7 +71,8 @@ def test_preview_checks_every_change_and_managed_group(env):
             }
         },
     }
-    check_preview({"changes": [item, managed]}, group)
+    preview = {"status": "Succeeded", "changes": [item, managed]}
+    check_preview(preview, group)
     for override in (
         {"resourceId": "/resourceGroups/rg-other/providers/example/app"},
         {"after": {"properties": {"infrastructureResourceGroup": "ME_other"}}},
@@ -80,9 +81,15 @@ def test_preview_checks_every_change_and_managed_group(env):
         {"changeType": "Delete"},
     ):
         with pytest.raises(ValueError):
-            check_preview({"changes": [item, {**item, **override}]}, group)
-    with pytest.raises(ValueError):
-        check_preview({"changes": []}, group)
+            check_preview({**preview, "changes": [item, {**item, **override}]}, group)
+    for invalid in (
+        {"changes": []},
+        {"status": "Failed"},
+        {"diagnostics": ["incomplete"]},
+        {"potentialChanges": [item]},
+    ):
+        with pytest.raises(ValueError):
+            check_preview({**preview, **invalid}, group)
 
 
 def compiled():

@@ -186,7 +186,7 @@ The specialist confirms P1 on both pages and checks zero shipping. The unit and 
 
 - [Approved implementation plan](../docs/implementation/uc-004-import-clarification.md) · [Parent issue #2](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/2)
 - [Synthetic source pages and reference outcomes](../data/synthetic/uc-004/README.md)
-- Optional infrastructure: [regional services](../infra/uc-004-services.bicep) and [account access](../infra/uc-004-access.bicep)
+- Optional infrastructure: [isolated deployment](../infra/main.bicep), [budget](../infra/budget.bicep), [regional services](../infra/uc-004-services.bicep) and [account access](../infra/uc-004-access.bicep)
 - [Workshop 01, idea 2](../workshops/2026-12-22-swiss-postal-ai/opportunities.md#2-import-clarification) · [Workshop 02, idea 04](../workshops/2026-12-22-postal-envisioning/README.md).
 
 ### Process and rules
