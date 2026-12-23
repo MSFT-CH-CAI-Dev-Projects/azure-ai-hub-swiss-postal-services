@@ -1,0 +1,116 @@
+import csv
+import json
+from pathlib import Path
+
+FIXTURES = Path(__file__).resolve().parents[4] / "data/synthetic/uc-004"
+INPUTS = FIXTURES / "inputs"
+MANIFEST = json.loads((INPUTS / "manifest.json").read_text())
+CASES = MANIFEST["cases"]
+EXPECTED = json.loads((FIXTURES / "expected-outcomes.json").read_text())
+with (FIXTURES / "expected-fields.csv").open(encoding="utf-8", newline="") as source:
+    SPANS = {(row["image"], row["field"]): row for row in csv.DictReader(source)}
+
+
+def printed(case: str, page: str) -> dict[str, str]:
+    image = CASES[case]["pages"][page]
+    return {field: row["text"] for (name, field), row in SPANS.items() if name == image}
+
+
+def test_manifest_keeps_only_listed_images_and_replay_inputs() -> None:
+    assert set(MANIFEST) == {"cases", "pages"}
+    assert set(CASES) == set(EXPECTED) == set("ABCDEFG")
+    assert set(MANIFEST["pages"]) == {"D1", "D2", "F1"}
+    assert set(CASES["E"]["replay"]) == {
+        "labelKey",
+        "field",
+        "reading",
+        "repeatDraftAfterCorrection",
+    }
+    images = {name for case in CASES.values() for name in case["pages"].values()}
+    assert images == {name for name, _ in SPANS}
+    assert {path.name for path in INPUTS.iterdir()} == images | {"manifest.json"}
+
+    for case, entry in CASES.items():
+        assert set(entry) == ({"pages", "replay"} if case == "E" else {"pages"})
+        assert set(entry["pages"]) == (
+            {"D1", "D2", "F1"} if case == "C" else {"D1", "F1"}
+        )
+        for page, name in entry["pages"].items():
+            assert name.endswith(f"-{page}.png") and not (INPUTS / name).is_symlink()
+            fields = printed(case, page)
+            assert fields["page"] == page
+            metadata = MANIFEST["pages"][page]
+            if page == "F1":
+                assert metadata == {"kind": "invoice", "language": "fr"}
+                assert fields["notice"] == "Données fictives"
+            else:
+                assert metadata == {"kind": "declaration", "language": "de"}
+                assert fields["notice"] == "Synthetische Daten"
+
+
+def test_expected_findings_point_to_visible_regions_of_their_own_pages() -> None:
+    for row in SPANS.values():
+        assert 0 <= int(row["left"]) < int(row["right"]) <= 1200
+        assert 0 <= int(row["top"]) < int(row["bottom"]) <= 800
+    for case, result in EXPECTED.items():
+        assert result["sources"]
+        for source_id in result["sources"]:
+            page, field = source_id.split(".")
+            text = printed(case, page)[field]
+            assert bool(text) == ((case, source_id) != ("D", "D1.value"))
+        assert result["draftCalls"] == (1 if case == "A" else 0)
+        outcomes = {"A": "clarification", "B": "match"}
+        assert result["outcome"] == outcomes.get(case, "manual_review")
+
+
+def test_reordered_invoice_preserves_arithmetic_but_moves_the_price() -> None:
+    invoice = printed("A", "F1")
+    assert printed("B", "F1") == invoice
+    assert invoice["quantity"] == printed("A", "D1")["quantity"] == "2"
+    for case in ("A", "B"):
+        declaration = printed(case, "D1")
+        for key in ("order", "parcel", "quantity"):
+            assert declaration[key] == invoice[key]
+        image = CASES[case]["pages"]["F1"]
+        price_x = int(SPANS[image, "unitPrice"]["left"])
+        quantity_x = int(SPANS[image, "quantity"]["left"])
+        assert (price_x > quantity_x) == (case == "A")
+        assert EXPECTED[case]["baseline"] == "pass"
+        assert declaration["shipping"] == invoice["shipping"] == "CHF 0"
+    assert printed("A", "D1")["value"] == invoice["unitPrice"] == "CHF 40"
+    assert printed("B", "D1")["value"] == invoice["total"] == "CHF 80"
+    assert printed("B", "D1")["valueLabel"] == "Gesamtwert"
+
+
+def test_split_obscured_and_simulated_readings_are_not_interchangeable() -> None:
+    parcels = [printed("C", page)["parcel"] for page in ("D1", "D2")]
+    assert len(set(parcels)) == 2
+    assert printed("C", "F1")["parcel"] == " et ".join(parcels)
+    assert printed("D", "D1")["value"] == ""
+    assert printed("D", "F1") == printed("E", "F1") == printed("A", "F1")
+    replay = CASES["E"]["replay"]
+    assert replay["labelKey"].startswith("simulated")
+    assert replay["field"] == "D1.value" and replay["repeatDraftAfterCorrection"]
+    assert replay["reading"] == printed("A", "D1")["value"]
+    assert printed("E", "D1")["value"] == printed("B", "D1")["value"]
+    assert (
+        printed("E", "D1")["valueLabel"] == printed("A", "D1")["valueLabel"] == "Wert"
+    )
+
+
+def test_currency_and_arithmetic_conflicts_are_isolated_to_the_invoice() -> None:
+    assert printed("F", "D1") == printed("G", "D1") == printed("A", "D1")
+    invoice = printed("A", "F1")
+    assert printed("F", "F1") == {
+        k: v.replace("CHF", "EUR") for k, v in invoice.items()
+    }
+    invalid = printed("G", "F1")
+    assert invalid == {**invoice, "total": "CHF 70"}
+    unit = int(invalid["unitPrice"].removeprefix("CHF ")) * 100
+    total = int(invalid["total"].removeprefix("CHF ")) * 100
+    assert EXPECTED["G"]["printedTotalMinor"] == total
+    assert (
+        EXPECTED["G"]["calculatedTotalMinor"]
+        == unit * int(invalid["quantity"])
+        != total
+    )

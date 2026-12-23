@@ -1,0 +1,54 @@
+{
+  "A": {
+    "baseline": "pass",
+    "outcome": "clarification",
+    "reason": "unit_or_total",
+    "draftCalls": 1,
+    "sources": ["D1.valueLabel", "D1.value", "D1.quantity", "F1.quantity", "F1.unitPrice", "F1.total"]
+  },
+  "B": {
+    "baseline": "pass",
+    "outcome": "match",
+    "reason": "explicit_total",
+    "draftCalls": 0,
+    "sources": ["D1.valueLabel", "D1.value", "F1.total"]
+  },
+  "C": {
+    "outcome": "manual_review",
+    "reason": "missing_allocation",
+    "draftCalls": 0,
+    "sources": ["D1.parcel", "D2.parcel", "F1.parcel", "F1.order"]
+  },
+  "D": {
+    "outcome": "manual_review",
+    "reason": "unreadable_value",
+    "draftCalls": 0,
+    "sources": ["D1.value"]
+  },
+  "E": {
+    "outcome": "manual_review",
+    "reason": "ambiguous_label_after_correction",
+    "draftCalls": 0,
+    "sources": ["D1.valueLabel", "D1.value", "F1.total"],
+    "afterCorrection": {
+      "valueMinor": 8000,
+      "draft": null,
+      "review": null,
+      "discardLateDraft": true
+    }
+  },
+  "F": {
+    "outcome": "manual_review",
+    "reason": "currency_mismatch",
+    "draftCalls": 0,
+    "sources": ["D1.value", "F1.unitPrice", "F1.shipping", "F1.total"]
+  },
+  "G": {
+    "outcome": "manual_review",
+    "reason": "inconsistent_invoice",
+    "draftCalls": 0,
+    "sources": ["F1.quantity", "F1.unitPrice", "F1.shipping", "F1.total"],
+    "printedTotalMinor": 7000,
+    "calculatedTotalMinor": 8000
+  }
+}
