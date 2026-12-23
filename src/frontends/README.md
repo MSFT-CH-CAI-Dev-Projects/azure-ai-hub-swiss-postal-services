@@ -28,3 +28,13 @@ For local editing, `npm run dev` in `src/frontends/hub` watches the source and r
 Without an approved registration, use `npm test`. It exercises the catalog states, keyboard controls, accessibility, contrast, Swiss formats and the [shared synthetic review](../../data/synthetic/shared/README.md). The tests use both perspectives, both themes and all four languages. Neither the test harness nor the fixture is a demo route or an input to the release build.
 
 See [visual review](../../docs/design-system.md#review) and the [combined host image](../../infra/README.md#combined-host-image).
+
+## UC-004 import review
+
+The [Service workspace](hub/src/pages/uc004/ImportReview.tsx) is part of the shared build. The [protected host](../backends/README.md#serving-content) serves `/demos/uc-004` only when the release manifest lists it. Until [verification and sign-off](../../docs/implementation/uc-004-import-clarification.md#verification), the page returns 404 and the catalog omits it. There is no runtime mock mode.
+
+For an offline walkthrough, see the [synthetic captures](../../docs/design-system.md#uc-004-service-workspace). Run `npm test -- tests/uc004.test.tsx` from `src/frontends/hub` to exercise [cases A–G](../../data/synthetic/uc-004/README.md) with test-only responses. These checks do not call Azure.
+
+1. In A, focus each reading to locate it on the original. Correct any errors and check each readable field, including both order references. Compare the fields. The arithmetic passes, but the declaration does not say whether CHF 40 covers one notebook or both.
+2. Open a source link to enlarge the page. Press Esc to return. Compare the draft with the fixed template. Editing, accepting and rejecting the draft are local actions; none sends a message.
+3. In E, accept the **simulated** previous draft, then correct the declaration to CHF 80. The old approval disappears and the late copy is discarded. After checking the other fields, compare this ambiguous label with B's explicit total.

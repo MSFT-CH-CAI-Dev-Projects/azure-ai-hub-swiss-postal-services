@@ -1,4 +1,5 @@
 import type { Perspective } from "../catalog";
+import type { WorkspaceMessages } from "./uc004/messages";
 
 interface Step {
 	title: string;
@@ -63,6 +64,7 @@ export interface Messages {
 		rejected: string;
 	};
 	footer: { independent: string; signOut: string };
+	uc004: WorkspaceMessages;
 	// Demo titles, keyed by the titleKey that the release catalog publishes.
 	demos: Readonly<Record<string, string>>;
 }
