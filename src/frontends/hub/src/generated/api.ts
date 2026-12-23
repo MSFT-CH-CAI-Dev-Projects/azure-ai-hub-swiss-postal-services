@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/api/uc-004/cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Cases */
+        get: operations["list_cases_api_uc_004_cases_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/uc-004/cases/{case}/pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Page */
+        get: operations["get_page_api_uc_004_cases__case__pages__page__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/uc-004/analyse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Evidence */
+        post: operations["read_evidence_api_uc_004_analyse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog": {
         parameters: {
             query?: never;
@@ -25,10 +76,57 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Analysis */
+        Analysis: {
+            /** Case */
+            case: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: AnalysisLanguage;
+            /**
+             * Perspective
+             * @constant
+             */
+            perspective: "service";
+            /** Revision */
+            revision: number;
+            /** Evidenceid */
+            evidenceId: string;
+            /** Pages */
+            pages: components["schemas"]["EvidencePage"][];
+        };
+        /** CaseSummary */
+        CaseSummary: {
+            /** Id */
+            id: string;
+            /** Labelkey */
+            labelKey: string;
+            /** Pages */
+            pages: string[];
+        };
         /** Catalog */
         Catalog: {
             /** Demos */
             demos: components["schemas"]["Demo"][];
+        };
+        /** Context */
+        Context: {
+            /** Case */
+            case: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: ContextLanguage;
+            /**
+             * Perspective
+             * @constant
+             */
+            perspective: "service";
+            /** Revision */
+            revision: number;
         };
         /** Demo */
         Demo: {
@@ -41,11 +139,65 @@ export interface components {
             /** Perspectives */
             perspectives: components["schemas"]["Perspective"][];
         };
+        /** EvidencePage */
+        EvidencePage: {
+            /** Id */
+            id: string;
+            /** Fields */
+            fields: components["schemas"]["Reading"][];
+        };
+        /** @enum {string} */
+        FieldName: FieldName;
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Money */
+        Money: {
+            /** Currency */
+            currency: string;
+            /** Minor */
+            minor: number;
+        };
         /**
          * Perspective
          * @enum {string}
          */
         Perspective: Perspective;
+        /** Reading */
+        Reading: {
+            name: components["schemas"]["FieldName"];
+            /** Raw */
+            raw: string | null;
+            /** Normalized */
+            normalized: string | number | components["schemas"]["Money"] | null;
+            /** Polygon */
+            polygon: number[] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: ReadingStatus;
+            /**
+             * Simulated
+             * @default false
+             */
+            simulated: boolean;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
     };
     responses: never;
     parameters: never;
@@ -55,6 +207,161 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_cases_api_uc_004_cases_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseSummary"][];
+                };
+            };
+            /** @description Sign-in required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Presenter and same-origin access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Evidence unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_page_api_uc_004_cases__case__pages__page__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case: string;
+                page: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+            /** @description Sign-in required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Presenter and same-origin access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown case or page */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Evidence unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_evidence_api_uc_004_analyse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Context"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Analysis"];
+                };
+            };
+            /** @description Sign-in required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Presenter and same-origin access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Evidence unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     catalog_api_catalog_get: {
         parameters: {
             query?: never;
@@ -90,7 +397,36 @@ export interface operations {
         };
     };
 }
+export enum AnalysisLanguage {
+    de = "de",
+    fr = "fr",
+    it = "it",
+    en = "en"
+}
+export enum ContextLanguage {
+    de = "de",
+    fr = "fr",
+    it = "it",
+    en = "en"
+}
+export enum FieldName {
+    order = "order",
+    parcel = "parcel",
+    quantity = "quantity",
+    item = "item",
+    valueLabel = "valueLabel",
+    value = "value",
+    unitPrice = "unitPrice",
+    shipping = "shipping",
+    total = "total"
+}
 export enum Perspective {
     operations = "operations",
     service = "service"
+}
+export enum ReadingStatus {
+    candidate = "candidate",
+    missing = "missing",
+    unreadable = "unreadable",
+    conflict = "conflict"
 }

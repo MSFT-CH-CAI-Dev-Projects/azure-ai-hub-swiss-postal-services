@@ -7,6 +7,8 @@ import pytest
 from azure.ai.documentintelligence import models as di
 from uc004_analysis import DocumentAnalysisDouble
 
+from postal_hub.uc004.evidence import extract
+
 FIXTURES = Path(__file__).resolve().parents[4] / "data/synthetic/uc-004"
 INPUTS = FIXTURES / "inputs"
 MANIFEST = json.loads((INPUTS / "manifest.json").read_text())
@@ -211,3 +213,50 @@ def test_analysis_double_rejects_wrong_model_and_non_page_inputs() -> None:
             DocumentAnalysisDouble().begin_analyze_document(
                 "prebuilt-invoice", BytesIO(data), string_index_type="unicodeCodePoint"
             )
+
+
+def test_named_total_disagreement_and_missing_header_prevent_inference() -> None:
+    invoice = analyse("A", "F1")
+    assert invoice.documents and invoice.documents[0].fields
+    total = invoice.documents[0].fields["InvoiceTotal"].value_currency
+    assert total
+    total.amount = 70
+    words = invoice.pages[0].words
+    assert words
+    invoice.pages[0].words = [w for w in words if w.content != "unitaire"]
+    readings = {f.name: f for f in extract(invoice, (1200, 800))}
+    assert readings["unitPrice"].status == "missing"
+    assert readings["total"].status == "conflict"
+    assert readings["total"].raw == "CHF 80"
+    assert readings["total"].normalized is readings["unitPrice"].normalized is None
+
+
+def test_highlights_land_on_the_printed_fields_across_all_layouts() -> None:
+    for case, entry in CASES.items():
+        for page, image in entry["pages"].items():
+            for field in extract(analyse(case, page), (1200, 800)):
+                expected = SPANS[image, field.name]
+                if not expected["text"]:
+                    assert field.raw is None and field.polygon is None
+                    continue
+                assert field.polygon
+                x = sum(field.polygon[::2]) * 1200 / 4
+                y = sum(field.polygon[1::2]) * 800 / 4
+                assert int(expected["left"]) <= x < int(expected["right"])
+                assert int(expected["top"]) <= y < int(expected["bottom"])
+                if field.name != "order":
+                    assert field.raw == expected["text"]
+
+
+def test_geometry_and_character_spans_must_reference_the_supplied_image() -> None:
+    invoice = analyse("B", "F1")
+    words = invoice.pages[0].words
+    assert words
+    with pytest.raises(ValueError, match="dimensions"):
+        extract(invoice, (800, 1200))
+    words[0].polygon = [-1.0, 0, 1, 0, 1, 1, 0, 1]
+    with pytest.raises(ValueError, match="polygon"):
+        extract(invoice, (1200, 800))
+    words[0].span.offset = 1
+    with pytest.raises(ValueError, match="span"):
+        extract(invoice, (1200, 800))
