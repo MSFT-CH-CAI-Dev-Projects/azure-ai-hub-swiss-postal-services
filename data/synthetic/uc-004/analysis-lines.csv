@@ -1,0 +1,36 @@
+cases,page,line,text,left,top,right,bottom,tableRow,tableColumn
+AB,D1,page,D1,89,80,136,111,,
+AB,D1,title,Deklaration,196,72,516,116,,
+AB,D1,notice,Synthetische Daten,785,82,1134,116,,
+AB,D1,parcel,Paket P1,98,222,314,257,0,0
+AB,D1,orderLabel,Bestellung,650,222,858,265,,
+AB,D1,order,X7,920,220,984,259,0,1
+AB,D1,itemLabel,Inhalt,98,368,210,405,1,0
+AB,D1,item,2 Hefte,650,365,820,403,1,1
+A,D1,label,Wert,97,515,192,546,2,0
+A,D1,value,CHF 40,648,510,808,550,2,1
+B,D1,label,Gesamtwert,98,511,336,548,,
+B,D1,value,CHF 80,648,511,807,548,,
+AB,D1,shippingLabel,Versand,98,656,260,694,3,0
+AB,D1,shipping,CHF 0,649,655,775,691,3,1
+AB,F1,page,F1,92,82,134,111,,
+AB,F1,title,Facture,195,74,396,119,,
+AB,F1,notice,Données fictives,838,80,1135,111,,
+AB,F1,orderLabel,Commande,98,221,328,259,0,0
+A,F1,order,Z4,383,222,445,258,0,1
+B,F1,order,X7,383,221,447,259,0,1
+AB,F1,parcel,Colis P1,647,222,854,258,0,2
+A,F1,quantityLabel,Quantité,96,337,272,382,1,0
+B,F1,priceLabel,Prix unitaire,97,338,334,376,1,0
+AB,F1,itemLabel,Article,481,338,609,376,1,1
+A,F1,priceLabel,Prix unitaire,866,338,1102,376,1,2
+B,F1,quantityLabel,Quantité,932,339,1103,382,1,2
+A,F1,quantity,2,97,450,124,482,2,0
+B,F1,price,CHF 40,98,449,255,487,2,0
+AB,F1,item,cahiers,480,449,636,483,2,1
+A,F1,price,CHF 40,946,448,1102,483,2,2
+B,F1,quantity,2,1076,448,1104,484,2,2
+AB,F1,shippingLabel,Port,650,564,732,596,3,1
+AB,F1,shipping,CHF 0,976,562,1102,601,3,2
+AB,F1,totalLabel,Total,649,670,761,709,4,1
+AB,F1,total,CHF 80,945,671,1104,710,4,2

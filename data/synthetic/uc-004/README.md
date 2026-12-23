@@ -18,10 +18,13 @@ The [fixture tests](../../../src/backends/hub/tests/test_uc004_fixtures.py) cons
 
 E's `replay` is a **simulation**, not a recorded service response. Label it in the selected language. Apply it to a copy after extraction on both analysis and review, including after cache eviction. Keep the printed page and original extraction unchanged. After correction, replay a delayed copy of the old draft with its old revision, not a new drafting call. It must not restore the draft or prior approval.
 
-Two files outside `inputs/` are for tests only:
+These files outside `inputs/` are for tests only. Never package them or pass them to a live service:
 
 - [expected-fields.csv](expected-fields.csv) records printed text and its rectangle on each 1200 × 800 PNG. Coordinates are pixels from the top left, with right and bottom exclusive. D's empty `value` marks the obstructed region, not zero. A source such as `F1.unitPrice` resolves via the case's F1 filename and the `unitPrice` row.
-- [expected-outcomes.json](expected-outcomes.json) is hand-written independently of the renderer. Outcomes and drafting call counts refer to correctly reviewed fields, **after** correction in E. A and B include the baseline comparison. Monetary calculations use integer minor units. Neither file is an input to extraction or drafting.
+- [expected-outcomes.json](expected-outcomes.json) is hand-written independently of the renderer. Outcomes and drafting call counts refer to correctly reviewed fields, **after** correction in E. A and B include the baseline comparison. Monetary calculations use integer minor units.
+- [analysis-lines.csv](analysis-lines.csv) contains hand-written A/B readings, approximate pixel boxes and zero-based table positions for the [offline Document Intelligence double](../../../src/backends/hub/tests/uc004_analysis.py). `AB` shares a line between cases. The double builds fresh SDK objects, splitting each line into words and computing Unicode spans and approximate polygons. It reads no reference answers and requires no credentials.
+
+The double reproduces [observed differences in structure](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/10#issuecomment-7992473137), not saved responses. Only A's declaration has a detected table. Both invoices have typed CHF totals. A's first item has `Amount` but no `UnitPrice`; B's price is visible under a reordered header without a usable named field. Empty item objects stand in for uninspected or unhelpful fields. The incorrect order readings `X7` and `Z4`, their agreement or disagreement, table contents and confidence scores are invented. There is no observed drafting response.
 
 ## Reproduce
 
@@ -33,4 +36,4 @@ uv run --locked --script data/synthetic/uc-004/generate.py --check
 uv run --locked --project src/backends/hub pytest -q src/backends/hub/tests/test_uc004_fixtures.py
 ```
 
-To regenerate, run `uv run --locked --script data/synthetic/uc-004/generate.py` without `--check`. This redraws the PNGs and measures the spans in the CSV. It does not rewrite the manifest or expected outcomes. Review the changed pages side by side and check the field locations against the printed values before committing.
+To regenerate, run `uv run --locked --script data/synthetic/uc-004/generate.py` without `--check`. This redraws the PNGs and measures the spans in `expected-fields.csv`. It does not rewrite the manifest, expected outcomes or simulated readings. Review the changed pages side by side and check the field locations against the printed values before committing.

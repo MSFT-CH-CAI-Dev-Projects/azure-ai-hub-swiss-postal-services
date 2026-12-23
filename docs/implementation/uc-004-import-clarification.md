@@ -49,7 +49,7 @@ Microsoft Learn and read-only Azure listings checked **22 December 2026**. Switz
 
 ## Data and contracts
 
-**Synthetic fixtures:** The [dataset for cases A–G](../../data/synthetic/uc-004/README.md) separates the original PNGs and [case, page and language manifest](../../data/synthetic/uc-004/inputs/manifest.json) in `inputs/` from the test-only expected fields, locations and outcomes. Do not feed expected answers to extraction or drafting. E alone has a deliberately injected, clearly labelled replay of a wrong reading and stale response.
+**Synthetic fixtures:** The [dataset for cases A–G](../../data/synthetic/uc-004/README.md) separates the original PNGs and [case, page and language manifest](../../data/synthetic/uc-004/inputs/manifest.json) in `inputs/` from the test-only expected fields, locations and outcomes. The [A/B document double](../../src/backends/hub/tests/uc004_analysis.py) uses independently invented readings and the development-only SDK, not recorded responses. Do not feed expected answers to extraction or drafting. E alone has a deliberately injected, clearly labelled replay of a wrong reading and stale response in the demo.
 
 **API:** All paths below are relative to `/api/uc-004`. All require the foundation's Presenter check. Validate case and page IDs against the packaged manifest, never filesystem paths supplied by the client.
 
@@ -123,7 +123,7 @@ Automate every outcome and call count with deterministic clients. Separately run
 
 ### Regional feasibility and cost
 
-Checked 23 December 2026. Both S0 account types and the exact `Standard` deployment were listed in Switzerland North. Available quota is not a reservation. [Standard inference](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types?view=foundry) stays in the [Swiss Azure geography](https://learn.microsoft.com/en-us/azure/reliability/regions-list), **not necessarily Switzerland North alone**. The [owner's approval](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/40) covers that boundary for one disposable A/B trial, subject to a verified estimate below CHF 1. No global or data-zone fallback.
+Checked 23 December 2026. Both S0 account types and the exact `Standard` deployment were listed in Switzerland North. Available quota is not a reservation. [Standard inference](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types?view=foundry) stays in the [Swiss Azure geography](https://learn.microsoft.com/en-us/azure/reliability/regions-list), **not necessarily Switzerland North alone**. The [owner's approval](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/40) covered [one disposable A/B trial](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/10#issuecomment-7992473137), subject to a verified estimate below CHF 1. Any further run requires fresh approval. No global or data-zone fallback.
 
 | Incremental service | Pricing basis for one A/B run |
 | --- | --- |
