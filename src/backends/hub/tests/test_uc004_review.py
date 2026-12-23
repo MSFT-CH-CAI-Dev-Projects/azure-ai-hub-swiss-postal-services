@@ -256,7 +256,11 @@ def test_each_edit_changes_the_rule_outcome_before_inference(
         assert result["outcome"] == "manual_review" and result["draft"] is None
         fields[source].update(original)
     fields["F1.shipping"].update(correction="0")
-    assert client.post(f"{API}/review", json=payload).status_code == 422
+    error = client.post(f"{API}/review", json=payload)
+    assert error.status_code == 422
+    assert error.json()["detail"] == [
+        {"loc": ["body", "fields"], "msg": "invalid_review", "type": "value_error"}
+    ]
     simulation = reviewed(client, "E")
     simulated = next(f for f in simulation["fields"] if f["source"] == "D1.value")
     simulated["correction"] = "CHF 40.00"

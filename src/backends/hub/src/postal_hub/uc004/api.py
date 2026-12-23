@@ -1,5 +1,6 @@
 from azure.core.exceptions import AzureError
 from fastapi import APIRouter, HTTPException, Response
+from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel
 
 from postal_hub.uc004.comparison import Finding, ReviewRequest, StaleEvidence, compare
@@ -72,7 +73,15 @@ def review(request: ReviewRequest) -> ReviewResult:
     except StaleEvidence:
         raise HTTPException(409, "stale_evidence") from None
     except (ValueError, TypeError):
-        raise HTTPException(422, "invalid_review") from None
+        raise RequestValidationError(
+            [
+                {
+                    "loc": ["body", "fields"],
+                    "msg": "invalid_review",
+                    "type": "value_error",
+                }
+            ]
+        ) from None
     wording = draft(request, finding)
     return ReviewResult(
         case=analysis.case,
