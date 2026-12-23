@@ -56,7 +56,7 @@ Microsoft Learn and read-only Azure listings checked **22 December 2026**. Switz
 | Method and path | Request | Result |
 | --- | --- | --- |
 | `GET /cases` | None | Localised label keys, case IDs and source page IDs only. |
-| `GET /cases/{case}/pages/{page}` | Known case and page | Original image for the protected evidence viewer. |
+| `GET /cases/{case}/pages/{page}` and `GET /cases/{case}/transcripts` | Known case and, for an image, page | Original PNG or the case's [original-language text alternatives](../../data/synthetic/uc-004/README.md#inputs-and-evaluation) for the protected viewer. Neither AI readings nor test answers supply the alternative text. |
 | `POST /analyse` | Case, language, perspective, request revision | Per-page fields with original text, normalised values or missing state, source polygons and revision. |
 | `POST /review` | Same context with a later revision, `analysisRevision`, `evidenceId` and [one review per original field](../../src/backends/README.md#uc-004-comparison-and-drafting) | [Rule result](../../src/backends/hub/src/postal_hub/uc004/comparison.py), source IDs, optional calculation, draft status and [checked wording](../../src/backends/hub/src/postal_hub/uc004/drafting.py) with its own source IDs. Never an external action. |
 
@@ -75,7 +75,7 @@ Example review result excerpt, not a persisted record:
 }
 ```
 
-**Stored data:** Keep case state, edits and review decisions in browser memory only. Cache only unmodified synthetic extraction results in bounded replica memory keyed by page digest, model, service version and mapping version. On a cache miss, including on a fresh replica, reanalyse the packaged image. For E only, apply the same manifest-defined misreading after extraction on both routes, before comparing the original readings. Never change the cached result or original image. A changed source or unexpected reading requires fresh review. Apply explicit corrections only after that check. Do not accept client-provided eligibility, prompts or final calculations. No document text, drafts, identifiers or raw service responses in logs.
+**Stored data:** Keep case state, edits and review decisions in browser memory only. Cache only unmodified synthetic extraction results in bounded replica memory keyed by page digest, model, service version and mapping version. On a cache miss, including on a fresh replica, reanalyse the packaged image. For E only, apply the same manifest-defined misreading after extraction on both routes, before comparing the original readings. Never change the cached result or original image. On changed evidence (409), reload the original pages and text alternatives before allowing fresh analysis and review. Apply explicit corrections only after that check. Do not accept client-provided eligibility, prompts or final calculations. No document text, drafts, identifiers or raw service responses in logs.
 
 [Document Intelligence](https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/document-intelligence/data-privacy-security) processes in-region and retains input and results for up to 24 hours after completion by default. Check [Foundry data handling](https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/data-privacy?view=foundry), including abuse monitoring. No application persistence does not mean zero provider retention.
 

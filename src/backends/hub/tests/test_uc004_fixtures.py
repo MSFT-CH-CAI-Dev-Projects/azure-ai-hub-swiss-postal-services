@@ -24,7 +24,7 @@ def printed(case: str, page: str) -> dict[str, str]:
 
 
 def test_manifest_keeps_only_listed_images_and_replay_inputs() -> None:
-    assert set(MANIFEST) == {"cases", "pages"}
+    assert set(MANIFEST) == {"cases", "pages", "transcripts"}
     assert set(CASES) == set(EXPECTED) == set("ABCDEFG")
     assert set(MANIFEST["pages"]) == {"D1", "D2", "F1"}
     assert set(CASES["E"]["replay"]) == {
@@ -35,6 +35,7 @@ def test_manifest_keeps_only_listed_images_and_replay_inputs() -> None:
     }
     images = {name for case in CASES.values() for name in case["pages"].values()}
     assert images == {name for name, _ in SPANS}
+    assert set(MANIFEST["transcripts"]) == images
     assert {path.name for path in INPUTS.iterdir()} == images | {"manifest.json"}
 
     for case, entry in CASES.items():
@@ -53,6 +54,14 @@ def test_manifest_keeps_only_listed_images_and_replay_inputs() -> None:
             else:
                 assert metadata == {"kind": "declaration", "language": "de"}
                 assert fields["notice"] == "Synthetische Daten"
+
+
+def test_original_transcripts_match_the_printed_pages_in_reading_order() -> None:
+    for case, entry in CASES.items():
+        for page, image in entry["pages"].items():
+            text = MANIFEST["transcripts"][image]
+            words = [value or "unleserlich" for value in printed(case, page).values()]
+            assert text.replace(".", "").replace(":", "") == " ".join(words)
 
 
 def test_expected_findings_point_to_visible_regions_of_their_own_pages() -> None:

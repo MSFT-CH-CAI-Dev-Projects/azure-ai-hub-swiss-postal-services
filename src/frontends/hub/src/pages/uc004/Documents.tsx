@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
 import type { WorkspaceMessages } from "../../i18n/uc004/messages";
-import { original } from "./api";
+import type { Original } from "./api";
 import { Dialog } from "./Dialog";
 import { ReviewRail } from "./ReviewRail";
 import { type Field, fieldLabel, type Session, value } from "./useReview";
@@ -28,24 +28,22 @@ function bounds(polygon: number[]) {
 }
 
 function Scan({
-	caseId,
-	page,
+	original,
 	marks,
 	onLoad,
 	onError,
 }: {
-	caseId: string;
-	page: string;
+	original: Original;
 	marks: Field[];
 	onLoad?: () => void;
 	onError: () => void;
 }) {
-	const { t } = useI18n();
 	return (
 		<div className="uc-scan">
 			<img
-				src={original(caseId, page)}
-				alt={pageTitle(t.uc004, page)}
+				src={original.src}
+				lang={original.language}
+				alt={original.text}
 				width={1200}
 				height={800}
 				onLoad={onLoad}
@@ -68,23 +66,21 @@ function Scan({
 }
 
 function Enlarged({
-	session,
-	selection,
+	original,
+	field,
 	onClose,
 }: {
-	session: Session;
-	selection: Selection;
+	original: Original;
+	field?: Field;
 	onClose: () => void;
 }) {
 	const {
 		t: { uc004: m },
 	} = useI18n();
 	const [failed, setFailed] = useState(false);
-	const { page, source } = selection;
-	const field = session.fields.find((item) => item.source === source);
 	return (
 		<Dialog
-			title={field ? fieldLabel(m, field) : pageTitle(m, page)}
+			title={field ? fieldLabel(m, field) : pageTitle(m, original.page)}
 			onClose={onClose}
 		>
 			{field && (field.correction !== null || field.reading.simulated) && (
@@ -97,8 +93,7 @@ function Enlarged({
 				<p role="alert">{m.errors.image}</p>
 			) : (
 				<Scan
-					caseId={session.selected.id}
-					page={page}
+					original={original}
 					marks={field ? [field] : []}
 					onError={() => setFailed(true)}
 				/>
@@ -111,11 +106,13 @@ function ReadingRow({
 	field,
 	mark,
 	focus,
+	open,
 	edit,
 }: {
 	field: Field;
 	mark: boolean;
 	focus: () => void;
+	open: () => void;
 	edit: Session["edit"];
 }) {
 	const {
@@ -127,9 +124,19 @@ function ReadingRow({
 	const corrected = correction !== null;
 	return (
 		<div className="uc-field" data-mark={mark}>
+			<button
+				type="button"
+				className="uc-field-source"
+				aria-label={`${name} · ${m.enlarge}`}
+				aria-haspopup="dialog"
+				title={m.enlarge}
+				onFocus={focus}
+				onClick={open}
+			>
+				{label}
+			</button>
 			{reading.status === "candidate" ? (
 				<>
-					<label htmlFor={source}>{label}</label>
 					<input
 						id={source}
 						type="text"
@@ -164,12 +171,9 @@ function ReadingRow({
 					)}
 				</>
 			) : (
-				<>
-					<span>{label}</span>
-					<span id={source} className="uc-warning">
-						{m.unavailable[reading.status]}
-					</span>
-				</>
+				<span id={source} className="uc-warning">
+					{m.unavailable[reading.status]}
+				</span>
 			)}
 		</div>
 	);
@@ -177,17 +181,18 @@ function ReadingRow({
 
 function Page({
 	session,
-	page,
+	original,
 	open,
 	loaded,
 }: {
 	session: Session;
-	page: string;
+	original: Original;
 	open: (selection: Selection) => void;
 	loaded: () => void;
 }) {
 	const { t } = useI18n();
 	const m = t.uc004;
+	const { page } = original;
 	const [failed, setFailed] = useState(false);
 	const [focus, setFocus] = useState<string>();
 	const fields = session.fields.filter((field) => field.page === page);
@@ -255,8 +260,7 @@ function Page({
 				</div>
 			) : (
 				<Scan
-					caseId={session.selected.id}
-					page={page}
+					original={original}
 					marks={marks}
 					onLoad={loaded}
 					onError={() => setFailed(true)}
@@ -274,6 +278,7 @@ function Page({
 							field={field}
 							mark={marks.includes(field)}
 							focus={() => setFocus(field.source)}
+							open={() => open({ page, source: field.source })}
 							edit={session.edit}
 						/>
 					))}
@@ -283,8 +288,15 @@ function Page({
 	);
 }
 
-export function Documents({ session }: { session: Session }) {
+export function Documents({
+	session,
+	originals,
+}: {
+	session: Session;
+	originals: Original[];
+}) {
 	const [selection, setSelection] = useState<Selection>();
+	const enlarged = originals.find(({ page }) => page === selection?.page);
 	const [loaded, setLoaded] = useState<Set<string>>(new Set());
 	const { selected, evidence } = session;
 	useEffect(() => {
@@ -296,26 +308,26 @@ export function Documents({ session }: { session: Session }) {
 	}, [evidence, selected]);
 	return (
 		<div className="uc-grid">
-			{["D1", "F1", "D2"]
-				.filter((page) => selected.pages.includes(page))
-				.map((page) => (
-					<Page
-						key={page}
-						session={session}
-						page={page}
-						open={setSelection}
-						loaded={() => setLoaded((pages) => new Set(pages).add(page))}
-					/>
-				))}
+			{originals.map((original) => (
+				<Page
+					key={original.page}
+					session={session}
+					original={original}
+					open={setSelection}
+					loaded={() => setLoaded((pages) => new Set(pages).add(original.page))}
+				/>
+			))}
 			<ReviewRail
 				session={session}
 				ready={loaded.size === selected.pages.length}
 				open={({ page, source }) => setSelection({ page, source })}
 			/>
-			{selection && (
+			{enlarged && (
 				<Enlarged
-					session={session}
-					selection={selection}
+					original={enlarged}
+					field={session.fields.find(
+						({ source }) => source === selection?.source,
+					)}
 					onClose={() => setSelection(undefined)}
 				/>
 			)}

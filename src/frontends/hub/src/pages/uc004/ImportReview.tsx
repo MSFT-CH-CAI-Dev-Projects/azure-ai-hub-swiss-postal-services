@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../i18n/I18nProvider";
-import { type Example, listCases, RequestFailure } from "./api";
+import { type Example, listCases, loadOriginals, RequestFailure } from "./api";
 import { Documents } from "./Documents";
 import { useReview } from "./useReview";
 
@@ -25,6 +25,11 @@ function Workspace({ cases, first }: { cases: Example[]; first: Example }) {
 		t: { uc004: m },
 	} = useI18n();
 	const session = useReview(first);
+	const { selected, sourceRevision } = session;
+	const load = useCallback(
+		(signal: AbortSignal) => loadOriginals(selected, sourceRevision, signal),
+		[selected, sourceRevision],
+	);
 	if (session.error === "signedOut") return <SignedOut />;
 	return (
 		<>
@@ -46,37 +51,71 @@ function Workspace({ cases, first }: { cases: Example[]; first: Example }) {
 					))}
 				</select>
 			</label>
-			<Documents key={session.selected.id} session={session} />
+			<Load key={sourceRevision} load={load} errorMessage={m.errors.image}>
+				{(originals) => <Documents session={session} originals={originals} />}
+			</Load>
 		</>
 	);
 }
 
-export function ImportReview() {
+function Load<T extends object>({
+	load,
+	errorMessage,
+	children,
+}: {
+	load: (signal: AbortSignal) => Promise<T>;
+	errorMessage: string;
+	children: (data: T) => ReactNode;
+}) {
 	const { t } = useI18n();
-	const m = t.uc004;
-	const [cases, setCases] = useState<
-		Example[] | "loading" | "error" | "signedOut"
-	>("loading");
+	const [result, setResult] = useState<T | "loading" | "error" | "signedOut">(
+		"loading",
+	);
 
 	useEffect(() => {
-		if (cases !== "loading") return;
+		if (result !== "loading") return;
 		const controller = new AbortController();
 		const { signal } = controller;
-		listCases(signal)
+		load(signal)
 			.then((items) => {
-				if (!signal.aborted) setCases(items);
+				if (!signal.aborted) setResult(items);
 			})
 			.catch((error) => {
 				if (signal.aborted) return;
-				setCases(
+				setResult(
 					error instanceof RequestFailure && [401, 403].includes(error.status)
 						? "signedOut"
 						: "error",
 				);
 			});
 		return () => controller.abort();
-	}, [cases]);
+	}, [result, load]);
+	if (result === "signedOut") return <SignedOut />;
+	if (result === "loading")
+		return (
+			<p className="uc-message" role="status">
+				{t.uc004.loading}
+			</p>
+		);
+	if (result === "error")
+		return (
+			<div className="uc-message" role="alert">
+				<p>{errorMessage}</p>
+				<button
+					type="button"
+					className="button button--outline"
+					onClick={() => setResult("loading")}
+				>
+					{t.catalog.retry}
+				</button>
+			</div>
+		);
+	return children(result);
+}
 
+export function ImportReview() {
+	const { t } = useI18n();
+	const m = t.uc004;
 	return (
 		<div className="uc-review">
 			<div className="container uc-layout">
@@ -86,26 +125,9 @@ export function ImportReview() {
 						{t.review.reviewer}: {m.role} · {m.local}
 					</p>
 				</div>
-				{cases === "loading" ? (
-					<p className="uc-message" role="status">
-						{m.loading}
-					</p>
-				) : cases === "signedOut" ? (
-					<SignedOut />
-				) : cases === "error" ? (
-					<div className="uc-message" role="alert">
-						<p>{m.errors.cases}</p>
-						<button
-							type="button"
-							className="button button--outline"
-							onClick={() => setCases("loading")}
-						>
-							{t.catalog.retry}
-						</button>
-					</div>
-				) : (
-					cases[0] && <Workspace cases={cases} first={cases[0]} />
-				)}
+				<Load load={listCases} errorMessage={m.errors.cases}>
+					{(cases) => cases[0] && <Workspace cases={cases} first={cases[0]} />}
+				</Load>
 			</div>
 		</div>
 	);

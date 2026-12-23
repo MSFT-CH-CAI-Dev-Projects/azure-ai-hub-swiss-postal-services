@@ -98,6 +98,23 @@ function ok(body: unknown) {
 }
 async function respond(path: string, init: RequestInit) {
 	if (path === "/api/uc-004/cases") return ok(cases);
+	for (const [id, example] of Object.entries(manifest.cases)) {
+		if (path !== `/api/uc-004/cases/${id}/transcripts`) continue;
+		return ok(
+			Object.fromEntries(
+				Object.entries(example.pages).map(([page, file]) => [
+					page,
+					{
+						language:
+							manifest.pages[page as keyof typeof manifest.pages].language,
+						text: manifest.transcripts[
+							file as keyof typeof manifest.transcripts
+						],
+					},
+				]),
+			),
+		);
+	}
 	const body = JSON.parse(String(init.body));
 	if (path === "/api/uc-004/analyse") return ok(analysis(body));
 	if (path === "/api/uc-004/review") return ok(finding(body));
@@ -120,14 +137,14 @@ function button(name: string) {
 function input(name: string) {
 	return screen.getByRole<HTMLInputElement>("textbox", { name });
 }
-function choose(id: CaseId) {
+async function choose(id: CaseId) {
 	const select = screen.getByRole<HTMLSelectElement>("combobox");
 	if (select.value !== id) fireEvent.change(select, { target: { value: id } });
-	for (const img of screen.getAllByRole("img")) fireEvent.load(img);
+	for (const img of await screen.findAllByRole("img")) fireEvent.load(img);
 }
 async function read(id: CaseId = "A") {
 	await screen.findByRole("combobox");
-	choose(id);
+	await choose(id);
 	fireEvent.click(button(m.analyse));
 	await screen.findByText(m.check);
 }
@@ -152,8 +169,9 @@ describe("Service import review", () => {
 		expect(select.textContent).toContain(m.cases.caseA);
 		expect(screen.getByText(t.perspectives.service)).toBeTruthy();
 		expect(screen.getByText(t.notice.synthetic)).toBeTruthy();
+		await screen.findByRole("button", { name: m.analyse });
 		expect(button(m.analyse).disabled).toBe(true);
-		expect(api).toHaveBeenCalledOnce();
+		expect(api).toHaveBeenCalledTimes(2);
 		await read();
 		expect(body(api)).toEqual({
 			case: "A",
@@ -206,7 +224,7 @@ describe("Service import review", () => {
 		await user.keyboard("{Enter}");
 		expect(document.documentElement.dataset.theme).toBe("postal");
 		expect(panel.getByText(t.review.accepted)).toBeTruthy();
-		expect(api).toHaveBeenCalledTimes(3);
+		expect(api).toHaveBeenCalledTimes(4);
 		fireEvent.change(amount, { target: { value: "CHF 80" } });
 		expect(screen.queryByText(questions.de)).toBeNull();
 		expect(screen.queryByText(m.reason.unit_or_total)).toBeNull();
@@ -262,6 +280,9 @@ describe("Service import review", () => {
 			await read(id);
 			if (id === "D") {
 				expect(screen.getByText(m.unavailable.unreadable)).toBeTruthy();
+				expect(
+					screen.getByRole("img", { name: /Wert: unleserlich/ }),
+				).toBeTruthy();
 				expect(screen.queryByRole("textbox", { name: "Betrag D1" })).toBeNull();
 			}
 			confirm();
@@ -289,16 +310,23 @@ describe("Service import review", () => {
 				);
 				expect(screen.getByRole("link", { name: /CHF\s70\.00/ })).toBeTruthy();
 			}
-			choose("A");
+			await choose("A");
 			expect(screen.queryByText(m.form)).toBeNull();
 			expect(screen.queryByRole("textbox")).toBeNull();
-			expect(api).toHaveBeenCalledTimes(3);
+			expect(
+				api.mock.calls.filter(([, init]) => init.method === "POST"),
+			).toHaveLength(2);
 		},
 	);
 
 	it("discards E's delayed simulation and approval after correction, even after a newer comparison", async () => {
 		const api = mount();
 		await read("E");
+		const count = api.mock.calls.length;
+		expect(
+			screen.getByRole("img", { name: /Wert: CHF 80/ }).getAttribute("lang"),
+		).toBe("de");
+		expect(input("Betrag D1").value).toBe("CHF 40");
 		const previous = m.replayQuestion.replace(
 			"{amount}",
 			manifest.cases.E.replay.reading,
@@ -311,7 +339,7 @@ describe("Service import review", () => {
 		fireEvent.change(input("Betrag D1"), { target: { value: "CHF 80" } });
 		expect(screen.queryByText(previous)).toBeNull();
 		expect(screen.queryByText(t.review.accepted)).toBeNull();
-		expect(api).toHaveBeenCalledTimes(2);
+		expect(api).toHaveBeenCalledTimes(count);
 		await act(async () => confirm());
 		expect(body(api).fields).toContainEqual({
 			source: "D1.value",
@@ -326,12 +354,25 @@ describe("Service import review", () => {
 		).toBeTruthy();
 		expect(input("Betrag D1").value).toBe("CHF 80");
 		expect(screen.queryByText(t.review.heading)).toBeNull();
-		expect(api).toHaveBeenCalledTimes(3);
+		expect(api).toHaveBeenCalledTimes(count + 1);
+	});
+
+	it("keeps the keyboard source action on the selected amount, not a neighbouring reading", async () => {
+		const user = userEvent.setup();
+		mount();
+		await read("E");
+		input("Betrag D1").focus();
+		await user.tab({ shift: true });
+		expect(document.activeElement).toBe(button(`Betrag D1 · ${m.enlarge}`));
+		expect(
+			document.querySelector('#page-D1 [data-source="D1.value"]'),
+		).toBeTruthy();
 	});
 
 	it("keeps E's correction exercise but not its previous wording when switching language", async () => {
 		const api = mount();
 		await read("E");
+		const count = api.mock.calls.length;
 		fireEvent.click(button("FR Français"));
 		const fr = MESSAGES.fr.uc004;
 		expect(screen.queryByText(MESSAGES.fr.review.heading)).toBeNull();
@@ -341,7 +382,7 @@ describe("Service import review", () => {
 		await act(() => vi.advanceTimersByTimeAsync(1500));
 		expect(screen.getByText(fr.discarded)).toBeTruthy();
 		expect(screen.queryByText(MESSAGES.fr.review.heading)).toBeNull();
-		expect(api).toHaveBeenCalledTimes(2);
+		expect(api).toHaveBeenCalledTimes(count);
 	});
 
 	it("cancels pending work on edits, language changes, case switches and sign-out", async () => {
@@ -371,7 +412,7 @@ describe("Service import review", () => {
 			else fireEvent.click(button(m.analyse));
 			const signal = api.mock.lastCall?.[1].signal;
 			expect(signal?.aborted).toBe(false);
-			invalidate();
+			await invalidate();
 			expect(signal?.aborted).toBe(true);
 			await act(async () => resume());
 			if (document.documentElement.lang === "fr-CH")
@@ -384,6 +425,7 @@ describe("Service import review", () => {
 
 	it("keeps unavailable readings out of the editor and out of confirmed evidence", async () => {
 		const api = mount();
+		await screen.findByRole("button", { name: m.analyse });
 		api.mockImplementationOnce(async (_, init) => {
 			const data = analysis(JSON.parse(String(init.body)));
 			for (const page of data.pages)
@@ -424,7 +466,7 @@ describe("Service import review", () => {
 	it("retries only by request and requires fresh readings on changed evidence", async () => {
 		const api = mount();
 		await screen.findByRole("combobox");
-		choose("A");
+		await choose("A");
 		api.mockResolvedValueOnce(new Response(null, { status: 503 }));
 		fireEvent.click(button(m.analyse));
 		await screen.findByText(m.errors.analyse);
@@ -435,10 +477,20 @@ describe("Service import review", () => {
 		confirm();
 		await screen.findByText(m.errors.correction);
 		expect(button(m.compare).disabled).toBe(false);
+		const originals = screen.getAllByRole<HTMLImageElement>("img");
 		api.mockResolvedValueOnce(new Response(null, { status: 409 }));
 		fireEvent.click(button(m.compare));
 		await screen.findByText(m.errors.stale);
 		expect(screen.queryByRole("textbox")).toBeNull();
+		expect(api.mock.lastCall?.[0]).toBe("/api/uc-004/cases/A/transcripts");
+		for (const [index, image] of screen
+			.getAllByRole<HTMLImageElement>("img")
+			.entries()) {
+			expect(image.src).not.toBe(originals[index]?.src);
+			expect(button(m.analyse).disabled).toBe(true);
+			fireEvent.load(image);
+		}
+		expect(button(m.analyse).disabled).toBe(false);
 		fireEvent.click(button(m.analyse));
 		await screen.findByText(m.check);
 		expect(button(m.compare).disabled).toBe(true);
@@ -479,6 +531,6 @@ describe("Service import review", () => {
 		}
 		fireEvent.click(button(t.catalog.retry));
 		await screen.findByText(questions.de);
-		expect(api).toHaveBeenCalledTimes(8);
+		expect(api).toHaveBeenCalledTimes(9);
 	});
 });

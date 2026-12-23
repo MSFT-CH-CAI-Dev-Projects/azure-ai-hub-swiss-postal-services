@@ -42,6 +42,7 @@ export type Wording = Context &
 
 interface State {
 	selected: Example;
+	sourceRevision: number;
 	context: Context;
 	evidence?: { evidenceId: string; analysisRevision: number };
 	fields: Field[];
@@ -56,6 +57,7 @@ interface State {
 function initial(selected: Example, language: Language, revision = 0): State {
 	return {
 		selected,
+		sourceRevision: revision,
 		context: { case: selected.id, language, perspective: "service", revision },
 		fields: [],
 	};
@@ -211,6 +213,7 @@ export function useReview(first: Example) {
 				if (!matches(context, data)) throw new Error();
 				const next: State = {
 					selected,
+					sourceRevision: state.sourceRevision,
 					context,
 					evidence: {
 						evidenceId: data.evidenceId,

@@ -49,7 +49,7 @@ def service(monkeypatch: pytest.MonkeyPatch) -> DocumentAnalysisDouble:
 def test_presenter_check_precedes_evidence_and_inference(
     client: TestClient, claims: dict[str, object], service: DocumentAnalysisDouble
 ) -> None:
-    paths = [f"{API}/cases", f"{API}/cases/A/pages/D1"]
+    paths = [f"{API}/cases", f"{API}/cases/A/pages/D1", f"{API}/cases/A/transcripts"]
     del client.headers[HEADER]
     for status in (401, 403):
         for path in paths:
@@ -91,6 +91,25 @@ def test_presenter_sees_only_original_pages_for_selected_case(
         assert client.get(f"{API}/cases/{path}").status_code == 404
     assert client.get("/data/synthetic/uc-004/inputs/A-F1.png").status_code == 404
     assert client.get("/api/catalog").json() == {"demos": []}
+
+
+def test_transcripts_are_case_scoped_originals_not_ai_readings(
+    client: TestClient, service: DocumentAnalysisDouble
+) -> None:
+    for case in "CDE":
+        response = client.get(f"{API}/cases/{case}/transcripts")
+        assert response.headers["cache-control"] == "no-store"
+        pages = response.json()
+        assert set(pages) == ({"D1", "D2", "F1"} if case == "C" else {"D1", "F1"})
+        assert pages["F1"]["language"] == "fr"
+        assert pages["D1"]["language"] == "de"
+        if case == "E":
+            assert "Wert: CHF 80." in pages["D1"]["text"]
+            assert "CHF 40" not in pages["D1"]["text"]
+        if case == "D":
+            assert "Wert: unleserlich." in pages["D1"]["text"]
+    assert client.get(f"{API}/cases/X/transcripts").status_code == 404
+    assert not service.calls
 
 
 def test_unexpected_context_and_client_sources_do_not_call_azure(

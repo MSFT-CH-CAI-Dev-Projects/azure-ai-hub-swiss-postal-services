@@ -4,6 +4,19 @@
     "D2": {"kind": "declaration", "language": "de"},
     "F1": {"kind": "invoice", "language": "fr"}
   },
+  "transcripts": {
+    "A-D1.png": "D1 Deklaration. Synthetische Daten. Paket P1. Bestellung O1. Inhalt: 2 Hefte. Wert: CHF 40. Versand: CHF 0.",
+    "A-F1.png": "F1 Facture. Données fictives. Commande O1. Colis P1. Quantité: 2. Article: cahiers. Prix unitaire: CHF 40. Port: CHF 0. Total: CHF 80.",
+    "B-D1.png": "D1 Deklaration. Synthetische Daten. Paket P1. Bestellung O1. Inhalt: 2 Hefte. Gesamtwert: CHF 80. Versand: CHF 0.",
+    "B-F1.png": "F1 Facture. Données fictives. Commande O1. Colis P1. Prix unitaire: CHF 40. Article: cahiers. Quantité: 2. Port: CHF 0. Total: CHF 80.",
+    "C-D1.png": "D1 Deklaration. Synthetische Daten. Paket P1. Bestellung O1. Inhalt: 1 Heft. Wert: CHF 40. Versand: CHF 0.",
+    "C-D2.png": "D2 Deklaration. Synthetische Daten. Paket P2. Bestellung O1. Inhalt: 1 Heft. Wert: CHF 40. Versand: CHF 0.",
+    "C-F1.png": "F1 Facture. Données fictives. Commande O1. Colis P1 et P2. Quantité: 2. Article: cahiers. Prix unitaire: CHF 40. Port: CHF 0. Total: CHF 80.",
+    "D-D1.png": "D1 Deklaration. Synthetische Daten. Paket P1. Bestellung O1. Inhalt: 2 Hefte. Wert: unleserlich. Versand: CHF 0.",
+    "E-D1.png": "D1 Deklaration. Synthetische Daten. Paket P1. Bestellung O1. Inhalt: 2 Hefte. Wert: CHF 80. Versand: CHF 0.",
+    "F-F1.png": "F1 Facture. Données fictives. Commande O1. Colis P1. Quantité: 2. Article: cahiers. Prix unitaire: EUR 40. Port: EUR 0. Total: EUR 80.",
+    "G-F1.png": "F1 Facture. Données fictives. Commande O1. Colis P1. Quantité: 2. Article: cahiers. Prix unitaire: CHF 40. Port: CHF 0. Total: CHF 70."
+  },
   "cases": {
     "A": {"pages": {"D1": "A-D1.png", "F1": "A-F1.png"}},
     "B": {"pages": {"D1": "B-D1.png", "F1": "B-F1.png"}},

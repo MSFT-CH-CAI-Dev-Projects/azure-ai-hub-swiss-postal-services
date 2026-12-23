@@ -35,6 +35,6 @@ The [Service workspace](hub/src/pages/uc004/ImportReview.tsx) is part of the sha
 
 For an offline walkthrough, see the [synthetic captures](../../docs/design-system.md#uc-004-service-workspace). Run `npm test -- tests/uc004.test.tsx` from `src/frontends/hub` to exercise [cases A–G](../../data/synthetic/uc-004/README.md) with test-only responses. These checks do not call Azure.
 
-1. In A, focus each reading to locate it on the original. Correct any errors and check each readable field, including both order references. Compare the fields. The arithmetic passes, but the declaration does not say whether CHF 40 covers one notebook or both.
+1. In A, focus each reading to locate it on the original. The field name is a button: from the input, press Shift+Tab and Enter to enlarge that field. Both views have an original-language text alternative independent of the AI reading. Correct any errors and check each readable field, including both order references. Compare the fields. The arithmetic passes, but the declaration does not say whether CHF 40 covers one notebook or both.
 2. Open a source link to enlarge the page. Press Esc to return. Compare the draft with the fixed template. Editing, accepting and rejecting the draft are local actions; none sends a message.
 3. In E, accept the **simulated** previous draft, then correct the declaration to CHF 80. The old approval disappears and the late copy is discarded. After checking the other fields, compare this ambiguous label with B's explicit total.

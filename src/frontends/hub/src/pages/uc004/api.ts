@@ -15,12 +15,9 @@ export type Context = Schema["Context"];
 export type Result = Schema["ReviewResult"];
 export type Reading = Schema["Reading"];
 export type Review = Schema["ReviewRequest"];
+export type Original = Schema["Transcript"] & { page: string; src: string };
 
 const root = "/api/uc-004";
-
-export function original(caseId: string, page: string) {
-	return `${root}/cases/${caseId}/pages/${page}`;
-}
 
 export class RequestFailure extends Error {
 	constructor(readonly status: number) {
@@ -72,6 +69,32 @@ export async function listCases(signal: AbortSignal) {
 	)
 		throw new Error();
 	return cases;
+}
+
+export async function loadOriginals(
+	{ id, pages }: Example,
+	revision: number,
+	signal: AbortSignal,
+): Promise<Original[]> {
+	const texts = await request<Record<string, Schema["Transcript"]>>(
+		`cases/${id}/transcripts`,
+		signal,
+	);
+	return ["D1", "F1", "D2"]
+		.filter((page) => pages.includes(page))
+		.map((page) => {
+			const transcript = texts[page];
+			if (
+				!transcript?.text.trim() ||
+				transcript.language !== (page === "F1" ? "fr" : "de")
+			)
+				throw new Error();
+			return {
+				...transcript,
+				page,
+				src: `${root}/cases/${id}/pages/${page}?revision=${revision}`,
+			};
+		});
 }
 
 function validReading(field: Reading) {
