@@ -88,7 +88,7 @@ For package 1, run the [backend](../../src/backends/README.md#shared-hub-toolcha
 | --- | --- |
 | HUB-001–004 | Inspect generation notes, notices, labels, reviewer actions and source navigation in isolated tests. Defer claims about real AI results until UC-004 verification. |
 | HUB-005–006, HUB-009 | Exercise German by default, French, Italian and English with the same case. Check dates, times, amounts, perspective labels, icons and role changes. |
-| HUB-007–008, HUB-014 | Inspect both themes at 390 and 1440 pixels, contrast, focus, keyboard, reduced motion, long labels and automated accessibility results. Verify no state loss or extra network calls on a theme change. |
+| HUB-007–008, HUB-014 | Inspect both themes at representative laptop widths of 1280 and 1440 CSS pixels, contrast, focus, keyboard, browser zoom/reflow, reduced motion, long labels and automated accessibility results. Verify no state loss or extra network calls on a theme change. Mobile and tablet widths are out of scope. |
 | HUB-010–011 | Verify the live empty state, direct page, asset and API access matrix, sign-out and cold start. Recheck the first released route with UC-004. |
 | HUB-012–013, HUB-015–017 | Review generated deployment and permissions. From clean configuration deploy, repeat without unintended changes, check a second environment name, verify region, group names, budget and recipients, scale to zero when idle and the measured warm-up, then tear down the disposable environment. |
 | HUB-018 | Review log statements and diagnostic settings in the preview, then run a presenter session and confirm that no content, claims or user identifiers appear in application output. |
@@ -101,4 +101,4 @@ Cold starts can disrupt a presentation. In the live rehearsal (22 December 2026)
 
 ## Open points
 
-The operating limits are decided (HUB-017, HUB-018). The remaining [open question](../hub-requirements.md#open-questions) is the presenting setting. The live rehearsal recorded on #5 confirmed registration permissions, the secretless sign-in, the anonymous access matrix, the assigned Presenter sign-in, a repeat release, a second-environment preview and teardown. Still open for package 3: local (MSAL) sign-in, and denial of an unassigned and a wrong-directory account, which the owner deferred until a second test account exists. Do not record user activity as part of the rehearsal.
+The operating limits and laptop presentation target are decided (HUB-007, HUB-017, HUB-018). Record individual live verification outcomes and any unfinished work in the foundation issue, not here.

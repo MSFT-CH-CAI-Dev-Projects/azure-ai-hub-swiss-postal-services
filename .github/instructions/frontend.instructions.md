@@ -13,7 +13,7 @@ These rules put the hub requirements in `docs/hub-requirements.md` into practice
 - **Languages:** Every user-facing string must be available in every language in the hub profile. Keep strings in translation resources rather than in components, and let the presenter switch language at runtime. Use the profile's default language unless the use case spec says otherwise. Send the selected language to the backend so AI output matches it.
 - **Always show the perspective.** Every demo screen shows which perspective from the hub profile is active.
   - Use the perspective indicator from the `frontend-design` skill: a label, an icon, and the perspective accent color. Never rely on color alone.
-  - Place it in the header so it stays visible while scrolling and at every screen width.
+  - Place it in the header so it stays visible while scrolling and at representative laptop widths. Mobile and tablet layouts are not release criteria; browser zoom must remain accessible under HUB-008.
   - When the use case supports more than one perspective, use the perspective switch instead of the indicator so the presenter can switch at runtime. Its selected segment is the indicator, so there is only one perspective control in the header. Switching changes the selected segment, content, and reviewer role together and keeps the open case and language.
   - Use the translated perspective labels from the hub profile.
   - Send the selected perspective ID to the backend with the language, so AI output matches the perspective shown.

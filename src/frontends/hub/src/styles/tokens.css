@@ -1,0 +1,149 @@
+/* Shared design tokens. Documented in docs/design-system.md. Never add one-off values in a component. */
+
+:root {
+	/* Type */
+	--font-sans: "Segoe UI Variable Text", "Segoe UI", "Selawik", sans-serif;
+	--font-display:
+		"Segoe UI Variable Display", "Segoe UI", "Selawik", sans-serif;
+	--font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, monospace;
+
+	--text-display: clamp(2.75rem, 1.6rem + 4.7vw, 5rem);
+	--text-title: clamp(1.5rem, 1.2rem + 1.15vw, 2.25rem);
+	--text-body: 1.0625rem;
+	--text-small: 0.875rem;
+	--ui-title: 1.25rem;
+	--ui-meta: 0.8125rem;
+
+	--leading-display: 1.05;
+	--leading-title: 1.2;
+	--leading-body: 1.47;
+	--leading-small: 1.4;
+
+	--tracking-display: -0.02em;
+	--tracking-title: -0.012em;
+	--tracking-body: 0;
+
+	--weight-regular: 400;
+	--weight-semibold: 600;
+
+	/* Space */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 24px;
+	--space-6: 32px;
+	--space-7: 48px;
+	--space-8: 64px;
+	--space-9: 96px;
+
+	--section-pad: clamp(64px, 2.5rem + 6.5vw, 144px);
+	--measure-text: 680px;
+	--measure-content: 1024px;
+	--measure-wide: 1320px;
+	--gutter: clamp(20px, 4vw, 48px);
+	--nav-height: 52px;
+
+	/* Shape and elevation */
+	--radius-control: 8px;
+	--radius-card: 16px;
+	--radius-tile: 28px;
+	--radius-pill: 999px;
+	--shadow-float:
+		0 2px 4px rgba(20, 24, 31, 0.06), 0 8px 24px rgba(20, 24, 31, 0.08);
+	--shadow-overlay:
+		0 4px 8px rgba(20, 24, 31, 0.08), 0 24px 48px rgba(20, 24, 31, 0.14);
+
+	/* Motion */
+	--duration-fast: 120ms;
+	--duration-base: 240ms;
+	--duration-slow: 600ms;
+	--ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+	/* Identity and perspectives, independent of the presentation theme */
+	--signature: #da291c;
+	--persp-a: #00695c;
+	--persp-a-tint: #eef6f4;
+	--persp-b: #5c2d91;
+	--persp-b-tint: #f5f1fa;
+
+	/* Status, always paired with an icon or text */
+	--success: #0e700e;
+	--warning: #7a4b00;
+	--danger: #b10e1c;
+}
+
+/* Standard Azure presentation (default) */
+:root,
+:root[data-theme="azure"] {
+	--ink: #14181f;
+	--ink-secondary: #5b6472;
+	--ink-tertiary: #686f7b;
+	--surface: #ffffff;
+	--surface-soft: #f5f6f8;
+	--surface-brand: #ffffff;
+	--surface-inverse: #0b0e13;
+	--ink-inverse: #f5f6f8;
+	--ink-inverse-secondary: #aeb3bb;
+	--line: #e3e6ea;
+
+	--action: #0078d4;
+	--action-ink: #ffffff;
+	--action-hover: #106ebe;
+	--action-text: #0067b8;
+	--focus: #0078d4;
+	--focus-inverse: #4da3ea;
+
+	--tint-ai: #f3f8fd;
+	--rule-ai: #0078d4;
+	--eyebrow: var(--signature);
+	--link-decoration: none;
+
+	--nav-bg: rgba(255, 255, 255, 0.8);
+	--nav-blur: saturate(180%) blur(20px);
+	--control-bg: #f5f6f8;
+}
+
+/* Original postal-inspired presentation: yellow surfaces, dark type, clear navigation */
+:root[data-theme="postal"] {
+	--ink: #1a1a1a;
+	--ink-secondary: #4a4a46;
+	--ink-tertiary: #5a5a55;
+	--surface: #ffffff;
+	--surface-soft: #fff6cc;
+	--surface-brand: #ffd000;
+	--surface-inverse: #1a1a1a;
+	--ink-inverse: #ffffff;
+	--ink-inverse-secondary: #d4d4cf;
+	--line: #e0d595;
+
+	--action: #1a1a1a;
+	--action-ink: #ffffff;
+	--action-hover: #3a3a3a;
+	--action-text: #1a1a1a;
+	--focus: #1a1a1a;
+	--focus-inverse: #ffd000;
+
+	--tint-ai: #fffbe0;
+	--rule-ai: #1a1a1a;
+	--eyebrow: #1a1a1a;
+	--link-decoration: underline;
+
+	--nav-bg: #ffd000;
+	--nav-blur: none;
+	--control-bg: #fff1a8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		/* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every component transition */
+		animation-duration: 1ms !important;
+		/* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every component transition */
+		transition-duration: 1ms !important;
+		/* biome-ignore lint/complexity/noImportantStyles: reduced motion must override every component transition */
+		scroll-behavior: auto !important;
+	}
+}
