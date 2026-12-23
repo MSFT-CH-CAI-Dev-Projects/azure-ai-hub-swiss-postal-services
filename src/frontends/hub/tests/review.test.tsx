@@ -3,44 +3,70 @@ import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { type ReactNode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import sample from "../../../../data/synthetic/shared/review.json";
 import { Perspective } from "../src/catalog";
-import { LanguageSwitcher } from "../src/components/Controls";
+import { LanguageSwitcher, ThemeSwitch } from "../src/components/Controls";
 import { PerspectiveControl } from "../src/components/PerspectiveControl";
 import { ReviewPanel, type ReviewState } from "../src/components/ReviewPanel";
+import { createFormatters } from "../src/i18n/format";
 import { I18nProvider, MESSAGES, useI18n } from "../src/i18n/I18nProvider";
+import { LANGUAGES, type Language } from "../src/i18n/languages";
+import { ThemeProvider } from "../src/theme/ThemeProvider";
 
 function withI18n(children: ReactNode) {
 	return <I18nProvider>{children}</I18nProvider>;
 }
 
-function InteractivePerspectiveControl() {
+function draft(language: Language, perspective: Perspective) {
+	const { content, source } = sample[language][perspective];
+	const id = perspective === Perspective.operations ? "transfer" : "invoice";
+	return { content, sources: [{ id, label: source, href: `#${id}` }] } as const;
+}
+
+function InteractiveReview() {
 	const [perspective, setPerspective] = useState(Perspective.operations);
-	const { t } = useI18n();
-	const isOperations = perspective === Perspective.operations;
+	const [accepted, setAccepted] = useState(false);
+	const { language, format } = useI18n();
+	const proposal = draft(language, perspective);
 	return (
 		<>
+			<LanguageSwitcher />
 			<PerspectiveControl
 				perspectives={[Perspective.operations, Perspective.service]}
 				value={perspective}
-				onChange={setPerspective}
-			/>
-			<LanguageSwitcher />
-			<p data-testid="selected-perspective">{perspective}</p>
-			<p data-testid="open-case">A</p>
-			<ReviewPanel
-				reviewer={isOperations ? "Parcel planner" : "Clearance specialist"}
-				state={{
-					status: "draft",
-					content: isOperations ? "Operations draft" : "Service draft",
-					sources: [
-						{ id: "synthetic", label: t.review.sources, href: "#synthetic" },
-					],
+				onChange={(next) => {
+					setPerspective(next);
+					setAccepted(false);
 				}}
-				onAccept={vi.fn()}
+			/>
+			<ThemeSwitch />
+			<h1>{sample.caseId}</h1>
+			<p id="transfer">{format.dateTime(sample.transferAt)}</p>
+			<p id="invoice">{format.chf(sample.totalChf)}</p>
+			<ReviewPanel
+				reviewer={sample[language][perspective].reviewer}
+				state={
+					accepted
+						? { ...proposal, status: "reviewed", decision: "accepted" }
+						: { ...proposal, status: "draft" }
+				}
+				onAccept={() => setAccepted(true)}
 				onEdit={vi.fn()}
 				onReject={vi.fn()}
 			/>
 		</>
+	);
+}
+
+function renderInteractiveReview() {
+	render(
+		withI18n(
+			<ThemeProvider>
+				<main>
+					<InteractiveReview />
+				</main>
+			</ThemeProvider>,
+		),
 	);
 }
 
@@ -55,7 +81,7 @@ function renderReview(
 	render(
 		withI18n(
 			<ReviewPanel
-				reviewer="Clearance specialist"
+				reviewer={sample.de.service.reviewer}
 				state={state}
 				onAccept={actions.onAccept}
 				onEdit={actions.onEdit}
@@ -68,6 +94,7 @@ function renderReview(
 
 afterEach(() => {
 	cleanup();
+	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 });
 
@@ -92,42 +119,107 @@ describe("perspective controls", () => {
 		expect(screen.queryByRole("button")).toBeNull();
 	});
 
-	it("switches the selected perspective by keyboard and announces the active segment", async () => {
+	it.each(LANGUAGES)(
+		"keeps the open review through keyboard switches in %s",
+		async (language) => {
+			const user = userEvent.setup();
+			const fetchMock = vi.fn();
+			vi.stubGlobal("fetch", fetchMock);
+			renderInteractiveReview();
+			expect(screen.getByRole("heading", { name: sample.caseId })).toBeTruthy();
+			for (const code of LANGUAGES) {
+				await user.tab();
+				if (code === language) await user.keyboard("{Enter}");
+			}
+			const { nav, perspectiveControl, perspectives, review } =
+				MESSAGES[language];
+			const { operations, service } = sample[language];
+			const group = screen.getByRole("group", {
+				name: perspectiveControl.switch,
+			});
+			await user.tab();
+			expect(document.activeElement).toBe(
+				within(group).getByRole("button", {
+					name: perspectives.operations,
+					pressed: true,
+				}),
+			);
+			expect(screen.getByText(operations.reviewer)).toBeTruthy();
+			expect(screen.getByText(operations.content)).toBeTruthy();
+			const transfer = screen.getByRole<HTMLAnchorElement>("link", {
+				name: operations.source,
+			});
+			expect(document.querySelector(transfer.hash)?.textContent).toBe(
+				"02.01.2026 04:04",
+			);
+
+			await user.tab();
+			const switchToService = within(group).getByRole("button", {
+				name: perspectives.service,
+				pressed: false,
+			});
+			expect(document.activeElement).toBe(switchToService);
+			await user.keyboard("{Enter}");
+			expect(screen.queryByText(operations.content)).toBeNull();
+			await user.tab();
+			await user.tab();
+			expect(document.activeElement).toBe(
+				screen.getByRole("button", { name: nav.themePostal }),
+			);
+			await user.keyboard("{Enter}");
+			expect(document.documentElement.dataset.theme).toBe("postal");
+			expect(screen.getByText(review.draft)).toBeTruthy();
+			expect(screen.getByText(service.reviewer)).toBeTruthy();
+			expect(screen.getByText(service.content)).toBeTruthy();
+			await user.tab();
+			const invoice = screen.getByRole<HTMLAnchorElement>("link", {
+				name: service.source,
+			});
+			expect(document.activeElement).toBe(invoice);
+			expect(document.querySelector(invoice.hash)?.textContent).toBe(
+				createFormatters(language).chf(sample.totalChf),
+			);
+			await user.tab();
+			expect(document.activeElement).toBe(
+				screen.getByRole("button", { name: review.accept }),
+			);
+			await user.keyboard("{Enter}");
+			screen.getByRole("button", { name: nav.themeAzure }).focus();
+			await user.keyboard("{Enter}");
+			expect(document.documentElement.dataset.theme).toBe("azure");
+			expect(screen.getByRole("status").textContent).toBe(review.accepted);
+			expect(screen.getByRole("heading", { name: sample.caseId })).toBeTruthy();
+			expect(
+				screen.getByRole("button", {
+					name: perspectives.service,
+					pressed: true,
+				}),
+			).toBeTruthy();
+			expect(
+				screen.getByRole("link", { name: service.source }).getAttribute("href"),
+			).toBe("#invoice");
+			expect(fetchMock).not.toHaveBeenCalled();
+		},
+	);
+
+	it("keeps the selected perspective when translating an open review", async () => {
 		const user = userEvent.setup();
-		render(withI18n(<InteractivePerspectiveControl />));
-
-		const group = screen.getByRole("group", {
-			name: MESSAGES.de.perspectiveControl.switch,
-		});
-		const operations = within(group).getByRole("button", {
-			name: MESSAGES.de.perspectives.operations,
-		});
-		const service = within(group).getByRole("button", {
-			name: MESSAGES.de.perspectives.service,
-		});
-		expect(operations.getAttribute("aria-pressed")).toBe("true");
-		expect(service.getAttribute("aria-pressed")).toBe("false");
-
-		await user.tab();
-		expect(document.activeElement).toBe(operations);
-		await user.tab();
-		expect(document.activeElement).toBe(service);
-		await user.keyboard("{Enter}");
-
-		expect(screen.getByTestId("selected-perspective").textContent).toBe(
-			Perspective.service,
+		renderInteractiveReview();
+		await user.click(
+			screen.getByRole("button", { name: MESSAGES.de.perspectives.service }),
 		);
-		expect(service.getAttribute("aria-pressed")).toBe("true");
-		expect(screen.getByText("Clearance specialist")).toBeTruthy();
-		expect(screen.getByText("Service draft")).toBeTruthy();
-		expect(screen.getByTestId("open-case").textContent).toBe("A");
-
 		await user.click(screen.getByRole("button", { name: "FR Français" }));
+
 		expect(document.documentElement.lang).toBe("fr-CH");
-		expect(screen.getByTestId("selected-perspective").textContent).toBe(
-			Perspective.service,
-		);
-		expect(screen.getByTestId("open-case").textContent).toBe("A");
+		expect(screen.getByRole("heading", { name: sample.caseId })).toBeTruthy();
+		expect(
+			screen.getByRole("button", {
+				name: MESSAGES.fr.perspectives.service,
+				pressed: true,
+			}),
+		).toBeTruthy();
+		expect(screen.getByText(sample.fr.service.content)).toBeTruthy();
+		expect(screen.getByText(sample.fr.service.reviewer)).toBeTruthy();
 	});
 });
 
@@ -137,7 +229,7 @@ describe("review panel states", () => {
 		expect(screen.getByRole("status").textContent).toBe(
 			MESSAGES.de.review.loading,
 		);
-		expect(screen.getByText(/Clearance specialist/)).toBeTruthy();
+		expect(screen.getByText(sample.de.service.reviewer)).toBeTruthy();
 		expect(screen.queryByRole("button")).toBeNull();
 		cleanup();
 
@@ -146,13 +238,9 @@ describe("review panel states", () => {
 		expect(screen.queryByRole("button")).toBeNull();
 		cleanup();
 
-		renderReview(
-			{ status: "missing", message: "No evidence was found." },
-			actions,
-		);
-		expect(screen.getByRole("status").textContent).toBe(
-			"No evidence was found.",
-		);
+		renderReview({ status: "missing", message: sample.de.missing }, actions);
+		expect(screen.getByRole("status").textContent).toBe(sample.de.missing);
+		expect(screen.queryByRole("link")).toBeNull();
 		expect(screen.queryByRole("button")).toBeNull();
 	});
 
@@ -164,28 +252,18 @@ describe("review panel states", () => {
 			onReject: vi.fn(),
 		};
 		renderReview(
-			{
-				status: "draft",
-				content: "Please confirm the declared amount.",
-				sources: [
-					{
-						id: "invoice-total",
-						label: "Invoice: total",
-						href: "#invoice-total",
-					},
-				],
-			},
+			{ status: "draft", ...draft("de", Perspective.service) },
 			actions,
 		);
 
 		expect(screen.getByText(MESSAGES.de.review.heading)).toBeTruthy();
-		expect(screen.getByText(/Clearance specialist/)).toBeTruthy();
+		expect(screen.getByText(sample.de.service.reviewer)).toBeTruthy();
+		expect(screen.getByText(sample.de.service.content)).toBeTruthy();
 		expect(
-			screen.getByText("Please confirm the declared amount."),
-		).toBeTruthy();
-		expect(
-			screen.getByRole("link", { name: "Invoice: total" }).getAttribute("href"),
-		).toBe("#invoice-total");
+			screen
+				.getByRole("link", { name: sample.de.service.source })
+				.getAttribute("href"),
+		).toBe("#invoice");
 
 		await user.click(
 			screen.getByRole("button", { name: MESSAGES.de.review.accept }),
@@ -205,14 +283,7 @@ describe("review panel states", () => {
 		renderReview({
 			status: "reviewed",
 			decision: "rejected",
-			content: "Please confirm the declared amount.",
-			sources: [
-				{
-					id: "invoice-total",
-					label: "Invoice: total",
-					href: "#invoice-total",
-				},
-			],
+			...draft("de", Perspective.service),
 		});
 
 		expect(screen.getByRole("status").textContent).toBe(
@@ -227,8 +298,8 @@ describe("review panel states", () => {
 	it("gives every review panel its own accessible heading", () => {
 		const reviewPanel = () => (
 			<ReviewPanel
-				reviewer="Clearance specialist"
-				state={{ status: "missing", message: "No evidence was found." }}
+				reviewer={sample.de.service.reviewer}
+				state={{ status: "missing", message: sample.de.missing }}
 				onAccept={vi.fn()}
 				onEdit={vi.fn()}
 				onReject={vi.fn()}
@@ -255,36 +326,8 @@ describe.each(["azure", "postal"] as const)(
 	"perspective and review accessibility in %s theme",
 	(theme) => {
 		it("has no automated accessibility violations", async () => {
-			document.documentElement.dataset.theme = theme;
-			render(
-				withI18n(
-					<main>
-						<h1>Review workspace</h1>
-						<PerspectiveControl
-							perspectives={[Perspective.operations, Perspective.service]}
-							value={Perspective.operations}
-							onChange={vi.fn()}
-						/>
-						<ReviewPanel
-							reviewer="Clearance specialist"
-							state={{
-								status: "draft",
-								content: "Please confirm the declared amount.",
-								sources: [
-									{
-										id: "invoice-total",
-										label: "Invoice: total",
-										href: "#invoice-total",
-									},
-								],
-							}}
-							onAccept={vi.fn()}
-							onEdit={vi.fn()}
-							onReject={vi.fn()}
-						/>
-					</main>,
-				),
-			);
+			sessionStorage.setItem("hub.theme", theme);
+			renderInteractiveReview();
 
 			const result = await axe.run(document.body, {
 				rules: { "color-contrast": { enabled: false } },

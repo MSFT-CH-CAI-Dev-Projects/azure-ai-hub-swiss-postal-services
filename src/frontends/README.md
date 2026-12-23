@@ -21,13 +21,10 @@ Generation reads the packaged Python schemas locally. Commit the generated `src/
 
 ## Run and review the hub
 
-From `src/frontends/hub`:
+The UI and `/api/catalog` share the [protected FastAPI host](../backends/README.md#local-sign-in). After the toolchain checks above, run that host from the repository root. Use the registered `localhost` address, not a separate Vite server.
 
-```sh
-npm ci --ignore-scripts --no-audit --no-fund
-npm run dev -- --host 127.0.0.1
-```
+For local editing, `npm run dev` in `src/frontends/hub` watches the source and rebuilds `dist/` **without opening a port**. Refresh the protected page after each build. Stop the watcher with Ctrl+C before building a release.
 
-The Vite server renders the landing page without Azure sign-in. Without the protected backend, the catalog shows its connection-error state; it does not supply or release demo entries. `npm test` exercises the loading, empty, ready, error, and signed-out catalog states, perspective controls, source-linked review states and actions with in-memory synthetic data. It also checks language/theme switching, formatting, accessibility semantics, and token contrast. These fixtures are test-only and are never included in the application build.
+Without an approved registration, use `npm test`. It exercises the catalog states, keyboard controls, accessibility, contrast, Swiss formats and the [shared synthetic review](../../data/synthetic/shared/README.md). The tests use both perspectives, both themes and all four languages. Neither the test harness nor the fixture is a demo route or an input to the release build.
 
-The production build is a static frontend bundle. The protected backend serves it and owns `/api/catalog`; run the complete application through the documented backend and deployment workflow when checking sign-in and released routes.
+See [visual review](../../docs/design-system.md#review) and the [combined host image](../../infra/README.md#combined-host-image).

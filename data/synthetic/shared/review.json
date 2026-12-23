@@ -1,0 +1,57 @@
+{
+  "caseId": "P-104",
+  "transferAt": "2026-01-02T03:04:00Z",
+  "totalChf": 1234.5,
+  "de": {
+    "operations": {
+      "reviewer": "Fachperson für Paketplanung",
+      "content": "Bitte prüfen Sie die geplante Übergabezeit.",
+      "source": "Transportplan: Übergabe"
+    },
+    "service": {
+      "reviewer": "Fachperson für Importverzollung",
+      "content": "Bitte prüfen Sie den auf der Rechnung ausgewiesenen Gesamtbetrag.",
+      "source": "Rechnung: Gesamtbetrag"
+    },
+    "missing": "Der Rechnungsbetrag fehlt. Bitte prüfen Sie den Beleg manuell."
+  },
+  "fr": {
+    "operations": {
+      "reviewer": "Spécialiste de la planification des colis",
+      "content": "Veuillez vérifier l’heure de transfert prévue.",
+      "source": "Plan de transport : transfert"
+    },
+    "service": {
+      "reviewer": "Spécialiste du dédouanement à l’importation",
+      "content": "Veuillez vérifier le montant total indiqué sur la facture.",
+      "source": "Facture : montant total"
+    },
+    "missing": "Le montant de la facture manque. Veuillez vérifier le justificatif manuellement."
+  },
+  "it": {
+    "operations": {
+      "reviewer": "Specialista nella pianificazione dei pacchi",
+      "content": "Verificare l’orario di trasferimento previsto.",
+      "source": "Piano di trasporto: trasferimento"
+    },
+    "service": {
+      "reviewer": "Specialista nello sdoganamento all’importazione",
+      "content": "Verificare l’importo totale indicato sulla fattura.",
+      "source": "Fattura: importo totale"
+    },
+    "missing": "Manca l’importo della fattura. Verificare il documento manualmente."
+  },
+  "en": {
+    "operations": {
+      "reviewer": "Parcel planner",
+      "content": "Please check the planned transfer time.",
+      "source": "Transport plan: transfer"
+    },
+    "service": {
+      "reviewer": "Clearance specialist",
+      "content": "Please check the total amount shown on the invoice.",
+      "source": "Invoice: total"
+    },
+    "missing": "The invoice amount is missing. Please check the document manually."
+  }
+}

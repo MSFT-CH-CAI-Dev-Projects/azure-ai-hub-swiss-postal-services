@@ -169,16 +169,21 @@ describe("hub shell", () => {
 		expect(fetchMock).toHaveBeenCalledOnce();
 	});
 
-	it("formats dates and times in Swiss time and currency by selected locale", () => {
+	it.each(LANGUAGES)("uses Swiss time, numbers and CHF in %s", (language) => {
 		const instant = "2026-01-02T03:04:00Z";
-		const formats = createFormatters("de");
+		const formats = createFormatters(language);
 
 		expect(formats.date(instant)).toBe("02.01.2026");
 		expect(formats.time(instant)).toBe("04:04");
 		expect(formats.dateTime(instant)).toBe("02.01.2026 04:04");
-		expect(formats.chf(1234.5)).toContain("CHF");
-		expect(formats.number(1234.5)).toContain(".");
-		expect(formats.number(1234.5)).toContain("'");
+		expect(formats.dateTime("2026-07-01T22:30:00Z")).toBe("02.07.2026 00:30");
+		// Swiss French uses an apostrophe in Node and a narrow no-break space in Chromium.
+		expect(formats.chf(12345.5)).toMatch(
+			language === "fr" ? /^12['’\u202f]345\.50\sCHF$/ : /^CHF\s12['’]345\.50$/,
+		);
+		expect(formats.number(12345.5)).toMatch(
+			language === "fr" ? /^12['’\u202f]345,5$/ : /^12['’]345\.5$/,
+		);
 	});
 
 	it("keeps all locale message keys aligned and non-empty", () => {
