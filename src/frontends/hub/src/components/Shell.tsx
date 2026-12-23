@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { LanguageSwitcher, ThemeSwitch } from "./Controls";
 import { BrandMark, InfoIcon } from "./Icons";
@@ -41,7 +41,7 @@ function Header() {
 	);
 }
 
-function Footer() {
+function Footer({ onSignOut }: { onSignOut?: () => void }) {
 	const { t } = useI18n();
 	return (
 		<footer className="site-footer on-inverse">
@@ -50,7 +50,12 @@ function Footer() {
 					<p>{t.notice.disclaimer}</p>
 					<p>{t.footer.independent}</p>
 				</div>
-				<form method="post" action="/auth/logout">
+				<form
+					method="post"
+					action="/auth/logout"
+					onSubmit={onSignOut}
+					hidden={!onSignOut}
+				>
 					<button type="submit" className="button button--inverse">
 						{t.footer.signOut}
 					</button>
@@ -60,16 +65,38 @@ function Footer() {
 	);
 }
 
+function SignInPrompt() {
+	const { t } = useI18n();
+	const home = useRef<HTMLAnchorElement>(null);
+	useEffect(() => home.current?.focus(), []);
+
+	return (
+		<div className="container">
+			<h1 className="hero__title">{t.catalog.signedOutText}</h1>
+			<div className="hero__actions">
+				<a ref={home} className="button button--primary" href="/">
+					{t.nav.home}
+				</a>
+			</div>
+		</div>
+	);
+}
+
 export function Shell({ children }: { children: ReactNode }) {
 	const { t } = useI18n();
+	const [closed, setClosed] = useState(false);
+
 	return (
 		<>
 			<a className="skip-link" href="#main">
 				{t.nav.skip}
 			</a>
 			<Header />
-			<main id="main">{children}</main>
-			<Footer />
+			<main id="main" className={closed ? "hero sign-in-prompt" : undefined}>
+				{closed ? <SignInPrompt /> : children}
+			</main>
+			{/* Keep the native form connected for the hosted redirect. Local logout returns 204. */}
+			<Footer onSignOut={closed ? undefined : () => setClosed(true)} />
 		</>
 	);
 }

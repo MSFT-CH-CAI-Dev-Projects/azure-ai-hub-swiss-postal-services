@@ -220,9 +220,13 @@ def test_only_packaged_releases_are_returned(
         for path in ("/", "/sample", "/assets/app.js", "/fixtures/a"):
             denied = browser.get(path)
             assert denied.status_code == 401 and not denied.content
+            assert denied.headers["referrer-policy"] == "no-referrer"
             permitted = browser.get(path, headers={HEADER: principal(claims)})
             assert permitted.status_code == 200 and "synthetic" in permitted.text
             assert permitted.headers["cache-control"] == "no-store"
+            assert permitted.headers["referrer-policy"] == (
+                "same-origin" if path in {"/", "/sample"} else "no-referrer"
+            )
         browser.headers[HEADER] = principal(claims)
         assert browser.get(CATALOG).json() == manifest
         assert browser.get("/unreleased").status_code == 404
@@ -233,6 +237,7 @@ def test_only_packaged_releases_are_returned(
         assert (
             logout.status_code == 303 and logout.headers["location"] == "/.auth/logout"
         )
+        assert logout.headers["referrer-policy"] == "no-referrer"
 
 
 @pytest.mark.parametrize(
@@ -296,11 +301,13 @@ def test_local_login_is_browser_bound_and_logout_clears_session(
         assert browser.get(callback).status_code == 303
         assert browser.get(callback).status_code == 401
         assert browser.get(CATALOG).status_code == 200
-        assert browser.post("/auth/logout", headers={"Origin": HOST}).status_code == 403
-        assert browser.get(CATALOG).status_code == 200
-        assert (
-            browser.post("/auth/logout", headers={"Origin": ORIGIN}).status_code == 204
-        )
+        for origin in (HOST, "null"):
+            denied = browser.post("/auth/logout", headers={"Origin": origin})
+            assert denied.status_code == 403
+            assert browser.get(CATALOG).status_code == 200
+        logout = browser.post("/auth/logout", headers={"Origin": ORIGIN})
+        assert logout.status_code == 204
+        assert logout.headers["clear-site-data"] == '"cache", "storage"'
         assert browser.get(CATALOG).status_code == 401
 
 

@@ -43,4 +43,6 @@ Before release, rehearse the ingress mapping for the configured tenant, issuer, 
 
 `GET /api/catalog` lists only packaged releases. Without `HUB_FRONTEND_DIR`, `/` redirects signed-in presenters to that endpoint. With it, point only to a compiled distribution containing `index.html` and `assets/`. The host serves the entry page at `/` and released paths; it never mounts the project or a fixture directory. All responses are marked `no-store`.
 
-For sign-out, discard any browser review state and submit a same-origin `POST /auth/logout` as a top-level form. Local sign-out invalidates the session; hosted sign-out redirects to the platform logout endpoint. All mutations require the configured `Origin`.
+All mutations require the exact configured `Origin`. Only the protected HTML document uses `Referrer-Policy: same-origin`: the browser can send the form's origin without sending referrers to other sites. Do not override it in the HTML with `no-referrer`, which makes the form send `Origin: null`. Other responses, including authentication redirects, use `no-referrer`.
+
+The shell discards the open view on submission and lets the browser send a top-level `POST /auth/logout`. Local sign-out invalidates the session and returns 204, leaving the [sign-in prompt](../../docs/design-system.md#sign-out) in place. Hosted sign-out redirects to the platform logout endpoint. Verify sign-out with a new protected request, not just the disappearance of the page.

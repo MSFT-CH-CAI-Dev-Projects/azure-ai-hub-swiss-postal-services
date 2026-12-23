@@ -47,7 +47,7 @@ class PresenterGate(BaseHTTPMiddleware):
     ) -> Response:
         response = await self._authorise(request, call_next)
         response.headers["Cache-Control"] = "no-store"
-        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
         return response
 
     async def _authorise(
@@ -126,7 +126,8 @@ def create_app() -> FastAPI:
         app.mount("/assets", StaticFiles(directory=dist / "assets"))
 
         async def page() -> FileResponse:
-            return FileResponse(index)
+            # A no-referrer document makes the browser send Origin: null on form POSTs.
+            return FileResponse(index, headers={"Referrer-Policy": "same-origin"})
 
         app.add_api_route("/", page, include_in_schema=False)
         for demo in app.state.catalog.demos:

@@ -1,5 +1,6 @@
 import {
 	cleanup,
+	fireEvent,
 	render,
 	screen,
 	waitFor,
@@ -143,6 +144,29 @@ describe("hub shell", () => {
 		expect((await screen.findByRole("alert")).textContent).toContain(
 			MESSAGES.de.catalog.signedOutText,
 		);
+	});
+
+	it("discards the open view without cancelling the native sign-out POST", async () => {
+		const fetchMock = setCatalogResponse(response(200, { demos: [] }));
+		render(<App />);
+		await screen.findByText(MESSAGES.de.catalog.emptyText);
+
+		const form = screen
+			.getByRole("button", { name: MESSAGES.de.footer.signOut })
+			.closest("form");
+		if (!form) throw new Error("Missing sign-out form");
+		expect(form.method).toBe("post");
+		expect(form.getAttribute("action")).toBe("/auth/logout");
+		expect(fireEvent.submit(form)).toBe(true);
+		expect(form.isConnected).toBe(true);
+		expect(screen.queryByText(MESSAGES.de.catalog.emptyText)).toBeNull();
+		expect(screen.getByRole("heading").textContent).toBe(
+			MESSAGES.de.catalog.signedOutText,
+		);
+		const home = screen.getByRole("link", { name: MESSAGES.de.nav.home });
+		expect(home.getAttribute("href")).toBe("/");
+		expect(document.activeElement).toBe(home);
+		expect(fetchMock).toHaveBeenCalledOnce();
 	});
 
 	it("formats dates and times in Swiss time and currency by selected locale", () => {
