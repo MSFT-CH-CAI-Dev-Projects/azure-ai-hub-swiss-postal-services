@@ -19,18 +19,20 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 | [HUB-004](#hub-004-source-linked-ai-findings) | Source-linked AI findings | AI behaviour | Agreed |
 | [HUB-005](#hub-005-supported-languages) | Supported languages | Languages and perspectives | Agreed |
 | [HUB-006](#hub-006-visible-perspective) | Visible perspective | Languages and perspectives | Agreed |
-| [HUB-007](#hub-007-deliberately-designed-ui) | Deliberately designed UI | User experience | Agreed |
-| [HUB-008](#hub-008-accessibility) | Accessibility | User experience | Agreed |
-| [HUB-009](#hub-009-local-formats) | Local formats | User experience | Agreed |
+| [HUB-007](#hub-007-deliberately-designed-ui) | Deliberately designed UI | User experience | Implemented |
+| [HUB-008](#hub-008-accessibility) | Accessibility | User experience | Implemented |
+| [HUB-009](#hub-009-local-formats) | Local formats | User experience | Implemented |
 | [HUB-010](#hub-010-one-hub-with-a-landing-page) | One hub with a landing page | User experience | Agreed |
 | [HUB-011](#hub-011-restricted-sign-in) | Restricted sign-in | Access and security | Agreed |
-| [HUB-012](#hub-012-no-secrets-identity-based-access-to-azure) | No secrets, identity-based access to Azure | Access and security | Agreed |
-| [HUB-013](#hub-013-reproducible-deployment) | Reproducible deployment | Azure and operations | Agreed |
-| [HUB-014](#hub-014-presentation-theme-switch) | Presentation theme switch | User experience | Agreed |
-| [HUB-015](#hub-015-azure-resource-group-names) | Azure resource group names | Azure and operations | Agreed |
+| [HUB-012](#hub-012-no-secrets-identity-based-access-to-azure) | No secrets, identity-based access to Azure | Access and security | Implemented |
+| [HUB-013](#hub-013-reproducible-deployment) | Reproducible deployment | Azure and operations | Implemented |
+| [HUB-014](#hub-014-presentation-theme-switch) | Presentation theme switch | User experience | Implemented |
+| [HUB-015](#hub-015-azure-resource-group-names) | Azure resource group names | Azure and operations | Implemented |
 | [HUB-016](#hub-016-processing-locations) | Processing locations | Azure and operations | Agreed |
-| [HUB-017](#hub-017-cost-ceiling-and-idle-friendly-hosting) | Cost ceiling and idle-friendly hosting | Azure and operations | Agreed |
+| [HUB-017](#hub-017-cost-ceiling-and-idle-friendly-hosting) | Cost ceiling and idle-friendly hosting | Azure and operations | Implemented |
 | [HUB-018](#hub-018-minimal-usage-data) | Minimal usage data | Data and privacy | Agreed |
+
+[foundation]: https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1#issuecomment-7987914638
 
 ## Data and privacy
 
@@ -102,7 +104,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** The hub is optimized for laptop presentations, as set in the [hub profile](hub-profile.md#identity); mobile phones and tablets are out of scope. It looks deliberately designed, like a premium product website with the visual character set in the profile, not like a generic AI-generated UI. All screens use the shared design tokens and components, with no one-off colours, font sizes, or spacing.
 - **Why:** The demos are shown to decision makers, and a polished experience makes the ideas credible.
 - **How we check:** UI pull requests include screenshots in both themes and in the default language and one other supported language at a representative laptop width. Visual review checks layout at 1280 and 1440 CSS pixels and follows the `frontend-design` skill. Keyboard and browser-zoom accessibility remain required under HUB-008.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation verification][foundation])
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/frontend.instructions.md`, `.github/skills/frontend-design/SKILL.md`
 
 ### HUB-008: Accessibility
@@ -110,7 +112,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** The hub meets WCAG 2.2 level AA. It uses calm layouts, readable type, sufficient contrast, and never shows status by colour alone.
 - **Why:** The audience includes people with different abilities, and accessibility is part of a credible design.
 - **How we check:** An automated accessibility check and a keyboard-only walk-through of each new screen.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation verification][foundation])
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
 
 ### HUB-009: Local formats
@@ -118,7 +120,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** Dates, times, numbers, and currency follow the formats in the hub profile.
 - **Why:** The demos must feel native to the audience.
 - **How we check:** Screenshots of screens with dates, times, and amounts.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation verification][foundation])
 - **Enforced in:** `.github/instructions/frontend.instructions.md`
 
 ### HUB-010: One hub with a landing page
@@ -134,7 +136,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** A presenter can switch the landing page and every demo between the standard Azure design and the postal theme defined in the [hub profile](hub-profile.md), instead of choosing light or dark mode. Switching changes appearance only, preserving the open case, language, perspective, drafts and review state. Both themes retain the demo notice and accessibility requirements.
 - **Why:** Presenters can show the same workflow in a familiar postal setting without creating a second app or suggesting an official service.
 - **How we check:** Toggle both ways by keyboard on the landing page and mid-review. Navigate between demos and confirm the theme follows. Compare screenshots and contrast in both themes, including a non-default language. Confirm no case state changes or AI reruns.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation verification][foundation])
 - **Enforced in:** `.github/instructions/frontend.instructions.md`, `.github/skills/frontend-design/SKILL.md`
 
 ## Access and security
@@ -153,7 +155,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** No keys, connection strings, or other secrets appear in code, configuration, or infrastructure parameters. Services authenticate to Azure with Microsoft Entra ID: managed identities in Azure and the developer's own sign-in locally. Local key-based authentication is disabled on services that support it.
 - **Why:** Keys leak, especially from repositories.
 - **How we check:** GitHub secret scanning, and a review of the Bicep files for disabled local authentication and role assignments.
-- **Status:** Agreed
+- **Status:** Implemented ([verification and sign-off](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/1#issuecomment-7988430085))
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/implementation.instructions.md`, `.github/instructions/infra.instructions.md`
 
 ## Azure and operations
@@ -163,7 +165,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** All Azure resources are defined as code and can be deployed to a new, empty environment from configuration alone. No Azure region or resource name is hard-coded.
 - **Why:** Anyone on the team must be able to stand up their own copy of the hub for a presentation or for development.
 - **How we check:** A deployment into a new environment succeeds without manual steps in the Azure portal.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation verification][foundation])
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`. Decision: [0001](decisions/0001-bicep-and-azd-for-infrastructure.md).
 
 ### HUB-015: Azure resource group names
@@ -171,7 +173,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** Every Azure resource group created for this hub must begin with the exact lowercase prefix `rg-post-hub-` followed by a non-empty, environment-specific suffix. This applies to shared infrastructure and individual demos, including temporary environments.
 - **Why:** Presenters and operators can identify groups belonging to this hub without relying on subscription details.
 - **How we check:** Inspect every resource group in the deployment preview and after provisioning. `rg-post-hub-demo1` is valid for environment `demo1`; `rg-post-hub-`, `rg-demo1` and `RG-POST-HUB-demo1` are not. A second environment must produce distinct names with the same prefix.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation verification][foundation])
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`
 
 ### HUB-016: Processing locations
@@ -187,6 +189,6 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Requirement:** The hub's recurring Azure cost stays below the monthly ceiling in the [hub profile](hub-profile.md#operating-limits). Every deployed environment has a budget notification that does not exceed that ceiling and reaches a destination the owner has confirmed. Hosting scales to zero when idle, and presenters warm it up before a session. A resource with a fixed or usage-independent cost, such as reserved capacity or a dedicated cluster, needs the owner's approval in the plan that introduces it.
 - **Why:** The hub is a demonstration funded from a shared budget. Azure budgets only notify and do not stop spending, so the design itself must keep idle cost low.
 - **How we check:** The deployment preview shows the budget and its recipients. The implementation plan lists each billed resource with its pricing basis. An idle environment shows zero replicas, and the first load after a warm-up is measured before presenting.
-- **Status:** Agreed
+- **Status:** Implemented ([foundation verification][foundation])
 - **Notes:** Budget notifications are alerts, not spending caps. Hosting follows [0004](decisions/0004-hosting.md).
 - **Enforced in:** `.github/instructions/infra.instructions.md`. Decision: [0004](decisions/0004-hosting.md).

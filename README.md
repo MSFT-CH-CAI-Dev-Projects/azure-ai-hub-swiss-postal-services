@@ -9,7 +9,7 @@
 **From customs declarations to the last delivery run: where could Azure AI help Swiss postal teams make better decisions?**
 
 ![Azure AI and machine learning](https://img.shields.io/badge/Azure-AI%20%26%20ML-12658D)
-![Discovery stage](https://img.shields.io/badge/stage-discovery-28435E)
+![Foundation ready](https://img.shields.io/badge/stage-foundation%20ready-28435E)
 ![Workshop languages](https://img.shields.io/badge/workshops-DE%20%7C%20EN-087473)
 ![Synthetic demo data only](https://img.shields.io/badge/demo%20data-100%25%20synthetic-32634F)
 
@@ -36,7 +36,7 @@ Imagine an online order crossing the border just before the holiday rush. At eac
 
 **Project status:** [Workshop 02](workshops/2026-12-22-postal-envisioning/README.md) expands the first ten questions into 20 ideas. [Five specs](use-cases/README.md) cover two perspectives: **Operations** investigates anomalies, plans for peaks and coordinates disruptions; **Service** clarifies imports and handles disputed deliveries by voice. [Import clarification](use-cases/uc-004-import-clarification.md) is the first scoped demo. The other four are drafts. None is live.
 
-The research is public. The [hub profile](docs/hub-profile.md) sets out the planned demo languages (German, French, Italian and English) and presenter-only access.
+The [shared foundation](docs/implementation/hub-foundation.md) is implemented. Its landing page supports German, French, Italian and English. The research is public, but only assigned presenters can open the hub or call its APIs. See the [local run instructions](src/backends/README.md#local-sign-in).
 
 ## 🗂️ Repository layout
 

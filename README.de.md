@@ -9,7 +9,7 @@
 **Von der Zolldeklaration bis zur letzten Zustelltour: Wo kann Azure AI Fachleute im Schweizer Postwesen bei ihren Entscheiden unterstützen?**
 
 ![Azure AI und maschinelles Lernen](https://img.shields.io/badge/Azure-AI%20%26%20ML-12658D)
-![Phase: Ideensuche](https://img.shields.io/badge/Phase-Ideensuche-28435E)
+![Phase: Grundlage umgesetzt](https://img.shields.io/badge/Phase-Grundlage%20umgesetzt-28435E)
 ![Workshopsprachen](https://img.shields.io/badge/Workshops-DE%20%7C%20EN-087473)
 ![Ausschliesslich synthetische Demodaten](https://img.shields.io/badge/Demodaten-100%25%20synthetisch-32634F)
 
@@ -36,7 +36,7 @@ Kurz vor Weihnachten kommt eine Onlinebestellung aus dem Ausland in die Schweiz.
 
 **Projektstand:** [Workshop 02](workshops/2026-12-22-postal-envisioning/README.de.md) erweitert die ersten zehn Fragen auf 20 Ideen. [Fünf Spezifikationen](use-cases/README.md) zeigen zwei Perspektiven: Der **Betrieb** untersucht Auffälligkeiten, plant für Paketspitzen und koordiniert Störungen. Der **Kundenservice** klärt Importfragen und bearbeitet bestrittene Zustellungen im Sprachdialog. Der Umfang der ersten Demo zur [Importverzollung](use-cases/uc-004-import-clarification.md) ist festgelegt. Die vier anderen sind Entwürfe. Noch ist keine Demo in Betrieb.
 
-Das [Hub-Profil](docs/hub-profile.md) beschreibt die geplanten Demosprachen Deutsch, Französisch, Italienisch und Englisch. Die Recherche ist öffentlich. Die spätere Anwendung und ihre Schnittstellen sind Personen mit der Rolle «Presenter» vorbehalten.
+Die [gemeinsame Grundlage](docs/implementation/hub-foundation.md) ist umgesetzt. Die Startseite ist auf Deutsch, Französisch, Italienisch und Englisch verfügbar. Die Recherche ist öffentlich. Die Anwendung und ihre Schnittstellen sind Personen mit der Rolle «Presenter» vorbehalten. Siehe [Anleitung zum lokalen Start](src/backends/README.md#local-sign-in).
 
 ## 🗂️ Aufbau des Repositorys
 
