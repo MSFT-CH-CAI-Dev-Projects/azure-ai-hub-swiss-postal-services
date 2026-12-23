@@ -38,21 +38,25 @@ For **each** phase inspect `azd provision --preview` privately before `azd provi
    ```
 
 3. **Stage.** Set `HUB_PHASE=stage`, preview and provision. This phase requests no ingress. Verify no listening application URL, the expected image digest, TCP readiness probe, a pull-only identity and no application secrets. The pull identity should be inaccessible to application code. Allow RBAC propagation and rerun staging if the first image pull fails.
-4. **Release for rehearsal.** Verify the live `current` authentication configuration, then set `HUB_PHASE=release`, preview and provision with the same digest. The [release gate](../infra/check-auth.bicep) checks the staged image and requires the backend's `AZURE_TENANT_ID` and `HUB_CLIENT_ID` to match the tenant and sign-in app used by Easy Auth. A missing or duplicate setting, incorrect host mode, excluded path, unexpected issuer, audience or client, or any configured client secret, certificate or application secret must stop release. Only the HTTPS-protected origin should reach the single host. No UI is needed for this rehearsal: `/` leads to the protected empty catalog.
+4. **Release for rehearsal.** Verify the live `current` authentication configuration, then set `HUB_PHASE=release`, preview and provision with the same digest. The [release gate](../infra/check-auth.bicep) checks the staged image and requires the backend's `AZURE_TENANT_ID` and `HUB_CLIENT_ID` to match the tenant and sign-in app used by Easy Auth. A missing or duplicate setting, incorrect host mode, excluded path, unexpected issuer, audience or client, or any configured client secret, certificate or application secret must stop release. Only the HTTPS-protected origin should reach the single host.
 
 ## Live evidence required
 
-Rehearse the [local flow and hosted identity mapping](../src/backends/README.md#protected-host). Use a new browser session for each account. Never use fabricated identity headers as evidence of a successful sign-in.
+Keep Presenter-only access and the automated role and tenant checks in force from the first build. Only the timing of the manual checks differs:
+
+- **Foundation:** verify that an assigned Presenter receives `{"demos":[]}` from the hosted `/api/catalog` and anonymous requests are refused. No additional accounts are needed to build the workspace.
+- **Next authorised interactive session:** verify [local Presenter sign-in with MSAL](../src/backends/README.md#local-sign-in) using the registered loopback redirect. Hosted sign-in does not verify the local flow.
+- **First working demo, before release ([#14](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/14)):** complete the matrix on an isolated candidate with UC-004 in its manifest. Use a fresh session per account. Synthetic tests are not live evidence.
 
 | Check | Expected result |
 | --- | --- |
-| Anonymous direct page, asset, fixture path and `/api/catalog` | Authentication challenge or denial before routing; no hub bytes. Browser navigation is redirected to Microsoft sign-in. Other clients receive a 401 with a `Bearer` challenge. |
-| Personal, wrong-directory, unassigned and application-only identities | No access even with a direct API request |
-| Individually assigned Presenter | Local and hosted sign-in succeed. The host returns `{"demos":[]}` with `Cache-Control: no-store`; verify mapped claims privately. |
+| Individually assigned Presenter | Local and hosted sign-in succeed. Open UC-004 from the candidate catalog, load its assets and a synthetic document, and confirm the API returns the expected data with `Cache-Control: no-store`. Verify mapped claims privately. |
+| Anonymous direct requests to those same resources and `/api/catalog` | Authentication challenge or denial before routing; no hub bytes. Browser navigation is redirected to Microsoft sign-in. Other clients receive a 401 with a `Bearer` challenge. |
+| Unassigned user in the demo directory, user from another directory, personal and application-only identities | Access to the same pages, assets, documents and API is refused. A missing route is not proof of denial. |
 | Sign-out and cross-site submission | Same-origin sign-out invalidates access. A new direct request must reauthenticate. Cross-site mutations are refused. |
 | Repeat and recover | Repeat the release with unchanged inputs. Check drift, group names, region, alert configuration, idle scaling and measured warm-up. Preview a second distinct name without applying it. |
 
-Post only sanitised outcomes and timings to the foundation issue. Stop before the workspace if any identity check fails. Recheck actual assets and fixtures when those exist.
+Post only sanitised outcomes and timings to the foundation issue and link them from the release task. Stop on any failed identity check. Do not release the demo or mark HUB-011 Implemented while any live check is outstanding.
 
 ## Recovery and teardown
 
