@@ -6,5 +6,8 @@
 !src/postal_hub/
 !src/postal_hub/*.py
 !src/postal_hub/releases.json
+!uc004_inputs/
+!uc004_inputs/manifest.json
+!uc004_inputs/*.png
 !frontend/
 !frontend/**

@@ -63,6 +63,7 @@ jobs:
           uv run --locked python image_context.py "$RUNNER_TEMP/hub-image"
           docker build -t hub-check "$RUNNER_TEMP/hub-image"
           docker run --rm --network none --entrypoint /app/.venv/bin/python hub-check -c '
+          import json
           import os
           import re
           from pathlib import Path
@@ -70,6 +71,14 @@ jobs:
           from postal_hub.host import create_app
           assert os.getuid() != 0
           released_catalog()
+          inputs = Path("data/synthetic/uc-004/inputs")
+          cases = json.loads((inputs / "manifest.json").read_bytes())["cases"]
+          images = {name for case in cases.values() for name in case["pages"].values()}
+          assert {p for p in Path("data").rglob("*") if p.is_file()} == {
+              inputs / name for name in images | {"manifest.json"}
+          }
+          for name in images:
+              assert (inputs / name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
           frontend = Path(os.environ["HUB_FRONTEND_DIR"])
           page = (frontend / "index.html").read_text()
           assets = re.findall(r"(?:src|href)=\"(/assets/[^\"]+)\"", page)

@@ -14,7 +14,7 @@ These are original, fictional documents for the `service` perspective of [UC-004
 
 ## Inputs and evaluation
 
-The [fixture tests](../../../src/backends/hub/tests/test_uc004_fixtures.py) consume these files. The hub does not publish or serve this dataset. For the [planned protected API](../../../docs/implementation/uc-004-import-clarification.md#data-and-contracts), package only `inputs/`. Resolve page IDs within the selected case using [manifest.json](inputs/manifest.json). Several cases deliberately share the exact same image. Only the original PNG bytes go to document analysis, never the manifest, generator or test answers.
+The [fixture tests](../../../src/backends/hub/tests/test_uc004_fixtures.py) consume these files. The [shared image](../../../infra/README.md#combined-host-image) packages only `inputs/` for the [protected API](../../../docs/implementation/uc-004-import-clarification.md#data-and-contracts). The directory is not a static asset. Resolve page IDs within the selected case using [manifest.json](inputs/manifest.json). Several cases deliberately share the exact same image. Only the original PNG bytes go to document analysis, never the manifest, generator or test answers.
 
 E's `replay` is a **simulation**, not a recorded service response. Label it in the selected language. Apply it to a copy after extraction on both analysis and review, including after cache eviction. Keep the printed page and original extraction unchanged. After correction, replay a delayed copy of the old draft with its old revision, not a new drafting call. It must not restore the draft or prior approval.
 

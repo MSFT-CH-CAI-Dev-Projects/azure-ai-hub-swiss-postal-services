@@ -22,7 +22,7 @@ The compiler restores pinned modules and the Microsoft Graph extension from Micr
 
 ## Combined host image
 
-From `infra/` with a clean frontend and backend checkout and Docker, use the same [build context](image_context.py) as CI and the registry:
+From `infra/` with a clean application and input checkout and Docker, use the same [build context](image_context.py) as CI and the registry:
 
 ```sh
 context=$(mktemp -d)
@@ -30,4 +30,4 @@ uv run --locked python image_context.py "$context/hub-image"
 docker build -t hub-check "$context/hub-image"
 ```
 
-The helper exports only the required files from one commit, not local configuration, test data or prebuilt assets. The [Dockerfile](../src/backends/hub/Dockerfile) builds the UI with Node and copies only its compiled output into the Python runtime. CI checks the page and referenced assets as the non-root user and verifies that missing registration prevents startup. Remove the temporary build directory after use.
+The helper exports only the required files from one commit, not local configuration, evaluation data or prebuilt assets. The [Dockerfile](../src/backends/hub/Dockerfile) builds the UI with Node and copies only its compiled output into the Python runtime. The [UC-004 inputs](../data/synthetic/uc-004/README.md#inputs-and-evaluation) go separately into `/app/data/synthetic/uc-004/inputs/`, outside the static frontend. Only the manifest and its original PNGs are allowed. CI reads those files as the non-root user, checks the page and referenced assets and verifies that missing registration prevents startup. Remove the temporary build directory after use.

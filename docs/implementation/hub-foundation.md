@@ -52,7 +52,7 @@ The [protected host and run instructions](../../src/backends/README.md#protected
 
 ## Data and contracts
 
-- **Synthetic fixtures:** The [shared example and generation note](../../data/synthetic/shared/README.md) supply the [isolated component tests](../../src/frontends/hub/tests/review.test.tsx) with two perspectives, source-linked drafts and a missing-evidence variant. Never publish a test route.
+- **Synthetic fixtures:** The [shared example and generation note](../../data/synthetic/shared/README.md) supply the [isolated component tests](../../src/frontends/hub/tests/review.test.tsx) with two perspectives, source-linked drafts and a missing-evidence variant. Never publish a test route. The [image build](../../infra/README.md#combined-host-image) includes only the original [UC-004 inputs](uc-004-import-clarification.md#data-and-contracts) outside the static tree, not the test data.
 - **API:** `GET /api/catalog` returns `{ "demos": [] }` initially. Released entries contain a stable use case ID, localised title key, same-origin route and supported perspective IDs. Build the manifest from explicitly released demos; verify each entry against the catalog. No customer, tenant or presenter identifiers.
 - **Stored data:** Language, theme and open review stay in browser memory for the session, not a replica. Do not cache protected responses publicly. No saved interactions, analytics or content logging. Check platform diagnostic settings separately.
 
