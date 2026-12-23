@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/uc-004/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review */
+        post: operations["review_api_uc_004_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog": {
         parameters: {
             query?: never;
@@ -80,11 +97,7 @@ export interface components {
         Analysis: {
             /** Case */
             case: string;
-            /**
-             * Language
-             * @enum {string}
-             */
-            language: AnalysisLanguage;
+            language: components["schemas"]["Language"];
             /**
              * Perspective
              * @constant
@@ -96,6 +109,14 @@ export interface components {
             evidenceId: string;
             /** Pages */
             pages: components["schemas"]["EvidencePage"][];
+        };
+        /** Calculation */
+        Calculation: {
+            /** Quantity */
+            quantity: number;
+            unitPrice: components["schemas"]["Money"];
+            printedTotal: components["schemas"]["Money"];
+            calculatedTotal: components["schemas"]["Money"];
         };
         /** CaseSummary */
         CaseSummary: {
@@ -115,11 +136,7 @@ export interface components {
         Context: {
             /** Case */
             case: string;
-            /**
-             * Language
-             * @enum {string}
-             */
-            language: ContextLanguage;
+            language: components["schemas"]["Language"];
             /**
              * Perspective
              * @constant
@@ -148,11 +165,24 @@ export interface components {
         };
         /** @enum {string} */
         FieldName: FieldName;
+        /** FieldReview */
+        FieldReview: {
+            /** Source */
+            source: string;
+            /** Original */
+            original: string | null;
+            /** Correction */
+            correction: string | null;
+            /** Confirmed */
+            confirmed: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** @enum {string} */
+        Language: Language;
         /** Money */
         Money: {
             /** Currency */
@@ -184,6 +214,68 @@ export interface components {
              * @default false
              */
             simulated: boolean;
+        };
+        /** @enum {string} */
+        Reason: Reason;
+        /** ReviewRequest */
+        ReviewRequest: {
+            /** Case */
+            case: string;
+            language: components["schemas"]["Language"];
+            /**
+             * Perspective
+             * @constant
+             */
+            perspective: "service";
+            /** Revision */
+            revision: number;
+            /** Evidenceid */
+            evidenceId: string;
+            /** Analysisrevision */
+            analysisRevision: number;
+            /** Fields */
+            fields: components["schemas"]["FieldReview"][];
+        };
+        /** ReviewResult */
+        ReviewResult: {
+            /**
+             * Draftstatus
+             * @enum {string}
+             */
+            draftStatus: ReviewResultDraftStatus;
+            /** Draft */
+            draft?: string | null;
+            /**
+             * Draftsources
+             * @default []
+             */
+            draftSources: string[];
+            /**
+             * Baseline
+             * @enum {string}
+             */
+            baseline: ReviewResultBaseline;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: ReviewResultOutcome;
+            reason: components["schemas"]["Reason"];
+            /** Sources */
+            sources: string[];
+            calculation: components["schemas"]["Calculation"] | null;
+            /** Case */
+            case: string;
+            language: components["schemas"]["Language"];
+            /**
+             * Perspective
+             * @constant
+             */
+            perspective: "service";
+            /** Revision */
+            revision: number;
+            /** Evidenceid */
+            evidenceId: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -362,6 +454,67 @@ export interface operations {
             };
         };
     };
+    review_api_uc_004_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewResult"];
+                };
+            };
+            /** @description Sign-in required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Presenter and same-origin access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Review fresh evidence */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Evidence unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     catalog_api_catalog_get: {
         parameters: {
             query?: never;
@@ -397,18 +550,6 @@ export interface operations {
         };
     };
 }
-export enum AnalysisLanguage {
-    de = "de",
-    fr = "fr",
-    it = "it",
-    en = "en"
-}
-export enum ContextLanguage {
-    de = "de",
-    fr = "fr",
-    it = "it",
-    en = "en"
-}
 export enum FieldName {
     order = "order",
     parcel = "parcel",
@@ -420,6 +561,12 @@ export enum FieldName {
     shipping = "shipping",
     total = "total"
 }
+export enum Language {
+    de = "de",
+    fr = "fr",
+    it = "it",
+    en = "en"
+}
 export enum Perspective {
     operations = "operations",
     service = "service"
@@ -429,4 +576,40 @@ export enum ReadingStatus {
     missing = "missing",
     unreadable = "unreadable",
     conflict = "conflict"
+}
+export enum Reason {
+    unavailable = "unavailable",
+    unreadable_value = "unreadable_value",
+    unconfirmed = "unconfirmed",
+    simulated_reading = "simulated_reading",
+    missing_allocation = "missing_allocation",
+    order_mismatch = "order_mismatch",
+    parcel_mismatch = "parcel_mismatch",
+    item_mismatch = "item_mismatch",
+    quantity_mismatch = "quantity_mismatch",
+    currency_mismatch = "currency_mismatch",
+    nonzero_shipping = "nonzero_shipping",
+    inconsistent_invoice = "inconsistent_invoice",
+    explicit_total = "explicit_total",
+    ambiguous_label_after_correction = "ambiguous_label_after_correction",
+    unit_or_total = "unit_or_total",
+    value_mismatch = "value_mismatch"
+}
+export enum ReviewResultDraftStatus {
+    not_requested = "not_requested",
+    ready = "ready",
+    refused = "refused",
+    invalid = "invalid",
+    timeout = "timeout",
+    unavailable = "unavailable"
+}
+export enum ReviewResultBaseline {
+    incomplete = "incomplete",
+    pass = "pass",
+    fail = "fail"
+}
+export enum ReviewResultOutcome {
+    manual_review = "manual_review",
+    match = "match",
+    clarification = "clarification"
 }

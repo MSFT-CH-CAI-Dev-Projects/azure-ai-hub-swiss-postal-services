@@ -2,7 +2,9 @@ from azure.core.exceptions import AzureError
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 
+from postal_hub.uc004.comparison import Finding, ReviewRequest, StaleEvidence, compare
 from postal_hub.uc004.documents import Analysis, Context, analyse, cases, image
+from postal_hub.uc004.drafting import Draft, draft
 
 router = APIRouter(
     prefix="/api/uc-004",
@@ -56,3 +58,28 @@ def read_evidence(context: Context) -> Analysis:
         return analyse(context)
     except (AzureError, OSError, ValueError, KeyError, TypeError, AttributeError):
         raise HTTPException(503, "analysis_unavailable") from None
+
+
+class ReviewResult(Context, Finding, Draft):
+    evidenceId: str
+
+
+@router.post("/review", responses={409: {"description": "Review fresh evidence"}})
+def review(request: ReviewRequest) -> ReviewResult:
+    analysis = read_evidence(request)
+    try:
+        finding = compare(analysis, request)
+    except StaleEvidence:
+        raise HTTPException(409, "stale_evidence") from None
+    except (ValueError, TypeError):
+        raise HTTPException(422, "invalid_review") from None
+    wording = draft(request, finding)
+    return ReviewResult(
+        case=analysis.case,
+        revision=analysis.revision,
+        language=analysis.language,
+        perspective=analysis.perspective,
+        evidenceId=analysis.evidenceId,
+        **finding.model_dump(),
+        **wording.model_dump(),
+    )

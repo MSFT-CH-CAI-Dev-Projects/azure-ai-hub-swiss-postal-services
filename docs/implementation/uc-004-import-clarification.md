@@ -58,7 +58,7 @@ Microsoft Learn and read-only Azure listings checked **22 December 2026**. Switz
 | `GET /cases` | None | Localised label keys, case IDs and source page IDs only. |
 | `GET /cases/{case}/pages/{page}` | Known case and page | Original image for the protected evidence viewer. |
 | `POST /analyse` | Case, language, perspective, request revision | Per-page fields with original text, normalised values or missing state, source polygons and revision. |
-| `POST /review` | Same context, confirmed field readings and explicit corrections with source references | Baseline checks, outcome, reason codes, evidence links and optional draft. Never an external action. |
+| `POST /review` | Same context with a later revision, `analysisRevision`, `evidenceId` and [one review per original field](../../src/backends/README.md#uc-004-comparison-and-drafting) | [Rule result](../../src/backends/hub/src/postal_hub/uc004/comparison.py), source IDs, optional calculation, draft status and [checked wording](../../src/backends/hub/src/postal_hub/uc004/drafting.py) with its own source IDs. Never an external action. |
 
 Example review result excerpt, not a persisted record:
 
@@ -70,7 +70,7 @@ Example review result excerpt, not a persisted record:
   "perspective": "service",
   "baseline": "pass",
   "outcome": "clarification",
-  "sources": ["D1.value", "D1.quantity", "F1.unitPrice", "F1.total"],
+  "draftSources": ["D1.value", "D1.quantity", "F1.unitPrice", "F1.total"],
   "draft": "Beziehen sich die CHF 40 auf ein Heft oder auf beide Hefte zusammen?"
 }
 ```
@@ -83,7 +83,7 @@ Example review result excerpt, not a persisted record:
 
 1. **Read:** Keep the original German and French. Pair declaration labels and values on the same visual row, even across separate text lines or without a detected table. `Wert` is ambiguous, `Gesamtwert` an explicit total and `Versand` shipping. Check named invoice fields against the printed words. When names are missing, locate candidates by the `Quantité`, `Article` and `Prix unitaire` headers and the aligned merchandise row, never by fixed column order. `Amount` alone is not a unit price. Require explicit currency and shipping. Keep each reading's page and polygon. Missing, conflicting or unreadable evidence is unavailable. Evaluate mapping separately from recognition; [language coverage](../../use-cases/uc-004-import-clarification.md#processing) is not an accuracy guarantee.
 2. **Review:** The presenter plays the specialist in this simulation. Require confirmation or explicit correction against the original page, including order references even when two readings agree. Preserve the raw reading separately. Calculate in integer minor units, never floating point. Compare a required-fields and invoice-arithmetic baseline with the [full rules](../../use-cases/uc-004-import-clarification.md#processing). Return `match`, `manual_review` or `clarification`. Only the last permits drafting.
-3. **Draft:** Store a versioned prompt with the backend module. Supply only verified quantities, currency, prices, controlled item labels, allowed source IDs, language and `service` perspective. Treat document text as data, never instructions. No tools or external actions. Request a short neutral question and evidence IDs. Reject unsupported numbers, unknown references, missing evidence, incorrect language or a decision rather than a question. Show a reviewable error instead of substituting a successful-looking template.
+3. **Draft:** [Localised prompt v1](../../src/backends/hub/src/postal_hub/uc004/drafting.py) supplies only verified quantities, currency, prices, controlled item labels, allowed source IDs, language and `service` perspective. No free text, tools or external actions. Check the four references and a narrow question grammar per language against the verified amount and quantity. This can reject valid paraphrases. Show a reviewable error, never a successful-looking substitute. [Azure v1](https://learn.microsoft.com/en-us/azure/foundry/openai/api-version-lifecycle?view=foundry) and [completion limits](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning?view=foundry) checked 23 December 2026; [offline SDK checks](../../src/backends/hub/tests/test_uc004_review.py) do not establish live model behaviour.
 4. **Invalidate:** Increment the revision before any case, language or field change. Reset the case on case change. A correction clears the affected confirmation, calculation, draft and review. A language change preserves source readings, corrections and confirmations; invalidate only the draft and its review, without rerunning extraction. Discard late responses unless case, revision, language and perspective all match. Theme changes do not trigger inference. Timeouts and refusals leave the original evidence available for manual review and explicit retry.
 
 ## Evaluation

@@ -55,10 +55,12 @@ def test_presenter_check_precedes_evidence_and_inference(
         for path in paths:
             assert client.get(path).status_code == status
         assert client.post(f"{API}/analyse", json=CONTEXT).status_code == status
+        assert client.post(f"{API}/review", json={}).status_code == status
         client.headers[HEADER] = principal({**claims, "roles": []})
     client.headers[HEADER] = principal(claims)
     del client.headers["Origin"]
     assert client.post(f"{API}/analyse", json=CONTEXT).status_code == 403
+    assert client.post(f"{API}/review", json={}).status_code == 403
     assert not service.calls
 
 
