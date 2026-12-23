@@ -67,6 +67,22 @@ export const fr: Messages = {
 		operations: "Exploitation",
 		service: "Service à la clientèle",
 	},
+	perspectiveControl: { switch: "Choisir la perspective" },
+	review: {
+		heading: "Proposition de l’IA",
+		reviewer: "Vérification par",
+		loading: "Chargement de la proposition",
+		error: "Proposition indisponible",
+		missing: "Aucune proposition à vérifier",
+		draft: "À vérifier",
+		sources: "Sources",
+		accept: "Accepter",
+		edit: "Modifier",
+		reject: "Rejeter",
+		accepted: "Acceptée",
+		edited: "Modifiée",
+		rejected: "Rejetée",
+	},
 	footer: {
 		independent:
 			"Démonstration indépendante d’Azure AI pour les services postaux suisses. Pas un service officiel.",

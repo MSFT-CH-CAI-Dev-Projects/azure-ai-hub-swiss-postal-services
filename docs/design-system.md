@@ -8,7 +8,7 @@ The single source of design values is [`tokens.css`](../src/frontends/hub/src/st
 
 | Token group | Use |
 | --- | --- |
-| Type | Segoe UI/Segoe UI Variable with bundled Microsoft Selawik fallback; display, title, body and small scales; regular and semibold weights. |
+| Type | Segoe UI/Segoe UI Variable with bundled Microsoft Selawik fallback; showcase and workspace title, body and meta scales; regular and semibold weights. |
 | Space and measure | 4 px base rhythm, fluid section padding and gutters, and text/content/wide maximum widths. |
 | Shape and elevation | 8 px controls, 16 px panels, 28 px showcase tiles, pill actions; shadows reserved for floating overlays. |
 | Motion | 120 ms feedback, 240 ms state changes, 600 ms entrance; reduced-motion preference collapses motion. |
@@ -19,7 +19,7 @@ The **Azure** theme is the default. It uses Azure blue for actions and focus, co
 
 ### Text contrast
 
-The token test calculates WCAG contrast ratios from `tokens.css`. It checks primary, secondary, tertiary and action text on the surface, soft surface and brand surface in both themes, plus primary-button, inverse-footer and perspective-label text. Each text pairing meets the 4.5:1 AA threshold; focus indicators are checked against each theme surface at 3:1 or better.
+The token test calculates WCAG contrast ratios from `tokens.css`. It checks primary, secondary, tertiary and action text on the surface, soft surface and brand surface in both themes, plus primary-button, inverse-footer, perspective-label and selected-perspective text. Each text pairing meets the 4.5:1 AA threshold; focus indicators are checked against each theme surface at 3:1 or better.
 
 | Theme and pairing | Contrast |
 | --- | ---: |
@@ -46,8 +46,23 @@ The Azure tertiary token is slightly darker than the starter reference value so 
 | `ThemeSwitch` | Azure and postal buttons with an announced group name and `aria-pressed` state. It changes semantic tokens only and does not reload the catalog. |
 | `CatalogSection` | Explicit loading, empty, ready, error and signed-out states. Released demos show their supported perspectives with labels and icons, not color alone. |
 | `PerspectiveTag` | Uses the profile's operations or service accent and localized label. |
+| `PerspectiveControl` | Shows one perspective as a labelled icon indicator, or offers an accessible switch when several are supported. |
+| `ReviewPanel` | Presents loading, error, missing, draft and reviewed states. A draft requires at least one source link and offers explicit accept, edit and reject actions. It names the reviewing role. |
 
 The app's providers wrap all pages. Language and theme preferences use `sessionStorage` only and remain for the open browser session. They do not change access, case data or backend behavior. Formatting uses Swiss dates (`dd.mm.yyyy`), 24-hour time in `Europe/Zurich`, locale-sensitive numbers and CHF.
+
+### Perspective and review component captures
+
+These captures show a synthetic component preview, not a released use case. Each 1280 px screenshot combines the selected perspective, its reviewing role, a source-linked draft, theme and language. The additional 1440 px capture provides a second laptop-width check.
+
+| Language and selected perspective | Azure, 1280 px | Postal, 1280 px |
+| --- | --- | --- |
+| German, Operations | [Screenshot](assets/review-components/de-azure-operations-1280.png) | [Screenshot](assets/review-components/de-postal-operations-1280.png) |
+| German, Service | [Screenshot](assets/review-components/de-azure-service-1280.png) | [Screenshot](assets/review-components/de-postal-service-1280.png) |
+| French, Operations | [Screenshot](assets/review-components/fr-azure-operations-1280.png) | [Screenshot](assets/review-components/fr-postal-operations-1280.png) |
+| French, Service | [Screenshot](assets/review-components/fr-azure-service-1280.png) | [Screenshot](assets/review-components/fr-postal-service-1280.png) |
+
+Additional laptop-width capture: [German, postal theme, Service at 1440 px](assets/review-components/de-postal-service-1440.png).
 
 ## Add a released demo
 
@@ -57,13 +72,13 @@ Only add an entry to the protected release catalog after its use case is impleme
 
 From `src/frontends/hub`, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. Tests cover the translated shell, keyboard switching without refetch, catalog states, Swiss formatting, language-key parity, automated accessibility rules and token contrast. The automated accessibility scan runs in jsdom without CSS, so its color-contrast rule is excluded; the separate token test calculates the actual theme color pairs.
 
-For visual review, inspect both themes at 1440 px and 390 px, starting in German and checking another supported language. Check keyboard focus, the complete hero and catalog states, long labels and reduced motion. The frontend is a static build; the protected backend serves the compiled assets and `/api/catalog`. See the [frontend run instructions](../src/frontends/README.md#run-and-review-the-hub).
+For visual review, inspect both themes in German and another supported language at 1280 px, then confirm the layout at 1440 px. Check keyboard focus, the complete hero and catalog states, long labels and reduced motion. Keep WCAG 2.2 AA and browser zoom/reflow support; mobile and tablet widths are not release criteria. The 390 px captures below are historical supplementary evidence from the initial shell review, not a supported target. The frontend is a static build; the protected backend serves the compiled assets and `/api/catalog`. See the [frontend run instructions](../src/frontends/README.md#run-and-review-the-hub).
 
 ### Landing-page review captures
 
 These full-page captures use a synthetic empty-catalog response. The landing page is shared, so it has no active perspective; the ready-catalog test verifies both perspective labels.
 
-| Language and theme | 1440 px | 390 px |
+| Language and theme | 1440 px laptop capture | Historical 390 px capture (not supported target) |
 | --- | --- | --- |
 | German, Azure | ![German Azure theme at 1440 px](assets/shell-review/de-azure-1440.png) | ![German Azure theme at 390 px](assets/shell-review/de-azure-390.png) |
 | German, postal | ![German postal theme at 1440 px](assets/shell-review/de-postal-1440.png) | ![German postal theme at 390 px](assets/shell-review/de-postal-390.png) |

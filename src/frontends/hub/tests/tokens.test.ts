@@ -125,4 +125,23 @@ describe("design token contrast", () => {
 			).toBeGreaterThanOrEqual(4.5);
 		}
 	});
+
+	it.each([
+		{ theme: "azure", selector: ':root[data-theme="azure"]' },
+		{ theme: "postal", selector: ':root[data-theme="postal"]' },
+	])(
+		"meets AA contrast on selected perspective controls in $theme",
+		({ selector }) => {
+			const themed = declarations(selector);
+			for (const accent of ["persp-a", "persp-b"]) {
+				expect(
+					contrast(
+						resolve("ink-inverse", themed, shared),
+						resolve(accent, shared),
+					),
+					`--ink-inverse on --${accent}`,
+				).toBeGreaterThanOrEqual(4.5);
+			}
+		},
+	);
 });

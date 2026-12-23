@@ -64,6 +64,22 @@ export const en: Messages = {
 		reload: "Reload",
 	},
 	perspectives: { operations: "Operations", service: "Service" },
+	perspectiveControl: { switch: "Choose perspective" },
+	review: {
+		heading: "AI draft",
+		reviewer: "Reviewing role",
+		loading: "Loading draft",
+		error: "Draft unavailable",
+		missing: "No draft to review",
+		draft: "Needs review",
+		sources: "Sources",
+		accept: "Accept",
+		edit: "Edit",
+		reject: "Reject",
+		accepted: "Accepted",
+		edited: "Edited",
+		rejected: "Rejected",
+	},
 	footer: {
 		independent:
 			"An independent demonstration of Azure AI for Swiss postal services. Not an official service.",

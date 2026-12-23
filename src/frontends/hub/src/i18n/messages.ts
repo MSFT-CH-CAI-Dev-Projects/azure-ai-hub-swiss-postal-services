@@ -46,6 +46,22 @@ export interface Messages {
 		reload: string;
 	};
 	perspectives: Record<Perspective, string>;
+	perspectiveControl: { switch: string };
+	review: {
+		heading: string;
+		reviewer: string;
+		loading: string;
+		error: string;
+		missing: string;
+		draft: string;
+		sources: string;
+		accept: string;
+		edit: string;
+		reject: string;
+		accepted: string;
+		edited: string;
+		rejected: string;
+	};
 	footer: { independent: string; signOut: string };
 	// Demo titles, keyed by the titleKey that the release catalog publishes.
 	demos: Readonly<Record<string, string>>;

@@ -64,6 +64,22 @@ export const de: Messages = {
 		reload: "Neu laden",
 	},
 	perspectives: { operations: "Betrieb", service: "Kundenservice" },
+	perspectiveControl: { switch: "Perspektive auswählen" },
+	review: {
+		heading: "KI-Entwurf",
+		reviewer: "Prüfung durch",
+		loading: "Entwurf wird geladen",
+		error: "Entwurf nicht verfügbar",
+		missing: "Kein Entwurf zum Prüfen",
+		draft: "Zur Prüfung",
+		sources: "Quellen",
+		accept: "Übernehmen",
+		edit: "Bearbeiten",
+		reject: "Ablehnen",
+		accepted: "Übernommen",
+		edited: "Bearbeitet",
+		rejected: "Abgelehnt",
+	},
 	footer: {
 		independent:
 			"Eine unabhängige Demonstration von Azure AI für Schweizer Postdienste. Kein offizieller Dienst.",

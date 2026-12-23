@@ -13,6 +13,7 @@ The [envisioning workshop](../workshops/2026-12-22-postal-envisioning/README.md)
 | Country or region | Switzerland (not an Azure deployment region decision) |
 | Preferred Azure location | Switzerland North for hosting and demo processing. Check each service and deployment type separately under [HUB-016](hub-requirements.md#hub-016-processing-locations). |
 | Audience | Software engineers, data scientists, product managers and technical and business stakeholders |
+| Presentation devices | Laptops. Mobile phones and tablets are out of scope. |
 | Domain primer | [Swiss postal services](domain-primer.md), draft for review |
 | Purpose statement | Explore current Azure AI and machine learning capabilities through credible postal workflows, showing both the potential and the limits of each approach. |
 
