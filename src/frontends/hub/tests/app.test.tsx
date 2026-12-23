@@ -10,7 +10,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App";
 import { createFormatters } from "../src/i18n/format";
 import { MESSAGES } from "../src/i18n/I18nProvider";
-import type { Language } from "../src/i18n/languages";
+import {
+	LANGUAGE_NAMES,
+	LANGUAGES,
+	type Language,
+} from "../src/i18n/languages";
 
 function response(status: number, body: unknown) {
 	return {
@@ -54,7 +58,9 @@ describe("hub shell", () => {
 		await user.tab();
 		await user.tab();
 		await user.tab();
-		expect(document.activeElement?.getAttribute("aria-label")).toBe("English");
+		expect(document.activeElement).toBe(
+			screen.getByRole("button", { name: "EN English" }),
+		);
 		await user.keyboard("{Enter}");
 		expect(document.documentElement.lang).toBe("en");
 		expect(screen.getByText(MESSAGES.en.catalog.emptyText)).toBeTruthy();
@@ -191,7 +197,7 @@ describe("hub shell", () => {
 		}
 	});
 
-	it("exposes the language and theme groups to assistive technology", async () => {
+	it("includes visible header labels in the accessible names", async () => {
 		setCatalogResponse(response(200, { demos: [] }));
 		render(<App />);
 
@@ -201,11 +207,20 @@ describe("hub shell", () => {
 		const themeGroup = screen.getByRole("group", {
 			name: MESSAGES.de.nav.theme,
 		});
+		const { brand, nav } = MESSAGES.de;
 		expect(
-			within(languageGroup)
-				.getByRole("button", { name: "Deutsch" })
-				.getAttribute("aria-pressed"),
-		).toBe("true");
+			screen
+				.getByRole("link", {
+					name: `${brand.name} ${brand.tagline} ${nav.home}`,
+				})
+				.getAttribute("href"),
+		).toBe("/");
+		for (const code of LANGUAGES) {
+			const button = within(languageGroup).getByRole("button", {
+				name: `${code.toUpperCase()} ${LANGUAGE_NAMES[code]}`,
+			});
+			expect(button.getAttribute("aria-pressed")).toBe(String(code === "de"));
+		}
 		expect(
 			within(themeGroup)
 				.getByRole("button", { name: "Azure" })

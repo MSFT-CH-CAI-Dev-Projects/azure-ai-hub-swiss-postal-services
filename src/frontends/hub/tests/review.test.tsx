@@ -122,7 +122,7 @@ describe("perspective controls", () => {
 		expect(screen.getByText("Service draft")).toBeTruthy();
 		expect(screen.getByTestId("open-case").textContent).toBe("A");
 
-		await user.click(screen.getByRole("button", { name: "Français" }));
+		await user.click(screen.getByRole("button", { name: "FR Français" }));
 		expect(document.documentElement.lang).toBe("fr-CH");
 		expect(screen.getByTestId("selected-perspective").textContent).toBe(
 			Perspective.service,
