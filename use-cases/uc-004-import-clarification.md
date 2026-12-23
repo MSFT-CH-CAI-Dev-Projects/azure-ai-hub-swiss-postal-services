@@ -187,6 +187,7 @@ The specialist confirms P1 on both pages and checks zero shipping. The unit and 
 - [Approved implementation plan](../docs/implementation/uc-004-import-clarification.md) · [Parent issue #2](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/2)
 - [Synthetic source pages and reference outcomes](../data/synthetic/uc-004/README.md)
 - [Protected evidence API](../src/backends/hub/src/postal_hub/uc004/api.py) · [Document analysis and source mapping](../src/backends/hub/src/postal_hub/uc004/evidence.py)
+- [Review and comparison rules](../src/backends/hub/src/postal_hub/uc004/comparison.py) · [Constrained question drafting](../src/backends/hub/src/postal_hub/uc004/drafting.py)
 - Optional infrastructure: [isolated deployment](../infra/main.bicep), [budget](../infra/budget.bicep), [regional services](../infra/uc-004-services.bicep) and [account access](../infra/uc-004-access.bicep)
 - [Workshop 01, idea 2](../workshops/2026-12-22-swiss-postal-ai/opportunities.md#2-import-clarification) · [Workshop 02, idea 04](../workshops/2026-12-22-postal-envisioning/README.md).
 

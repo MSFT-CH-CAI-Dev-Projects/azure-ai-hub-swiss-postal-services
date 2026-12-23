@@ -25,12 +25,14 @@ MAPPING_VERSION = "1"
 # Credential chains can log the entire CLI or managed identity failure before raising.
 logging.getLogger("azure.identity").setLevel(logging.CRITICAL + 1)
 
+type Language = Literal["de", "fr", "it", "en"]
+
 
 class Context(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
     case: str = Field(pattern=r"^[A-G]$")
-    language: Literal["de", "fr", "it", "en"]
+    language: Language
     perspective: Literal["service"]
     revision: int = Field(ge=0, le=2**31 - 1)
 
