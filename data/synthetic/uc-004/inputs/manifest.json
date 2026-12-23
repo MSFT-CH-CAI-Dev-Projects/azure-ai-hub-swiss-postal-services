@@ -1,0 +1,24 @@
+{
+  "pages": {
+    "D1": {"kind": "declaration", "language": "de"},
+    "D2": {"kind": "declaration", "language": "de"},
+    "F1": {"kind": "invoice", "language": "fr"}
+  },
+  "cases": {
+    "A": {"pages": {"D1": "A-D1.png", "F1": "A-F1.png"}},
+    "B": {"pages": {"D1": "B-D1.png", "F1": "B-F1.png"}},
+    "C": {"pages": {"D1": "C-D1.png", "D2": "C-D2.png", "F1": "C-F1.png"}},
+    "D": {"pages": {"D1": "D-D1.png", "F1": "A-F1.png"}},
+    "E": {
+      "pages": {"D1": "E-D1.png", "F1": "A-F1.png"},
+      "replay": {
+        "labelKey": "simulatedMisreadingAndLateDraft",
+        "field": "D1.value",
+        "reading": "CHF 40",
+        "repeatDraftAfterCorrection": true
+      }
+    },
+    "F": {"pages": {"D1": "A-D1.png", "F1": "F-F1.png"}},
+    "G": {"pages": {"D1": "A-D1.png", "F1": "G-F1.png"}}
+  }
+}

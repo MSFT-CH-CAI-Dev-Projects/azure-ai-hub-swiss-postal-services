@@ -49,7 +49,7 @@ Microsoft Learn and read-only Azure listings checked **22 December 2026**. Switz
 
 ## Data and contracts
 
-**Synthetic fixtures:** Prepare [cases A–G](../../use-cases/uc-004-import-clarification.md#synthetic-data-to-prepare) under `data/synthetic/uc-004/`. Include original page images, a manifest of permitted page IDs and languages, a generation README and separate expected fields, locations and outcomes for tests. Do not feed expected answers to extraction or drafting. E alone has a deliberately injected, clearly labelled replay of a wrong reading and stale response.
+**Synthetic fixtures:** The [dataset for cases A–G](../../data/synthetic/uc-004/README.md) separates the original PNGs and [case, page and language manifest](../../data/synthetic/uc-004/inputs/manifest.json) in `inputs/` from the test-only expected fields, locations and outcomes. Do not feed expected answers to extraction or drafting. E alone has a deliberately injected, clearly labelled replay of a wrong reading and stale response.
 
 **API:** All paths below are relative to `/api/uc-004`. All require the foundation's Presenter check. Validate case and page IDs against the packaged manifest, never filesystem paths supplied by the client.
 

@@ -1,0 +1,170 @@
+image,field,text,left,top,right,bottom
+A-D1.png,page,D1,86,81,138,110
+A-D1.png,title,Deklaration,192,70,518,117
+A-D1.png,notice,Synthetische Daten,782,80,1136,121
+A-D1.png,parcelLabel,Paket,96,221,207,257
+A-D1.png,parcel,P1,260,222,315,257
+A-D1.png,orderLabel,Bestellung,648,221,860,267
+A-D1.png,order,O1,920,222,983,258
+A-D1.png,itemLabel,Inhalt,96,367,210,403
+A-D1.png,quantity,2,648,368,675,403
+A-D1.png,item,Hefte,696,367,820,404
+A-D1.png,valueLabel,Wert,96,513,194,547
+A-D1.png,value,CHF 40,648,512,805,548
+A-D1.png,shippingLabel,Versand,96,655,261,691
+A-D1.png,shipping,CHF 0,648,656,778,692
+A-F1.png,page,F1,90,81,133,110
+A-F1.png,title,Facture,192,73,400,118
+A-F1.png,notice,Données fictives,836,80,1136,110
+A-F1.png,orderLabel,Commande,96,221,329,257
+A-F1.png,order,O1,384,222,447,258
+A-F1.png,parcelLabel,Colis,648,221,746,257
+A-F1.png,parcel,P1,800,222,855,257
+A-F1.png,quantityLabel,Quantité,96,338,270,383
+A-F1.png,quantity,2,96,448,123,483
+A-F1.png,itemLabel,Article,480,339,609,375
+A-F1.png,item,cahiers,480,447,635,484
+A-F1.png,unitPriceLabel,Prix unitaire,865,339,1104,375
+A-F1.png,unitPrice,CHF 40,947,448,1104,484
+A-F1.png,shippingLabel,Port,648,563,732,597
+A-F1.png,shipping,CHF 0,974,562,1104,598
+A-F1.png,totalLabel,Total,648,671,762,708
+A-F1.png,total,CHF 80,947,672,1104,708
+B-D1.png,page,D1,86,81,138,110
+B-D1.png,title,Deklaration,192,70,518,117
+B-D1.png,notice,Synthetische Daten,782,80,1136,121
+B-D1.png,parcelLabel,Paket,96,221,207,257
+B-D1.png,parcel,P1,260,222,315,257
+B-D1.png,orderLabel,Bestellung,648,221,860,267
+B-D1.png,order,O1,920,222,983,258
+B-D1.png,itemLabel,Inhalt,96,367,210,403
+B-D1.png,quantity,2,648,368,675,403
+B-D1.png,item,Hefte,696,367,820,404
+B-D1.png,valueLabel,Gesamtwert,96,512,336,547
+B-D1.png,value,CHF 80,648,512,805,548
+B-D1.png,shippingLabel,Versand,96,655,261,691
+B-D1.png,shipping,CHF 0,648,656,778,692
+B-F1.png,page,F1,90,81,133,110
+B-F1.png,title,Facture,192,73,400,118
+B-F1.png,notice,Données fictives,836,80,1136,110
+B-F1.png,orderLabel,Commande,96,221,329,257
+B-F1.png,order,O1,384,222,447,258
+B-F1.png,parcelLabel,Colis,648,221,746,257
+B-F1.png,parcel,P1,800,222,855,257
+B-F1.png,unitPriceLabel,Prix unitaire,96,339,335,375
+B-F1.png,unitPrice,CHF 40,96,448,253,484
+B-F1.png,itemLabel,Article,480,339,609,375
+B-F1.png,item,cahiers,480,447,635,484
+B-F1.png,quantityLabel,Quantité,930,338,1104,383
+B-F1.png,quantity,2,1077,448,1104,483
+B-F1.png,shippingLabel,Port,648,563,732,597
+B-F1.png,shipping,CHF 0,974,562,1104,598
+B-F1.png,totalLabel,Total,648,671,762,708
+B-F1.png,total,CHF 80,947,672,1104,708
+C-D1.png,page,D1,86,81,138,110
+C-D1.png,title,Deklaration,192,70,518,117
+C-D1.png,notice,Synthetische Daten,782,80,1136,121
+C-D1.png,parcelLabel,Paket,96,221,207,257
+C-D1.png,parcel,P1,260,222,315,257
+C-D1.png,orderLabel,Bestellung,648,221,860,267
+C-D1.png,order,O1,920,222,983,258
+C-D1.png,itemLabel,Inhalt,96,367,210,403
+C-D1.png,quantity,1,648,368,675,403
+C-D1.png,item,Heft,696,367,794,404
+C-D1.png,valueLabel,Wert,96,513,194,547
+C-D1.png,value,CHF 40,648,512,805,548
+C-D1.png,shippingLabel,Versand,96,655,261,691
+C-D1.png,shipping,CHF 0,648,656,778,692
+C-D2.png,page,D2,86,81,138,110
+C-D2.png,title,Deklaration,192,70,518,117
+C-D2.png,notice,Synthetische Daten,782,80,1136,121
+C-D2.png,parcelLabel,Paket,96,221,207,257
+C-D2.png,parcel,P2,260,222,315,257
+C-D2.png,orderLabel,Bestellung,648,221,860,267
+C-D2.png,order,O1,920,222,983,258
+C-D2.png,itemLabel,Inhalt,96,367,210,403
+C-D2.png,quantity,1,648,368,675,403
+C-D2.png,item,Heft,696,367,794,404
+C-D2.png,valueLabel,Wert,96,513,194,547
+C-D2.png,value,CHF 40,648,512,805,548
+C-D2.png,shippingLabel,Versand,96,655,261,691
+C-D2.png,shipping,CHF 0,648,656,778,692
+C-F1.png,page,F1,90,81,133,110
+C-F1.png,title,Facture,192,73,400,118
+C-F1.png,notice,Données fictives,836,80,1136,110
+C-F1.png,orderLabel,Commande,96,221,329,257
+C-F1.png,order,O1,384,222,447,258
+C-F1.png,parcelLabel,Colis,648,221,746,257
+C-F1.png,parcel,P1 et P2,800,222,980,258
+C-F1.png,quantityLabel,Quantité,96,338,270,383
+C-F1.png,quantity,2,96,448,123,483
+C-F1.png,itemLabel,Article,480,339,609,375
+C-F1.png,item,cahiers,480,447,635,484
+C-F1.png,unitPriceLabel,Prix unitaire,865,339,1104,375
+C-F1.png,unitPrice,CHF 40,947,448,1104,484
+C-F1.png,shippingLabel,Port,648,563,732,597
+C-F1.png,shipping,CHF 0,974,562,1104,598
+C-F1.png,totalLabel,Total,648,671,762,708
+C-F1.png,total,CHF 80,947,672,1104,708
+D-D1.png,page,D1,86,81,138,110
+D-D1.png,title,Deklaration,192,70,518,117
+D-D1.png,notice,Synthetische Daten,782,80,1136,121
+D-D1.png,parcelLabel,Paket,96,221,207,257
+D-D1.png,parcel,P1,260,222,315,257
+D-D1.png,orderLabel,Bestellung,648,221,860,267
+D-D1.png,order,O1,920,222,983,258
+D-D1.png,itemLabel,Inhalt,96,367,210,403
+D-D1.png,quantity,2,648,368,675,403
+D-D1.png,item,Hefte,696,367,820,404
+D-D1.png,valueLabel,Wert,96,513,194,547
+D-D1.png,value,,640,496,832,564
+D-D1.png,shippingLabel,Versand,96,655,261,691
+D-D1.png,shipping,CHF 0,648,656,778,692
+E-D1.png,page,D1,86,81,138,110
+E-D1.png,title,Deklaration,192,70,518,117
+E-D1.png,notice,Synthetische Daten,782,80,1136,121
+E-D1.png,parcelLabel,Paket,96,221,207,257
+E-D1.png,parcel,P1,260,222,315,257
+E-D1.png,orderLabel,Bestellung,648,221,860,267
+E-D1.png,order,O1,920,222,983,258
+E-D1.png,itemLabel,Inhalt,96,367,210,403
+E-D1.png,quantity,2,648,368,675,403
+E-D1.png,item,Hefte,696,367,820,404
+E-D1.png,valueLabel,Wert,96,513,194,547
+E-D1.png,value,CHF 80,648,512,805,548
+E-D1.png,shippingLabel,Versand,96,655,261,691
+E-D1.png,shipping,CHF 0,648,656,778,692
+F-F1.png,page,F1,90,81,133,110
+F-F1.png,title,Facture,192,73,400,118
+F-F1.png,notice,Données fictives,836,80,1136,110
+F-F1.png,orderLabel,Commande,96,221,329,257
+F-F1.png,order,O1,384,222,447,258
+F-F1.png,parcelLabel,Colis,648,221,746,257
+F-F1.png,parcel,P1,800,222,855,257
+F-F1.png,quantityLabel,Quantité,96,338,270,383
+F-F1.png,quantity,2,96,448,123,483
+F-F1.png,itemLabel,Article,480,339,609,375
+F-F1.png,item,cahiers,480,447,635,484
+F-F1.png,unitPriceLabel,Prix unitaire,865,339,1104,375
+F-F1.png,unitPrice,EUR 40,946,448,1104,484
+F-F1.png,shippingLabel,Port,648,563,732,597
+F-F1.png,shipping,EUR 0,973,562,1104,598
+F-F1.png,totalLabel,Total,648,671,762,708
+F-F1.png,total,EUR 80,946,672,1104,708
+G-F1.png,page,F1,90,81,133,110
+G-F1.png,title,Facture,192,73,400,118
+G-F1.png,notice,Données fictives,836,80,1136,110
+G-F1.png,orderLabel,Commande,96,221,329,257
+G-F1.png,order,O1,384,222,447,258
+G-F1.png,parcelLabel,Colis,648,221,746,257
+G-F1.png,parcel,P1,800,222,855,257
+G-F1.png,quantityLabel,Quantité,96,338,270,383
+G-F1.png,quantity,2,96,448,123,483
+G-F1.png,itemLabel,Article,480,339,609,375
+G-F1.png,item,cahiers,480,447,635,484
+G-F1.png,unitPriceLabel,Prix unitaire,865,339,1104,375
+G-F1.png,unitPrice,CHF 40,947,448,1104,484
+G-F1.png,shippingLabel,Port,648,563,732,597
+G-F1.png,shipping,CHF 0,974,562,1104,598
+G-F1.png,totalLabel,Total,648,671,762,708
+G-F1.png,total,CHF 70,947,672,1104,708

@@ -43,6 +43,8 @@ jobs:
           npm run typecheck
           npm test
           npm run build
+      - name: Verify synthetic UC-004 pages and field locations
+        run: uv run --locked --script data/synthetic/uc-004/generate.py --check
       - name: Check infrastructure without Azure access
         working-directory: infra
         run: |
