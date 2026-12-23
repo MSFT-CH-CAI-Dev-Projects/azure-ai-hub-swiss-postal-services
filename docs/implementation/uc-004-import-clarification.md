@@ -4,7 +4,7 @@
 
 **Spec:** [UC-004: Import declaration clarification](../../use-cases/uc-004-import-clarification.md)
 
-**Parent issue:** [#2 Implement UC-004](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/2)
+**Parent issue:** [#2 Implement UC-004](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/2) · [23 December 2026 handover and next steps](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/2#issuecomment-8000138307)
 
 **Hub requirements:** [HUB-001 through HUB-018](../hub-requirements.md#overview) via the [hub foundation](hub-foundation.md), required before building.
 
@@ -98,7 +98,7 @@ Example review result excerpt, not a persisted record:
 | F | Currency conflict | Highlight CHF and EUR, no conversion. |
 | G | Arithmetic conflict | Show CHF 70 printed versus CHF 80 calculated, no question. |
 
-Automate every outcome and call count with deterministic clients. Use the first authorised integrated rehearsal for live verification of the reviewed workflow, not another standalone trial. Keep E's injected error distinct from service performance. Record field correctness, evidence alignment, unnecessary drafts and unsupported statements per case, not a production accuracy percentage. An offline response is not evidence of live drafting.
+Automate every outcome and call count with deterministic clients. Verify the reviewed workflow in the same retained environment used for presentations, not another standalone trial. Keep E's injected error distinct from service performance. Record field correctness, evidence alignment, unnecessary drafts and unsupported statements per case, not a production accuracy percentage. An offline response is not evidence of live drafting.
 
 ## Work packages
 
@@ -137,7 +137,13 @@ Include any [shared charges](hub-foundation.md#operating-costs-hub-017) in the s
 3. Submit the four original A/B PNGs once, with automatic paid retries disabled. Check declaration polygons, French invoice line fields and explicit CHF and shipping spans against the separate test data. Only after confirming A's readings, check a structured, neutral question in German from the Service perspective and its source IDs. Record sanitised results, not raw responses.
 4. Remove trial grants before deleting the custom role, and delete the model deployment before the accounts. Remove the trial budget before the disposable group and [verify its absence separately](../deployment.md#isolated-uc-004-trial). Verify removal of all active trial resources and preserve the existing notification action group. [Soft deletion](https://learn.microsoft.com/en-us/azure/ai-services/recover-purge-resources) reserves account names for 48 hours; use a distinct environment name rather than purging them.
 
-**Hosted access is separate.** The local trial rule is not a route for the hosted backend. The [foundation](../../infra/foundation.bicep) uses the [default Container Apps network](https://learn.microsoft.com/en-us/azure/container-apps/networking), whose outbound addresses can change. Network type is fixed at environment creation. Before connecting the hosted backend, agree the route and any fixed costs with the owner and record the shared [decision](../decisions/README.md#when-to-write-one). Grant the app's system-assigned identity access, never the registry pull identity or a Presenter assignment.
+### Hosted access and release
+
+The [workspace captures](../design-system.md#uc-004-service-workspace) use synthetic responses. The [document trial](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/10#issuecomment-7992473137) stopped before drafting. The [protected host](../../src/backends/hub/src/postal_hub/host.py) serves only demo pages listed in the [release manifest](../../src/backends/hub/src/postal_hub/releases.json). Deploying a candidate for verification does not approve publication.
+
+The [document adapter](../../src/backends/hub/src/postal_hub/uc004/documents.py) sends packaged PNG bytes directly, so the hub needs no Storage account for these pages. The trial's single developer IP rule cannot serve the [default Container Apps network](https://learn.microsoft.com/en-us/azure/container-apps/networking): outbound addresses can change and the network type is fixed at environment creation.
+
+The 23 December 2026 [hosting review](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/50#issuecomment-8000139170) favours public HTTPS endpoints with Entra authentication if effective permissions and policy allow. A preview and metadata reads do not prove that the deployed app can analyse or draft. Presenter sign-in protects the hub, not direct service access through [inherited Azure roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview). Keep local keys disabled and grant the app's system-assigned identity access, never the registry pull identity or a Presenter assignment.
 
 ## Risks
 
@@ -145,4 +151,6 @@ French invoice support does not establish Swiss currency handling. A convincing 
 
 ## Open points
 
-The [hub operating limits](../hub-profile.md#operating-limits) apply. Recheck regional capacity and pricing before live tests, validate the minimum document permissions and measure repeat-analysis latency separately from the one-off trial. Resolve hosted networking before hosted integration and release. No expansion to uploads, real documents or customs decisions.
+Agree the network route and fixed costs with the owner and record the shared [decision](../decisions/README.md#when-to-write-one) before provisioning. Check effective network rules, permissions and [diagnostics](../hub-requirements.md#hub-018-minimal-usage-data) again after [delayed policy actions](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-deploy-if-not-exists). If public access is unsuitable, review private endpoints rather than overriding policy.
+
+The [hub operating limits](../hub-profile.md#operating-limits) apply. Recheck regional capacity and pricing before live tests, validate the minimum document permissions and measure repeat-analysis latency separately from the one-off trial. No expansion to uploads, real documents or customs decisions.
