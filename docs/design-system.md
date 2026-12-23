@@ -76,7 +76,7 @@ For visual review, inspect both themes in German and another supported language 
 
 ### Landing-page review captures
 
-The home link's accessible name includes both visible lines before the localised home destination. The 1280 px header captures show keyboard focus on the selected theme: German [Azure](assets/shell-review/de-azure-header-1280.png) and [postal](assets/shell-review/de-postal-header-1280.png), French [Azure](assets/shell-review/fr-azure-header-1280.png) and [postal](assets/shell-review/fr-postal-header-1280.png).
+The home link's accessible name includes both lines of brand text before the localised home destination, even when browser zoom leaves only the mark visible. The 1280 px header captures show keyboard focus on the selected theme: German [Azure](assets/shell-review/de-azure-header-1280.png) and [postal](assets/shell-review/de-postal-header-1280.png), French [Azure](assets/shell-review/fr-azure-header-1280.png) and [postal](assets/shell-review/fr-postal-header-1280.png).
 
 These full-page captures use a synthetic empty-catalog response. The landing page is shared, so it has no active perspective; the ready-catalog test verifies both perspective labels.
 

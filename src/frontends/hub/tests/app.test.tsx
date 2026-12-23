@@ -208,13 +208,14 @@ describe("hub shell", () => {
 			name: MESSAGES.de.nav.theme,
 		});
 		const { brand, nav } = MESSAGES.de;
-		expect(
-			screen
-				.getByRole("link", {
-					name: `${brand.name} ${brand.tagline} ${nav.home}`,
-				})
-				.getAttribute("href"),
-		).toBe("/");
+		const name = `${brand.name} ${brand.tagline} ${nav.home}`;
+		const home = screen.getByRole("link", { name });
+		expect(home.getAttribute("href")).toBe("/");
+		// At high zoom the header collapses to the mark alone.
+		within(home)
+			.getByText(brand.tagline)
+			.parentElement?.setAttribute("hidden", "");
+		expect(screen.getByRole("link", { name })).toBe(home);
 		for (const code of LANGUAGES) {
 			const button = within(languageGroup).getByRole("button", {
 				name: `${code.toUpperCase()} ${LANGUAGE_NAMES[code]}`,

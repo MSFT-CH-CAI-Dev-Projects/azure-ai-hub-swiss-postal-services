@@ -17,13 +17,16 @@ function Header() {
 	return (
 		<header className="site-header" data-scrolled={scrolled}>
 			<div className="site-header__bar">
-				<a className="brand" href="/">
+				<a
+					className="brand"
+					href="/"
+					aria-label={`${t.brand.name} ${t.brand.tagline} ${t.nav.home}`}
+				>
 					<BrandMark />
 					<span className="brand__text">
 						<span className="brand__name">{t.brand.name}</span>{" "}
 						<span className="brand__tagline">{t.brand.tagline}</span>
-					</span>{" "}
-					<span className="visually-hidden">{t.nav.home}</span>
+					</span>
 				</a>
 				<p className="notice">
 					<InfoIcon />
