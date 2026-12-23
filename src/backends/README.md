@@ -55,3 +55,9 @@ Before release, rehearse the ingress mapping for the configured tenant, issuer, 
 All mutations require the exact configured `Origin`. Only the protected HTML document uses `Referrer-Policy: same-origin`: the browser can send the form's origin without sending referrers to other sites. Do not override it in the HTML with `no-referrer`, which makes the form send `Origin: null`. Other responses, including authentication redirects, use `no-referrer`.
 
 The shell discards the open view on submission and lets the browser send a top-level `POST /auth/logout`. Local sign-out invalidates the session and returns 204, leaving the [sign-in prompt](../../docs/design-system.md#sign-out) in place. Hosted sign-out redirects to the platform logout endpoint. Verify sign-out with a new protected request, not just the disappearance of the page.
+
+### UC-004 evidence
+
+The [protected routes](hub/src/postal_hub/uc004/api.py) resolve page IDs in the [input manifest](../../data/synthetic/uc-004/README.md#inputs-and-evaluation). Run the host from the repository root as above; the image uses the same relative input directory. No uploads, file URLs or static document directory. `GET /api/uc-004/cases` and `GET /api/uc-004/cases/{case}/pages/{page}` need no AI service.
+
+Only in an approved environment, supply the document account's HTTPS custom subdomain as `UC004_DOCUMENT_ENDPOINT`. `POST /api/uc-004/analyse` sends original PNGs only, with no automatic retries. The [adapter](hub/src/postal_hub/uc004/documents.py) limits `DefaultAzureCredential` to the Azure CLI locally or the app's system identity in Azure. Missing configuration or service failure returns 503, never simulated success. See the [contract and operating limits](../../docs/implementation/uc-004-import-clarification.md#data-and-contracts). Run the [offline contract tests](hub/tests/test_uc004_api.py) without cloud access.

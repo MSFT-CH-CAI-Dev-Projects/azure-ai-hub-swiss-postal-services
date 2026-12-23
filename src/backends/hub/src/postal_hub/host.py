@@ -12,8 +12,10 @@ from starlette.types import ASGIApp
 from postal_hub.catalog import Catalog, released_catalog
 from postal_hub.identity import Registration, ingress_identity
 from postal_hub.local_sign_in import ORIGIN, LocalSignIn
+from postal_hub.uc004.api import router as uc004_router
 
 router = APIRouter()
+router.include_router(uc004_router)
 
 
 @router.get(

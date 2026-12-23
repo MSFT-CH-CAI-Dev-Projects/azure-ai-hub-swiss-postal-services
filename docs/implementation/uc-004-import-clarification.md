@@ -49,9 +49,9 @@ Microsoft Learn and read-only Azure listings checked **22 December 2026**. Switz
 
 ## Data and contracts
 
-**Synthetic fixtures:** The [dataset for cases A–G](../../data/synthetic/uc-004/README.md) separates the original PNGs and [case, page and language manifest](../../data/synthetic/uc-004/inputs/manifest.json) in `inputs/` from the test-only expected fields, locations and outcomes. The [A/B document double](../../src/backends/hub/tests/uc004_analysis.py) uses independently invented readings and the development-only SDK, not recorded responses. Do not feed expected answers to extraction or drafting. E alone has a deliberately injected, clearly labelled replay of a wrong reading and stale response in the demo.
+**Synthetic fixtures:** The [dataset for cases A–G](../../data/synthetic/uc-004/README.md) separates the original PNGs and [case, page and language manifest](../../data/synthetic/uc-004/inputs/manifest.json) in `inputs/` from the test-only expected fields, locations and outcomes. The [document double](../../src/backends/hub/tests/uc004_analysis.py) uses independently invented readings in SDK objects, not recorded responses. Do not feed expected answers to extraction or drafting. E alone has a deliberately injected, clearly labelled replay of a wrong reading and stale response in the demo.
 
-**API:** All paths below are relative to `/api/uc-004`. All require the foundation's Presenter check. Validate case and page IDs against the packaged manifest, never filesystem paths supplied by the client.
+**API:** All [routes](../../src/backends/hub/src/postal_hub/uc004/api.py) below are relative to `/api/uc-004` and require the foundation's Presenter check. The [document adapter](../../src/backends/hub/src/postal_hub/uc004/documents.py) selects pages by manifest ID, never client paths. [Readings](../../src/backends/hub/src/postal_hub/uc004/evidence.py) include the original text, availability and a polygon in fractions of the original width and height, measured from the top left. `evidenceId` binds review to the source bytes, mapping and original fields, including the replay definition.
 
 | Method and path | Request | Result |
 | --- | --- | --- |

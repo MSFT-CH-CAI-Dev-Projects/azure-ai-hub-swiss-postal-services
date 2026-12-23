@@ -1,4 +1,4 @@
-"""Test-only, deliberately imperfect Document Intelligence responses for A and B."""
+"""Test-only, deliberately imperfect Document Intelligence responses."""
 
 import csv
 import re
@@ -9,7 +9,7 @@ from typing import IO
 from azure.ai.documentintelligence import models as di
 
 FIXTURES = Path(__file__).resolve().parents[4] / "data/synthetic/uc-004"
-MODELS = {"prebuilt-layout": "D1", "prebuilt-invoice": "F1"}
+MODELS = {"prebuilt-layout": ("D1", "D2"), "prebuilt-invoice": ("F1",)}
 
 
 def _box(left: float, top: float, right: float, bottom: float) -> list[float]:
@@ -64,8 +64,7 @@ def _invoice(
     }
 
 
-def _analysis(case: str, model: str) -> di.AnalyzeResult:
-    page = MODELS[model]
+def _analysis(case: str, model: str, page: str) -> di.AnalyzeResult:
     content = ""
     lines: dict[str, di.DocumentLine] = {}
     words = []
@@ -86,7 +85,7 @@ def _analysis(case: str, model: str) -> di.AnalyzeResult:
                 spans=[di.DocumentSpan(offset=offset, length=len(text))],
             )
             lines[row["line"]] = line
-            if row["tableRow"] and (case, page) != ("B", "D1"):
+            if row["tableRow"] and (page == "F1" or case == "A"):
                 cells.append(
                     di.DocumentTableCell(
                         row_index=int(row["tableRow"]),
@@ -154,6 +153,9 @@ def _analysis(case: str, model: str) -> di.AnalyzeResult:
 
 
 class DocumentAnalysisDouble:
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+
     def begin_analyze_document(
         self,
         model_id: str,
@@ -164,12 +166,12 @@ class DocumentAnalysisDouble:
     ) -> Future[di.AnalyzeResult]:
         if string_index_type != "unicodeCodePoint":
             raise ValueError("Expected Unicode code point offsets")
-        page = MODELS.get(model_id)
         data = body.read()
-        if page:
-            for case in "AB":
-                if data == (FIXTURES / "inputs" / f"{case}-{page}.png").read_bytes():
+        for page in MODELS.get(model_id, ()):
+            for path in (FIXTURES / "inputs").glob(f"?-{page}.png"):
+                if data == path.read_bytes():
+                    self.calls.append(path.stem)
                     poller: Future[di.AnalyzeResult] = Future()
-                    poller.set_result(_analysis(case, model_id))
+                    poller.set_result(_analysis(path.name[0], model_id, page))
                     return poller
-        raise ValueError("Expected an A/B page and its matching analysis model")
+        raise ValueError("Expected an original page and its matching analysis model")
