@@ -26,7 +26,6 @@ def test_local_trial_allows_one_client_not_a_network(tmp_path):
         "publicNetworkAccess": "Enabled",
         "networkAcls": {
             "defaultAction": "Deny",
-            "bypass": "None",
             "ipRules": [{"value": "192.0.2.10"}],
             "virtualNetworkRules": [],
         },
@@ -61,7 +60,7 @@ def test_regional_services_default_to_no_public_access_or_wider_inference(tmp_pa
         assert settings["publicNetworkAccess"] == "Disabled"
         assert settings["networkAcls"] == {
             "defaultAction": "Deny",
-            "bypass": "None",
+            **({"bypass": "None"} if account["kind"] == "OpenAI" else {}),
             "ipRules": [],
             "virtualNetworkRules": [],
         }

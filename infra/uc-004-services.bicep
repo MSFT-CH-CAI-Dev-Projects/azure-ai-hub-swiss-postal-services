@@ -13,8 +13,14 @@ param capacity int
 @maxLength(15)
 param trialClientIPv4 string = ''
 
-var documentName = 'docs-${token}'
-var draftingName = 'draft-${token}'
+@export()
+func accountNames(resourceToken string) object => {
+  documents: 'docs-${resourceToken}'
+  drafting: 'draft-${resourceToken}'
+}
+
+var documentName = accountNames(token).documents
+var draftingName = accountNames(token).drafting
 
 @export()
 func trialNetwork(ip string) object? =>
@@ -24,7 +30,6 @@ func trialNetwork(ip string) object? =>
         publicNetworkAccess: empty(ip) ? 'Disabled' : 'Enabled'
         networkAcls: {
           defaultAction: 'Deny'
-          bypass: 'None'
           ipRules: empty(ip) ? [] : [{ value: ip }]
           virtualNetworkRules: []
         }
@@ -35,7 +40,6 @@ var accountSettings = {
   disableLocalAuth: true
   a365LoggingEnabled: false
   publicNetworkAccess: network.publicNetworkAccess
-  networkAcls: network.networkAcls
   restrictOutboundNetworkAccess: true
 }
 
@@ -50,6 +54,8 @@ resource documents 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   }
   properties: {
     ...accountSettings
+    // FormRecognizer rejects even bypass: 'None'; it has no trusted-service bypass.
+    networkAcls: network.networkAcls
     customSubDomainName: documentName
   }
 }
@@ -64,6 +70,10 @@ resource drafting 'Microsoft.CognitiveServices/accounts@2026-11-01' = {
   }
   properties: {
     ...accountSettings
+    networkAcls: {
+      ...network.networkAcls
+      bypass: 'None'
+    }
     customSubDomainName: draftingName
     storedCompletionsDisabled: true
   }
