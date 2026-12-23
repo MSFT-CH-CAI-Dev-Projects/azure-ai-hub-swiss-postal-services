@@ -5,9 +5,12 @@ import os
 import re
 import subprocess
 from collections.abc import Mapping
-from datetime import date
+from datetime import UTC, date, datetime
+from ipaddress import IPv4Address
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+import uc004_trial as trial
 
 INFRA = Path(__file__).resolve().parent
 
@@ -44,20 +47,45 @@ def validate(env: Mapping[str, str]) -> str:
         if not re.fullmatch(r"[a-zA-Z0-9_.-]+", env.get(key, "")):
             raise ValueError("Configure the existing budget notification action group")
     phase = env.get("HUB_PHASE")
-    if phase not in ("bootstrap", "stage", "release"):
-        raise ValueError("Select bootstrap, stage or release")
+    if phase not in ("bootstrap", "stage", "release", trial.PHASE):
+        raise ValueError("Select a supported hub phase")
     digest = env.get("HUB_IMAGE_DIGEST", "")
-    if phase == "bootstrap":
+    if phase in ("bootstrap", trial.PHASE):
         if digest != "none":
-            raise ValueError("Set HUB_IMAGE_DIGEST to none for bootstrap")
+            raise ValueError(
+                "Set HUB_IMAGE_DIGEST to none when deploying without a host"
+            )
     elif not re.fullmatch("sha256:[0-9a-f]{64}", digest):
         raise ValueError("Provide the immutable image digest, not a tag")
+    if phase == trial.PHASE:
+        if env.get("HUB_TRIAL_APPROVAL") != "uc-004-swiss-standard":
+            raise ValueError("Separate approval required for the Swiss-only trial")
+        if env["HUB_MONTHLY_BUDGET"] != "1" or start != datetime.now(UTC).strftime(
+            "%Y-%m-01T00:00:00Z"
+        ):
+            raise ValueError("Expected a one-unit trial budget for the current month")
+        if not re.fullmatch(trial.GUID, env.get("HUB_TRIAL_PRINCIPAL_ID", "")):
+            raise ValueError("Expected the approved trial developer")
+        try:
+            address = IPv4Address(env.get("HUB_TRIAL_CLIENT_IPV4", ""))
+        except ValueError:
+            raise ValueError("Invalid trial IPv4 address") from None
+        if not address.is_global or address.is_multicast:
+            raise ValueError("Only one public IPv4 address is allowed")
+    elif any(v for k, v in env.items() if k.startswith("HUB_TRIAL_")):
+        raise ValueError("Do not use trial settings in a hub deployment")
     return group
 
 
 def check_preview(preview: object, group: str) -> None:
-    if not isinstance(preview, dict) or preview.get("error"):
-        raise ValueError("Failed ARM preview")
+    if (
+        not isinstance(preview, dict)
+        or preview.get("status") != "Succeeded"
+        or preview.get("error")
+        or preview.get("diagnostics")
+        or preview.get("potentialChanges")
+    ):
+        raise ValueError("Failed or incomplete ARM preview")
     changes = preview.get("changes")
     if not isinstance(changes, list) or not changes:
         raise ValueError("Missing ARM changes")
@@ -90,8 +118,8 @@ def check_preview(preview: object, group: str) -> None:
         raise ValueError("Expected group not present in ARM preview")
 
 
-def run_json(*args: str) -> object:
-    result = subprocess.run(args, capture_output=True, check=True)
+def run_json(*args: str, stdin: bytes | None = None) -> object:
+    result = subprocess.run(args, input=stdin, capture_output=True, check=True)
     return json.loads(result.stdout)
 
 
@@ -104,14 +132,39 @@ def check_context(env: Mapping[str, str]) -> str:
     )
     if context != [env["AZURE_SUBSCRIPTION_ID"], env["AZURE_TENANT_ID"]]:
         raise ValueError("Azure CLI context does not match azd")
+    if env["HUB_PHASE"] == trial.PHASE:
+        user = run_json(
+            "az", "ad", "signed-in-user", "show", "--query", "id", "-o", "json"
+        )
+        if user != env["HUB_TRIAL_PRINCIPAL_ID"]:
+            raise ValueError("The signed-in user is not the approved trial developer")
+        if run_json("az", "group", "exists", "-n", group, "-o", "json") is not False:
+            raise ValueError("The trial requires a new resource group")
+        alerts = run_json(
+            "az",
+            "monitor",
+            "action-group",
+            "show",
+            "-g",
+            env["HUB_ALERTS_RESOURCE_GROUP"],
+            "-n",
+            env["HUB_ALERTS_NAME"],
+            "--query",
+            "enabled && length(emailReceivers[?status=='Enabled']) > `0`",
+            "-o",
+            "json",
+        )
+        if alerts is not True:
+            raise ValueError("The existing email alert destination is not enabled")
     return group
 
 
-def preflight(env: Mapping[str, str]) -> None:
-    group = check_context(env)
+def preview_deployment(env: Mapping[str, str]) -> dict:
     parameters = json.loads((INFRA / "main.parameters.json").read_text())["parameters"]
     values = {
-        name: {"value": env[entry["value"][2:-1]]} for name, entry in parameters.items()
+        name: {"value": env[key]}
+        for name, entry in parameters.items()
+        if (key := entry["value"][2:-1]) in env
     }
     with TemporaryDirectory() as tmp:
         template = Path(tmp) / "main.json"
@@ -120,7 +173,7 @@ def preflight(env: Mapping[str, str]) -> None:
             check=True,
             capture_output=True,
         )
-        preview = run_json(
+        return run_json(
             "az",
             "deployment",
             "sub",
@@ -130,12 +183,37 @@ def preflight(env: Mapping[str, str]) -> None:
             "--template-file",
             str(template),
             "--parameters",
-            json.dumps(values),
+            "@-",
+            "--no-prompt",
+            "true",
             "--no-pretty-print",
             "--output",
             "json",
+            stdin=json.dumps(values).encode(),
         )
+
+
+def preflight(env: Mapping[str, str]) -> None:
+    group = check_context(env)
+    is_trial = env["HUB_PHASE"] == trial.PHASE
+    if is_trial:
+        trial.check_prices_and_capacity(env, run_json)
+    preview = preview_deployment(env)
     check_preview(preview, group)
+    if is_trial:
+        trial.check_preview(preview, env, group)
+        return
+    for change in preview["changes"]:
+        resource = change["resourceId"].lower()
+        if (
+            "/providers/microsoft.cognitiveservices/" in resource
+            or "/providers/microsoft.authorization/roledefinitions/" in resource
+            or (
+                "/providers/microsoft.authorization/roleassignments/" in resource
+                and "/providers/microsoft.containerregistry/registries/" not in resource
+            )
+        ):
+            raise ValueError("Unexpected service or access in the hub preview")
 
 
 if __name__ == "__main__":
@@ -143,6 +221,8 @@ if __name__ == "__main__":
         preflight(os.environ)
     except (
         OSError,
+        ArithmeticError,
+        AttributeError,
         subprocess.CalledProcessError,
         json.JSONDecodeError,
         KeyError,

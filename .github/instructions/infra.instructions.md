@@ -4,9 +4,10 @@ applyTo: "infra/**,azure.yaml"
 
 # Azure infrastructure
 
-These rules put HUB-012, HUB-013 and HUB-015 to HUB-018 in `docs/hub-requirements.md` and decisions 0001 and 0004–0008 into practice.
+These rules put HUB-012, HUB-013 and HUB-015 to HUB-018 in `docs/hub-requirements.md` and decisions 0001 and 0004–0009 into practice.
 
 - Write infrastructure in Bicep under `infra/`, with `infra/main.bicep` as the entry point. Deploy with the Azure Developer CLI (`azd`) using `azure.yaml` at the repository root.
+- Keep the [isolated trial](../../docs/decisions/0009-isolated-ai-trial.md) explicitly opt-in. Use a fresh group with the shared budget, verified consumption prices, one approved developer and address, and a complete create-only preview. Never provision the app or directory objects for a trial. Remove grants before the custom role and the model before the accounts, even on failure.
 - Prefer Azure Verified Modules over hand-written resources when a module exists.
 - Use Microsoft Entra ID authentication. Set `disableLocalAuth: true` on Azure AI and other services that support it. Grant access with managed identities and least-privilege role assignments, not keys or connection strings.
 - Don't hard-code an Azure region. Take the location from a parameter, which `azd` sets from `AZURE_LOCATION`.

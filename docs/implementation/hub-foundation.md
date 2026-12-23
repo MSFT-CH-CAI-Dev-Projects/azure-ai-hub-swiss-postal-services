@@ -8,7 +8,7 @@
 
 **Hub requirements:** [HUB-001 through HUB-018](../hub-requirements.md#overview). The foundation provides the common controls. Live AI verification belongs to the first demo.
 
-**Decisions:** [0001–0008](../decisions/README.md#decision-log)
+**Decisions:** [0001–0009](../decisions/README.md#decision-log)
 
 ## Summary
 
@@ -97,6 +97,8 @@ Foundation sign-off covers HUB-007–009, HUB-012–015 and HUB-017. HUB-001–0
 ### Operating costs (HUB-017)
 
 Check current rates against the [hub-wide ceiling](../hub-profile.md#operating-limits) before provisioning. The [group budget](https://learn.microsoft.com/en-us/azure/templates/microsoft.consumption/2024-08-01/budgets) (`2024-08-01`) notifies Owners and the approved action group when actual spend reaches 80% and 100% of the budget. It neither stops spending nor covers other groups. Include all environments and shared charges in the estimate.
+
+The [AI-only trial](../deployment.md#isolated-uc-004-trial) shares the [entry point](../../infra/main.bicep) and [budget](../../infra/budget.bicep), not the application environment. It skips hosting, registry and directory resources. See the [offline phase checks](../../infra/test_trial.py) for [change #40](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/40) and the separate [UC-004 trial costs](uc-004-import-clarification.md#regional-feasibility-and-cost).
 
 | Resource | Pricing basis checked 23 December 2026 |
 | --- | --- |

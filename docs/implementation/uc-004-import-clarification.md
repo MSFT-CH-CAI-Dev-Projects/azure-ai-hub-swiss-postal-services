@@ -8,7 +8,7 @@
 
 **Hub requirements:** [HUB-001 through HUB-018](../hub-requirements.md#overview) via the [hub foundation](hub-foundation.md), required before building.
 
-**Decisions:** [0001–0008](../decisions/README.md#decision-log)
+**Decisions:** [0001–0009](../decisions/README.md#decision-log)
 
 ## Summary
 
@@ -130,7 +130,7 @@ Checked 23 December 2026. Both S0 account types and the exact `Standard` deploym
 | [Document Intelligence](https://azure.microsoft.com/en-us/pricing/details/document-intelligence/) | Four single-page analyses, two Layout and two Invoice. The [retail API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices) returned CHF 8.356 per 1,000 S0 prebuilt pages, about CHF 0.033 for four, excluding retries and add-ons. Non-USD rates are estimates. |
 | [Azure OpenAI](https://azure.microsoft.com/en-us/pricing/details/azure-openai/) | One Standard request for A: allow 4,096 input tokens including the schema, limit output to 512 including reasoning. No request for B. Obtain consumption prices for the exact version's Standard input, cached input and output offers from Azure Cost Management; Global, Data Zone and provisioned rates are not substitutes. |
 
-Include any [shared charges](hub-foundation.md#operating-costs-hub-017) in the same monthly ceiling. The [deployment entry point](../../infra/main.bicep) does not deploy these modules by default. Activation requires an approved, explicit opt-in through that entry point and its [preflight checks](../../infra/preflight.py). Never deploy a child module directly. The [offline checks](../../infra/test_uc004.py) inspect local snapshots and compiled templates, not deployment or extraction quality.
+Include any [shared charges](hub-foundation.md#operating-costs-hub-017) in the same monthly ceiling. Follow the [isolated trial procedure](../deployment.md#isolated-uc-004-trial) through the [deployment entry point](../../infra/main.bicep) and [shared budget](../../infra/budget.bicep). Only `uc-004-trial` activates the AI modules. The [trial checks](../../infra/uc004_trial.py) verify prices and the full preview. Never deploy a child module directly. The [offline checks](../../infra/test_uc004.py) inspect local snapshots and compiled templates, not deployment or extraction quality.
 
 1. Follow the [approval and budget checks](../deployment.md#before-provisioning). Confirm authority to create and remove both the custom role definition and the account-level assignments: these require separate [write and delete permissions](https://learn.microsoft.com/en-us/azure/role-based-access-control/permissions/management-and-governance#microsoftauthorization) on `Microsoft.Authorization/roleDefinitions` and `Microsoft.Authorization/roleAssignments`. Limit the role's assignable scope to the disposable group.
 2. Verify the ARM preview and live resources against the exact region, SKU, version, [network rules](https://learn.microsoft.com/en-us/azure/ai-services/cognitive-services-virtual-networks) and role scopes. Public access is off by default. For the local trial, allow one approved public egress IPv4 address and grant only the approved developer access. No address ranges, service bypasses or group grants. Use `bypass: None` for OpenAI; FormRecognizer rejects that property and does not support the exception. Keep local keys, stored completions and outbound file retrieval disabled. Stop on access or policy failure.

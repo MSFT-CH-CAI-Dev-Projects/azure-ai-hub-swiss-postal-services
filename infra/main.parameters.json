@@ -9,6 +9,8 @@
     "alertsGroup": { "value": "${HUB_ALERTS_RESOURCE_GROUP}" },
     "alertsName": { "value": "${HUB_ALERTS_NAME}" },
     "phase": { "value": "${HUB_PHASE}" },
-    "digest": { "value": "${HUB_IMAGE_DIGEST}" }
+    "digest": { "value": "${HUB_IMAGE_DIGEST}" },
+    "trialClientIPv4": { "value": "${HUB_TRIAL_CLIENT_IPV4}" },
+    "trialPrincipalId": { "value": "${HUB_TRIAL_PRINCIPAL_ID}" }
   }
 }

@@ -162,11 +162,11 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 
 ### HUB-013: Reproducible deployment
 
-- **Requirement:** All Azure resources are defined as code and can be deployed to a new, empty environment from configuration alone. No Azure region or resource name is hard-coded.
+- **Requirement:** All Azure resources are defined as code and can be deployed to a new, empty environment from configuration alone. No Azure region or resource name is hard-coded. An approved AI-only trial must be isolated from the application and its sign-in infrastructure, and never enabled by default.
 - **Why:** Anyone on the team must be able to stand up their own copy of the hub for a presentation or for development.
-- **How we check:** A deployment into a new environment succeeds without manual steps in the Azure portal.
-- **Status:** Implemented ([foundation verification][foundation])
-- **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`. Decision: [0001](decisions/0001-bicep-and-azd-for-infrastructure.md).
+- **How we check:** A deployment into a new environment succeeds without manual steps in the Azure portal. Compare the normal and trial previews: only the latter selects trial resources and temporary access, with a budget in both. Check that teardown preserves the existing notification destination.
+- **Status:** Implemented ([foundation verification][foundation], [trial isolation checks](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/40))
+- **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`. Decisions: [0001](decisions/0001-bicep-and-azd-for-infrastructure.md), [0009](decisions/0009-isolated-ai-trial.md).
 
 ### HUB-015: Azure resource group names
 
