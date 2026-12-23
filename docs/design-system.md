@@ -70,6 +70,15 @@ These captures show a synthetic component preview, not a released use case. Each
 
 Additional laptop-width capture: [German, postal theme, Service at 1440 px](assets/review-components/de-postal-service-1440.png).
 
+### Swiss formats during review
+
+The [shared synthetic example](../data/synthetic/shared/README.md) shows the same transfer time and invoice total in both perspectives. The focused source link points to the transfer time for Operations and the amount for Service. These are isolated component captures, not catalog entries.
+
+| Language and perspective | Azure | Postal |
+| --- | --- | --- |
+| German, Operations | [1280 px](assets/review-components/de-azure-formats-1280.png) | [1280 px](assets/review-components/de-postal-formats-1280.png) |
+| French, Service | [1440 px](assets/review-components/fr-azure-formats-1440.png) | [1440 px](assets/review-components/fr-postal-formats-1440.png) |
+
 ## Add a released demo
 
 Only add an entry to the protected release catalog after its use case is implemented and verified. Keep its stable ID, translated `titleKey`, same-origin route and supported perspective IDs in the API contract. Add the title for that key to the `demos` map in all four language resources. The catalog intentionally shows the key if a translation is missing; tests check locale structure and the fallback. Never put demo fixtures in the release catalog or frontend source.

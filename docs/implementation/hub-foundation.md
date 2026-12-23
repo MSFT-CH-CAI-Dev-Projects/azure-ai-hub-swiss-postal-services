@@ -22,8 +22,7 @@ flowchart LR
     G <--> E["Existing: demo tenant, new app registration"]
     G --> R["New: FastAPI Presenter check"]
     R --> U["New: compiled React hub"]
-    R --> A["New: same-origin catalog API"]
-    A --> C["New: packaged release manifest"]
+    R --> A["New: same-origin catalog API"] --> C["New: packaged release manifest"]
     I["New: private registry"] --> H["New: Container App revision"]
     H --> R
 ```
@@ -47,13 +46,13 @@ Stable Bicep references checked on the same date: [resource groups](https://lear
 
 Provision with [Bicep and `azd`](../../infra/README.md): validate configuration, create registry and pull identity, publish the image, then deploy the protected revision. If authentication configuration is incomplete, serve no hub content. Preview all groups and reject anything outside `rg-post-hub-` plus a non-empty environment suffix. The [operator runbook](../deployment.md) covers the approval gates, identity rehearsal and cleanup.
 
-Additional references checked 22 December 2026: declare the [application](https://learn.microsoft.com/en-us/graph/templates/bicep/reference/applications?view=graph-bicep-1.0), redirect addresses, user-only role and [assignment-required service principal](https://learn.microsoft.com/en-us/graph/templates/bicep/reference/serviceprincipals?view=graph-bicep-1.0) via Microsoft Graph Bicep. Directory permissions are prerequisites, not portal setup per deployment. Sign-in uses the ID-token flow without a client secret ([decision 0008](../decisions/0008-sign-in-without-client-secret.md)). Keep individual onboarding manual and outside CI. Configure a [budget notification](https://learn.microsoft.com/en-us/azure/templates/microsoft.consumption/budgets) (`2026-06-01`) at resource group scope after the owner sets a budget; this is an alert, not a hard spending cap.
+Additional references checked 22 December 2026: declare the [application](https://learn.microsoft.com/en-us/graph/templates/bicep/reference/applications?view=graph-bicep-1.0), redirect addresses, user-only role and [assignment-required service principal](https://learn.microsoft.com/en-us/graph/templates/bicep/reference/serviceprincipals?view=graph-bicep-1.0) via Microsoft Graph Bicep. Directory permissions are prerequisites, not portal setup per deployment. Sign-in uses the ID-token flow without a client secret ([decision 0008](../decisions/0008-sign-in-without-client-secret.md)). Keep individual onboarding manual and outside CI.
 
 The [protected host and run instructions](../../src/backends/README.md#protected-host) define the configuration and identity contract. Check the [MSAL code flow](https://learn.microsoft.com/en-us/python/api/msal/msal.application.clientapplication), [token claims](https://learn.microsoft.com/en-us/entra/identity-platform/id-token-claims-reference) and [optional user token type](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference) against the live registration before release (documentation checked 22 December 2026).
 
 ## Data and contracts
 
-- **Synthetic fixtures:** Isolated component tests in `data/synthetic/shared/` with a generation note. Include a reviewable finding, missing evidence and two fictional perspectives. Never publish a test route.
+- **Synthetic fixtures:** The [shared example and generation note](../../data/synthetic/shared/README.md) supply the [isolated component tests](../../src/frontends/hub/tests/review.test.tsx) with two perspectives, source-linked drafts and a missing-evidence variant. Never publish a test route.
 - **API:** `GET /api/catalog` returns `{ "demos": [] }` initially. Released entries contain a stable use case ID, localised title key, same-origin route and supported perspective IDs. Build the manifest from explicitly released demos; verify each entry against the catalog. No customer, tenant or presenter identifiers.
 - **Stored data:** Language, theme and open review stay in browser memory for the session, not a replica. Do not cache protected responses publicly. No saved interactions, analytics or content logging. Check platform diagnostic settings separately.
 
@@ -94,6 +93,16 @@ For package 1, run the [backend](../../src/backends/README.md#shared-hub-toolcha
 | HUB-018 | Review log statements and diagnostic settings in the preview, then run a presenter session and confirm that no content, claims or user identifiers appear in application output. |
 
 At foundation sign-off, only mark HUB-007–009, HUB-012–015 and HUB-017 Implemented where the full check has evidence. Keep HUB-001–006, HUB-010–011, HUB-016 and HUB-018 Agreed until a real demo verifies the end-to-end data, AI, language, perspective, access, release, processing and logging paths. Verify those in [UC-004 release verification](uc-004-import-clarification.md#verification), with the multi-perspective switch tested separately in the shared component suite.
+
+### Operating costs (HUB-017)
+
+Check current rates against the [hub-wide ceiling](../hub-profile.md#operating-limits) before provisioning. The [group budget](https://learn.microsoft.com/en-us/azure/templates/microsoft.consumption/2024-08-01/budgets) (`2024-08-01`) notifies Owners and the approved action group when actual spend reaches 80% and 100% of the budget. It neither stops spending nor covers other groups. Include all environments and shared charges in the estimate.
+
+| Resource | Pricing basis checked 23 December 2026 |
+| --- | --- |
+| [Container Apps Consumption](https://learn.microsoft.com/en-us/azure/container-apps/billing) | Allocated vCPU-seconds, GiB-seconds and HTTP requests. Zero replicas means no replica compute charge. |
+| [Basic Container Registry and builds](https://azure.microsoft.com/en-us/pricing/details/container-registry/) | Daily registry charge even when the app is idle, GB-days above the 10 GB storage allowance, build CPU-seconds and applicable network transfer. |
+| [Existing Monitor action group](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/cost-usage) | Notification type and volume. The hub adds no log workspace or diagnostic export. |
 
 ## Risks
 

@@ -23,13 +23,22 @@ Only individually assigned users of the single-tenant `Presenter` role may acces
 
 ### Local sign-in
 
-Register `http://localhost:8000/auth/callback` as a mobile and desktop (public client) redirect for the app. Set `HUB_AUTH_MODE=local`. From `src/backends/hub` run one worker on loopback, without proxy headers or request logging (the callback carries a code):
+Use an approved registration with the public-client redirect `http://localhost:8000/auth/callback` and an individual Presenter assignment. Set `ENV_NAME` to the selected local `azd` environment name. Check privately that its ignored `.env` contains the two registration values above and that the shell does not override them. Without a registration use the offline tests, not a running demo.
+
+After the [frontend setup](../frontends/README.md#shared-hub-toolchain), choose **one** build command from the repository root. Run `npm --prefix src/frontends/hub run build` once, or keep `npm --prefix src/frontends/hub run dev` running in another terminal while editing. Vite locks the build while watching. Stop the watcher with Ctrl+C before any separate build.
+
+Wait for a successful build. To start or restart **just the protected host**, run this from the **repository root** with or without the watcher. Use one worker on loopback, without proxy headers or request logging (the callback carries a code):
 
 ```sh
-uv run --locked uvicorn postal_hub.host:create_app --factory --host 127.0.0.1 --port 8000 --no-proxy-headers --no-access-log
+HUB_AUTH_MODE=local HUB_FRONTEND_DIR="$PWD/src/frontends/hub/dist" \
+  uv run --locked --project src/backends/hub --env-file ".azure/${ENV_NAME:?Set ENV_NAME}/.env" \
+  uvicorn postal_hub.host:create_app --factory --host 127.0.0.1 --port 8000 \
+  --workers 1 --no-proxy-headers --no-access-log
 ```
 
-Open `http://localhost:8000/` to sign in. MSAL handles the interactive code flow with PKCE and nonce validation. The browser receives only opaque HTTP-only handles; the one-use login expires after five minutes. Sessions expire at token expiry or after one hour, whichever comes first, and disappear on restart. No local identity headers, test login, anonymous API or Vite server. Without a registration use the offline tests above, not a running demo.
+Open `http://localhost:8000/` to sign in, even though the listener binds to `127.0.0.1`. The registered host and port must match. MSAL handles the interactive code flow with PKCE and nonce validation. The browser receives only opaque HTTP-only handles; the one-use login expires after five minutes. Sessions expire at token expiry or after one hour, whichever comes first, and disappear on restart. No local identity headers, test login, anonymous API or Vite server.
+
+If the page is missing, stop the host with Ctrl+C and check the selected build's output for errors. Once `dist/index.html` and `dist/assets/` are present, restart just the host. For a sign-in failure, check the selected registration, callback and assignment privately. Do not switch to hosted authentication locally. For Azure, use the [deployment and recovery procedure](../../docs/deployment.md#recovery-and-teardown).
 
 ### Container Apps
 
