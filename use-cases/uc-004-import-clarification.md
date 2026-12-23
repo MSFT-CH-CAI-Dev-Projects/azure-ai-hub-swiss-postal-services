@@ -56,7 +56,7 @@ See the [postal primer](../docs/domain-primer.md). Local terms are German / Fren
 | --- | --- | --- | --- |
 | Seller and sender | Merchant | Supplies declaration and invoice. | Fictional document author. |
 | Recipient | Buyer | Can supply order or payment evidence. | Simulated evidence only. |
-| Clearance specialist | Carrier | Checks whether the information is adequate. | Reviews fields and wording. |
+| Clearance specialist | Carrier | Checks whether the information is adequate. | The presenter plays this role, checking fields against the original pages and reviewing the wording. |
 | Customs authority | Public administration | Handles customs decisions. | Outside the review, no submission. |
 
 ### Documents and data
@@ -186,6 +186,7 @@ The specialist confirms P1 on both pages and checks zero shipping. The unit and 
 
 - [Approved implementation plan](../docs/implementation/uc-004-import-clarification.md) · [Parent issue #2](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/2)
 - [Synthetic source pages and reference outcomes](../data/synthetic/uc-004/README.md)
+- Optional infrastructure: [regional services](../infra/uc-004-services.bicep) and [account access](../infra/uc-004-access.bicep)
 - [Workshop 01, idea 2](../workshops/2026-12-22-swiss-postal-ai/opportunities.md#2-import-clarification) · [Workshop 02, idea 04](../workshops/2026-12-22-postal-envisioning/README.md).
 
 ### Process and rules
@@ -205,6 +206,7 @@ Better sender forms or a fixed question template may suffice. Compare the linked
 
 No open scope questions. The first demo uses these assumptions, not claims about an operator's internal process:
 
+- **Review workflow:** The role, review steps and exception rules illustrate a plausible workflow based on public information and the fictional pages. They have not been validated by a clearance specialist. No external participant or operational decision is needed.
 - **Available evidence:** Use prepared cases only, with the declaration and invoice already supplied. No live intake or user uploads. Treat a missing allocation as a reason to stop, not evidence that a parcel is undervalued.
 - **Upstream checks:** Assume a completed form can pass basic validation yet still need cross-document review. This is an exercise, not a claim about a real customs system.
 - **Contact threshold:** Only case A merits a draft after correct review. The specialist decides whether to use it. All other final states either match or require manual review.

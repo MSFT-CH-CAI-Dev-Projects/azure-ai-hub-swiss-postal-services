@@ -1,6 +1,11 @@
 import csv
 import json
+from io import BytesIO
 from pathlib import Path
+
+import pytest
+from azure.ai.documentintelligence import models as di
+from uc004_analysis import DocumentAnalysisDouble
 
 FIXTURES = Path(__file__).resolve().parents[4] / "data/synthetic/uc-004"
 INPUTS = FIXTURES / "inputs"
@@ -114,3 +119,95 @@ def test_currency_and_arithmetic_conflicts_are_isolated_to_the_invoice() -> None
         == unit * int(invalid["quantity"])
         != total
     )
+
+
+def analyse(case: str, page: str) -> di.AnalyzeResult:
+    model = "prebuilt-invoice" if page == "F1" else "prebuilt-layout"
+    with (INPUTS / CASES[case]["pages"][page]).open("rb") as source:
+        return (
+            DocumentAnalysisDouble()
+            .begin_analyze_document(model, source, string_index_type="unicodeCodePoint")
+            .result()
+        )
+
+
+@pytest.mark.parametrize("case", ["A", "B"])
+@pytest.mark.parametrize("page", ["D1", "F1"])
+def test_analysis_locates_printed_fields_but_misreads_the_order(
+    case: str, page: str
+) -> None:
+    result = analyse(case, page)
+    image = CASES[case]["pages"][page]
+    expected = printed(case, page)
+    readings: dict[str, list[str]] = {field: [] for field in expected}
+    words = result.pages[0].words
+    assert words
+    for word in words:
+        start = word.span.offset
+        assert result.content[start : start + word.span.length] == word.content
+        polygon = word.polygon
+        assert polygon and len(polygon) == 8
+        x, y = sum(polygon[::2]) / 4, sum(polygon[1::2]) / 4
+        (field,) = [
+            name
+            for name in expected
+            if int(SPANS[image, name]["left"]) <= x < int(SPANS[image, name]["right"])
+            and int(SPANS[image, name]["top"]) <= y < int(SPANS[image, name]["bottom"])
+        ]
+        readings[field].append(word.content)
+    assert readings["order"]
+    assert {k for k, v in readings.items() if " ".join(v) != expected[k]} == {"order"}
+    if page == "D1":
+        assert bool(result.tables) == (case == "A")
+        assert result.pages[0].lines
+        lines = {line.content for line in result.pages[0].lines}
+        assert {expected["valueLabel"], expected["value"]} <= lines
+    else:
+        assert result.tables
+        cells = result.tables[0].cells
+        columns = {cell.content: cell.column_index for cell in cells}
+        assert columns[expected["unitPriceLabel"]] == columns[expected["unitPrice"]]
+        assert (columns[expected["quantity"]] < columns[expected["unitPrice"]]) == (
+            case == "A"
+        )
+
+
+@pytest.mark.parametrize("case", ["A", "B"])
+def test_invoice_double_distinguishes_a_typed_total_from_an_unverified_price(
+    case: str,
+) -> None:
+    invoice = analyse(case, "F1")
+    assert invoice.documents
+    fields = invoice.documents[0].fields
+    assert fields
+    total = fields["InvoiceTotal"]
+    assert total.value_currency and total.value_currency.currency_code == "CHF"
+    assert total.value_currency.amount == 80
+    assert total.spans and total.bounding_regions
+    span = total.spans[0]
+    assert (
+        invoice.content[span.offset : span.offset + span.length]
+        == printed(case, "F1")["total"]
+    )
+    assert total.bounding_regions[0].page_number == 1
+    items = fields["Items"].value_array
+    assert items and all("UnitPrice" not in (item.value_object or {}) for item in items)
+    first = items[0].value_object
+    if case == "A":
+        assert len(items) == 2 and first
+        assert first["Quantity"].value_number == 2
+        assert first["Description"].value_string == printed(case, "F1")["item"]
+        assert first["Amount"].content == printed(case, "F1")["unitPrice"]
+    else:
+        assert len(items) == 1 and not first
+
+
+def test_analysis_double_rejects_wrong_model_and_non_page_inputs() -> None:
+    for data in (
+        (INPUTS / "A-D1.png").read_bytes(),
+        (INPUTS / "manifest.json").read_bytes(),
+    ):
+        with pytest.raises(ValueError, match="matching analysis model"):
+            DocumentAnalysisDouble().begin_analyze_document(
+                "prebuilt-invoice", BytesIO(data), string_index_type="unicodeCodePoint"
+            )

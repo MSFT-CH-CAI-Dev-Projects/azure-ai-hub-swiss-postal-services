@@ -17,6 +17,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "azure-ai-documentintelligence==1.0.2",
     "httpx2>=2,<3",
     "mypy>=1.15,<2",
     "pytest>=8,<10",
