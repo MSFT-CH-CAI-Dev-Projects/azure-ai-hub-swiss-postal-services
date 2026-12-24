@@ -12,6 +12,8 @@ param capacity int
 @secure()
 @maxLength(15)
 param trialClientIPv4 string = ''
+@description('Allow authenticated public HTTPS for the retained hub (decision 0010). Local keys stay disabled.')
+param publicAccess bool = false
 
 @export()
 func accountNames(resourceToken string) object => {
@@ -35,7 +37,19 @@ func trialNetwork(ip string) object? =>
         }
       }
 
-var network = trialNetwork(trialClientIPv4) ?? fail('Use one public IPv4 address for the trial.')
+// The hosted app's outbound addresses change, so Entra authorisation is the boundary.
+var hostedNetwork = {
+  publicNetworkAccess: 'Enabled'
+  networkAcls: {
+    defaultAction: 'Allow'
+    ipRules: []
+    virtualNetworkRules: []
+  }
+}
+
+var network = publicAccess
+  ? (empty(trialClientIPv4) ? hostedNetwork : fail('Do not combine trial and hosted access.'))
+  : trialNetwork(trialClientIPv4) ?? fail('Use one public IPv4 address for the trial.')
 var accountSettings = {
   disableLocalAuth: true
   a365LoggingEnabled: false

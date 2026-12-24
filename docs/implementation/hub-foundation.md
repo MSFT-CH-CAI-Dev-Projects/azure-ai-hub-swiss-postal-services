@@ -104,7 +104,8 @@ The [AI-only trial](../deployment.md#isolated-uc-004-trial) shares the [entry po
 | --- | --- |
 | [Container Apps Consumption](https://learn.microsoft.com/en-us/azure/container-apps/billing) | Allocated vCPU-seconds, GiB-seconds and HTTP requests. Zero replicas means no replica compute charge. |
 | [Basic Container Registry and builds](https://azure.microsoft.com/en-us/pricing/details/container-registry/) | Daily registry charge even when the app is idle, GB-days above the 10 GB storage allowance, build CPU-seconds and applicable network transfer. |
-| [Existing Monitor action group](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/cost-usage) | Notification type and volume. The hub adds no log workspace or diagnostic export. |
+| [Existing Monitor action group](https://learn.microsoft.com/en-us/azure/azure-monitor/fundamentals/cost-usage) | Notification type and volume. The hub adds no log workspace or diagnostic export. A policy-attached export bills to the tenant's workspace, outside the group budget. |
+| [Hosted AI for UC-004](../deployment.md#hosted-ai-for-uc-004) | Document Intelligence pages and Azure OpenAI tokens per use, with no fixed charge. See the [UC-004 pricing basis](uc-004-import-clarification.md#regional-feasibility-and-cost). |
 
 ## Risks
 

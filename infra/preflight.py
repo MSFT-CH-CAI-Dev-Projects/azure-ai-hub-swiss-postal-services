@@ -10,6 +10,7 @@ from ipaddress import IPv4Address
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import uc004_hosted as hosted
 import uc004_trial as trial
 
 INFRA = Path(__file__).resolve().parent
@@ -74,6 +75,15 @@ def validate(env: Mapping[str, str]) -> str:
             raise ValueError("Only one public IPv4 address is allowed")
     elif any(v for k, v in env.items() if k.startswith("HUB_TRIAL_")):
         raise ValueError("Do not use trial settings in a hub deployment")
+    ai = env.get("HUB_UC004_AI", "")
+    if ai not in ("", hosted.OPTION) or (ai and phase == trial.PHASE):
+        raise ValueError("Use HUB_UC004_AI=hosted only for a hub deployment")
+    if (
+        ai
+        and phase == "release"
+        and not re.fullmatch(trial.GUID, env.get("HUB_HOST_PRINCIPAL_ID", ""))
+    ):
+        raise ValueError("Stage the app before releasing hosted AI access")
     return group
 
 
@@ -156,6 +166,22 @@ def check_context(env: Mapping[str, str]) -> str:
         )
         if alerts is not True:
             raise ValueError("The existing email alert destination is not enabled")
+    elif env.get("HUB_UC004_AI") and env["HUB_PHASE"] == "release":
+        identities = run_json(
+            "az",
+            "resource",
+            "list",
+            "-g",
+            group,
+            "--resource-type",
+            "Microsoft.App/containerApps",
+            "--query",
+            "[].identity.principalId",
+            "-o",
+            "json",
+        )
+        if identities != [env["HUB_HOST_PRINCIPAL_ID"]]:
+            raise ValueError("Grant AI access only to the staged app's own identity")
     return group
 
 
@@ -205,15 +231,12 @@ def preflight(env: Mapping[str, str]) -> None:
         return
     for change in preview["changes"]:
         resource = change["resourceId"].lower()
-        if (
-            "/providers/microsoft.cognitiveservices/" in resource
-            or "/providers/microsoft.authorization/roledefinitions/" in resource
-            or (
-                "/providers/microsoft.authorization/roleassignments/" in resource
-                and "/providers/microsoft.containerregistry/registries/" not in resource
-            )
-        ):
+        if "/providers/microsoft.insights/diagnosticsettings/" in resource:
+            raise ValueError("Unexpected diagnostic export in the hub preview")
+        if hosted.is_ai_change(resource) and not env.get("HUB_UC004_AI"):
             raise ValueError("Unexpected service or access in the hub preview")
+    if env.get("HUB_UC004_AI"):
+        hosted.check_preview(preview, env, group)
 
 
 if __name__ == "__main__":

@@ -54,11 +54,11 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 
 ### HUB-018: Minimal usage data
 
-- **Requirement:** The hub keeps no product analytics, saved interactions or stored documents and AI output beyond the open browser session. Application diagnostics contain only the aggregate counts, error categories and timings allowed in the [hub profile](hub-profile.md#operating-limits), never content, identity claims or user identifiers. No additional log export or diagnostic destination is configured. Azure's default platform and directory audit records are left as provided.
+- **Requirement:** The hub keeps no product analytics, saved interactions or stored documents and AI output beyond the open browser session. Application diagnostics contain only the aggregate counts, error categories and timings allowed in the [hub profile](hub-profile.md#operating-limits), never content, identity claims or user identifiers. The hub configures no additional log export or diagnostic destination. Azure's default platform and directory audit records, and resource log exports that a tenant policy attaches, are left as provided once the product owner has accepted their destination and retention.
 - **Why:** The hub is a demonstration. Keeping less data reduces exposure and the need for retention rules, even though every input is synthetic.
-- **How we check:** Review log statements and the deployment preview for diagnostic settings. Run a presenter session and confirm that no content, claims or user identifiers appear in application output.
+- **How we check:** Review log statements and the deployment preview for diagnostic settings. After provisioning, and again after delayed policy actions, confirm that every diagnostic setting on hub resources is either absent or a policy-attached export the owner accepted. Run a presenter session and confirm that no content, claims or user identifiers appear in application output.
 - **Status:** Agreed
-- **Notes:** Provider-side retention, such as Document Intelligence's temporary result retention, is separate and stated in each use case plan.
+- **Notes:** Provider-side retention, such as Document Intelligence's temporary result retention, is separate and stated in each use case plan. The owner accepted the demo tenant's mandatory AI resource log export on 24 December 2026 ([decision 0010](decisions/0010-retained-ai-access.md)).
 - **Enforced in:** `.github/instructions/implementation.instructions.md`, `.github/instructions/infra.instructions.md`
 
 ## AI behaviour
@@ -182,6 +182,7 @@ The spec of the hub itself. A [use case spec](../use-cases/README.md) says what 
 - **Why:** The region of a resource alone does not establish where model inference runs.
 - **How we check:** Compare the deployment preview and deployed resource locations, model versions and deployment types with the approved plan. An unapproved global deployment or alternate location must stop the deployment even when the account is in the preferred region.
 - **Status:** Agreed
+- **Notes:** A monitoring destination, such as a policy-attached log workspace, is not a processing location. HUB-018 covers its approval.
 - **Enforced in:** `.github/copilot-instructions.md`, `.github/instructions/infra.instructions.md`. Decision: [0005](decisions/0005-region.md).
 
 ### HUB-017: Cost ceiling and idle-friendly hosting

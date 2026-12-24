@@ -10,6 +10,12 @@ param pullIdentity string
 @maxLength(71)
 param digest string
 param release bool
+@description('UC-004 Azure AI settings for the hosted option (decision 0010).')
+param uc004 {
+  documentEndpoint: string
+  draftingEndpoint: string
+  deployment: string
+}?
 
 var issuer = '${environment().authentication.loginEndpoint}${tenant().tenantId}/v2.0'
 var image = '${registry}/hub@${digest}'
@@ -78,6 +84,13 @@ resource app 'Microsoft.App/containerApps@2026-07-01' = {
             { name: 'HUB_CLIENT_ID', value: clientId }
             { name: 'HUB_ORIGIN', value: origin }
             { name: 'AZURE_TENANT_ID', value: tenant().tenantId }
+            ...(uc004 == null
+              ? []
+              : [
+                  { name: 'UC004_DOCUMENT_ENDPOINT', value: uc004!.documentEndpoint }
+                  { name: 'UC004_DRAFT_ENDPOINT', value: uc004!.draftingEndpoint }
+                  { name: 'UC004_DRAFT_DEPLOYMENT', value: uc004!.deployment }
+                ])
           ]
           probes: [
             {
@@ -124,3 +137,5 @@ resource auth 'Microsoft.App/containerApps/authConfigs@2026-07-01' = {
     }
   }
 }
+
+output principalId string = app.identity.principalId
