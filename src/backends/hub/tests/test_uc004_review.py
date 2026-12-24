@@ -172,7 +172,7 @@ def test_language_bounded_facts_and_structured_schema(
             and request["response_format"]["json_schema"]["strict"]
         )
         system, facts = request["messages"]
-        assert system["content"] == drafting.PROMPT_V1[language]
+        assert system["content"] == drafting.PROMPT_V2[language]
         assert json.loads(facts["content"]) == {
             "language": language,
             "perspective": "service",
@@ -182,6 +182,62 @@ def test_language_bounded_facts_and_structured_schema(
             ),
         }
     assert len(model.requests) == 4 and service.calls == ["A-D1", "A-F1"]
+
+
+@pytest.mark.parametrize(
+    ("language", "question", "accepted"),
+    [
+        (
+            "fr",
+            (
+                "Pouvez-vous confirmer si le montant déclaré de CHF 40 concerne un seul "
+                "cahier ou l’ensemble des cahiers ?"
+            ),
+            True,
+        ),
+        (
+            "fr",
+            (
+                "Le montant déclaré de CHF 40 concerne-t-il un seul cahier ou tous les "
+                "cahiers ensemble\u202f?"
+            ),
+            True,
+        ),
+        (
+            "it",
+            (
+                "L’importo di CHF 40 indicato si riferisce a un singolo quaderno o a tutti "
+                "e due i quaderni insieme?"
+            ),
+            True,
+        ),
+        (
+            "fr",
+            (
+                "Le montant déclaré de CHF CHF 40 concerne-t-il un seul cahier ou tous les "
+                "cahiers ensemble ?"
+            ),
+            False,
+        ),
+        (
+            "fr",
+            (
+                "Pouvez-vous confirmer si le montant de CHF 40 concerne un seul cahier ou "
+                "l’ensemble des cahiers ? Merci de payer."
+            ),
+            False,
+        ),
+        (
+            "it",
+            "L’importo di CHF 40 si riferisce a un quaderno o a tutti e tre i quaderni?",
+            False,
+        ),
+    ],
+)
+def test_observed_neutral_wording_passes_and_other_text_does_not(
+    language: documents.Language, question: str, accepted: bool
+) -> None:
+    assert drafting._neutral(question, language, "CHF 40", 2) is accepted
 
 
 def test_recompute_with_corrected_cents_and_do_not_infer_confirmation_from_agreement(
