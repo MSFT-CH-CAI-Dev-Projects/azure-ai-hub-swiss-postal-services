@@ -1,10 +1,18 @@
 param documentAccount string
 param draftingAccount string
+@description('A developer. Secure, so deployment history keeps no user object ID.')
 @secure()
-@minLength(36)
 @maxLength(36)
-param principalId string
+param principalId string = ''
+@description('A managed identity. Not secret, so ARM can preview both grants exactly.')
+@maxLength(36)
+param servicePrincipalId string = ''
 param principalType 'ServicePrincipal' | 'User'
+
+var candidate = principalType == 'User' ? principalId : servicePrincipalId
+var principal = length(candidate) == 36 && empty(principalType == 'User' ? servicePrincipalId : principalId)
+  ? candidate
+  : fail('Provide exactly one principal of the selected type.')
 
 resource documents 'Microsoft.CognitiveServices/accounts@2026-11-01' existing = {
   name: documentAccount
@@ -44,12 +52,12 @@ resource documentGrant 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   scope: documents
   name: getRoleAssignmentName({
     scope: documents.id
-    principalId: principalId
+    principalId: principal
     roleDefinitionId: analyser.id
   })
   properties: {
     roleDefinitionId: analyser.id
-    principalId: principalId
+    principalId: principal
     principalType: principalType
   }
 }
@@ -58,12 +66,12 @@ resource draftingGrant 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   scope: drafting
   name: getRoleAssignmentName({
     scope: drafting.id
-    principalId: principalId
+    principalId: principal
     roleDefinitionId: openAiUser.id
   })
   properties: {
     roleDefinitionId: openAiUser.id
-    principalId: principalId
+    principalId: principal
     principalType: principalType
   }
 }

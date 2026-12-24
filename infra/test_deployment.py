@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from os.path import relpath
 
 import pytest
 
@@ -71,7 +72,11 @@ def test_preview_checks_every_change_and_managed_group(env):
             }
         },
     }
-    preview = {"status": "Succeeded", "changes": [item, managed]}
+    graph = [
+        {"code": "ExtensibleResourceNotSupported", "level": "Warning", "target": t}
+        for t in ("registration", "principal")
+    ]
+    preview = {"status": "Succeeded", "changes": [item, managed], "diagnostics": graph}
     check_preview(preview, group)
     for override in (
         {"resourceId": "/resourceGroups/rg-other/providers/example/app"},
@@ -86,6 +91,8 @@ def test_preview_checks_every_change_and_managed_group(env):
         {"changes": []},
         {"status": "Failed"},
         {"diagnostics": ["incomplete"]},
+        {"diagnostics": [{**graph[0], "target": "other"}]},
+        {"diagnostics": [{**graph[0], "level": "Error"}]},
         {"potentialChanges": [item]},
     ):
         with pytest.raises(ValueError):
@@ -147,14 +154,8 @@ def test_compiled_release_cannot_open_ingress_before_authentication():
     gate = host["gate"]["properties"]["template"]["outputs"]["protected"]["value"]
     assert "fail(" in gate and "excludedPaths" in gate and "openIdIssuer" in gate
     auth = host["auth"]["properties"]
-    container = host["app"]["properties"]["template"]["containers"][0]
-    env = {entry["name"]: entry["value"] for entry in container["env"]}
     registration = auth["identityProviders"]["azureActiveDirectory"]["registration"]
-    assert (
-        env["HUB_CLIENT_ID"] == registration["clientId"] == "[parameters('clientId')]"
-    )
-    assert env["AZURE_TENANT_ID"] == "[tenant().tenantId]"
-    assert "AZURE_CLIENT_ID" not in env
+    assert registration["clientId"] == "[parameters('clientId')]"
     assert ".env, 'HUB_CLIENT_ID', parameters('clientId')" in gate
     assert ".env, 'AZURE_TENANT_ID', tenant().tenantId" in gate
     assert ".env, 'HUB_AUTH_MODE', 'container-apps'" in gate
@@ -163,6 +164,52 @@ def test_compiled_release_cannot_open_ingress_before_authentication():
         "unauthenticatedClientAction": "RedirectToLoginPage",
         "excludedPaths": [],
     }
+
+
+def host_settings(tmp_path, uc004=""):
+    params = tmp_path / "host.bicepparam"
+    params.write_text(
+        f"using '{relpath(INFRA / 'host.bicep', tmp_path)}'\n"
+        "param appName = 'hub-abcdefghijklm'\n"
+        "param location = 'testregion'\n"
+        "param tags = {}\n"
+        "param origin = 'https://hub.example'\n"
+        "param clientId = 'client'\n"
+        "param environmentId = 'environment'\n"
+        "param registry = 'hubabcdefghijklm.azurecr.io'\n"
+        "param pullIdentity = 'pull'\n"
+        f"param digest = 'sha256:{'a' * 64}'\n"
+        "param release = false\n" + uc004
+    )
+    subprocess.run(["bicep", "snapshot", params], check=True)
+    snapshot = json.loads(params.with_suffix(".snapshot.json").read_text())
+    assert not snapshot["diagnostics"]
+    (app,) = [
+        r
+        for r in snapshot["predictedResources"]
+        if r["type"] == "Microsoft.App/containerApps"
+    ]
+    (container,) = app["properties"]["template"]["containers"]
+    return {entry["name"]: entry["value"] for entry in container["env"]}
+
+
+def test_host_identity_settings_and_optional_ai_endpoints(tmp_path):
+    env = host_settings(tmp_path)
+    assert env == {
+        "HUB_AUTH_MODE": "container-apps",
+        "HUB_CLIENT_ID": "client",
+        "HUB_ORIGIN": "https://hub.example",
+        "AZURE_TENANT_ID": "[tenant().tenantId]",
+    }
+    env = host_settings(
+        tmp_path,
+        "param uc004 = { documentEndpoint: 'https://d.example/', "
+        "draftingEndpoint: 'https://o.example/', deployment: 'question' }\n",
+    )
+    assert "AZURE_CLIENT_ID" not in env
+    assert env["UC004_DOCUMENT_ENDPOINT"] == "https://d.example/"
+    assert env["UC004_DRAFT_ENDPOINT"] == "https://o.example/"
+    assert env["UC004_DRAFT_DEPLOYMENT"] == "question"
 
 
 def test_prepare_builds_only_before_staging_for_this_environment(env, monkeypatch):

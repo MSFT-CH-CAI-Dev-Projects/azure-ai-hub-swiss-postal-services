@@ -11,6 +11,8 @@
     "phase": { "value": "${HUB_PHASE}" },
     "digest": { "value": "${HUB_IMAGE_DIGEST}" },
     "trialClientIPv4": { "value": "${HUB_TRIAL_CLIENT_IPV4}" },
-    "trialPrincipalId": { "value": "${HUB_TRIAL_PRINCIPAL_ID}" }
+    "trialPrincipalId": { "value": "${HUB_TRIAL_PRINCIPAL_ID}" },
+    "uc004Ai": { "value": "${HUB_UC004_AI}" },
+    "hostPrincipalId": { "value": "${HUB_HOST_PRINCIPAL_ID}" }
   }
 }

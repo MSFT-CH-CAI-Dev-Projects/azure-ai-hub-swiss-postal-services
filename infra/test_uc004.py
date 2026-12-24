@@ -89,6 +89,12 @@ def test_analysis_and_drafting_grants_are_separate_and_account_scoped():
         )
     )
     assert template["parameters"]["principalId"]["type"] == "securestring"
+    assert template["parameters"]["servicePrincipalId"]["type"] == "string"
+    principal = template["variables"]["principal"]
+    assert (
+        "fail(" in principal
+        and "equals(length(variables('candidate')), 36)" in principal
+    )
     assert set(template["parameters"]["principalType"]["allowedValues"]) == {
         "ServicePrincipal",
         "User",
@@ -114,7 +120,7 @@ def test_analysis_and_drafting_grants_are_separate_and_account_scoped():
         assert assignment["scope"] == (
             f"[resourceId('Microsoft.CognitiveServices/accounts', parameters('{account}'))]"
         )
-        assert assignment["properties"]["principalId"] == "[parameters('principalId')]"
+        assert assignment["properties"]["principalId"] == "[variables('principal')]"
         assert (
             assignment["properties"]["principalType"] == "[parameters('principalType')]"
         )

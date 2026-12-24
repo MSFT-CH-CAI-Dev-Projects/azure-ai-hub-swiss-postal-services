@@ -39,3 +39,4 @@ Accepted decisions aren't edited later. To change one, write a new record and se
 | [0007](0007-pull-request-checks.md) | GitHub Actions checks without Azure access | Accepted | 2026-12-22 |
 | [0008](0008-sign-in-without-client-secret.md) | Sign in without a client secret | Accepted | 2026-12-22 |
 | [0009](0009-isolated-ai-trial.md) | An isolated AI trial through the shared deployment | Accepted | 2026-12-23 |
+| [0010](0010-retained-ai-access.md) | Entra-authenticated public AI endpoints for the retained hub | Accepted | 2026-12-24 |
