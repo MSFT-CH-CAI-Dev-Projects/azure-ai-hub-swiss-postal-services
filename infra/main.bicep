@@ -22,7 +22,6 @@ param trialPrincipalId string = ''
 @description('Set to hosted to connect the retained app to UC-004 Azure AI (decision 0010).')
 param uc004Ai '' | 'hosted' = ''
 @description('The app\'s system-assigned identity, from the stage output. Used on release.')
-@secure()
 @maxLength(36)
 param hostPrincipalId string = ''
 
@@ -176,13 +175,13 @@ module host 'host.bicep' = if (!trial && phase != 'bootstrap') {
   ]
 }
 
-// A parameter, not a runtime reference, so the release preview shows both grants exactly.
+// A plain parameter, not a runtime reference or secure value, so what-if shows both grants exactly.
 module hostedAccess 'uc-004-access.bicep' = if (hostedAi && phase == 'release') {
   scope: group
   params: {
     documentAccount: accountNames(token).documents
     draftingAccount: accountNames(token).drafting
-    principalId: hostPrincipalId
+    servicePrincipalId: hostPrincipalId
     principalType: 'ServicePrincipal'
   }
   dependsOn: [

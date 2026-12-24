@@ -127,8 +127,9 @@ def check_preview(preview: dict, env: Mapping[str, str], group: str) -> None:
     for assignment, grant in grants.items():
         access = (changes[assignment].get("after") or {}).get("properties") or {}
         if (
-            access.get("principalType") != "ServicePrincipal"
-            or access.get("principalId") not in {principal, "*******"}
+            # What-if omits principalType; the live readback confirms it.
+            access.get("principalType", "ServicePrincipal") != "ServicePrincipal"
+            or access.get("principalId") != principal
             or access.get("roleDefinitionId", "").lower() != grant
         ):
             raise ValueError("Unexpected hosted AI access")

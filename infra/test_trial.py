@@ -267,7 +267,7 @@ def test_only_trial_resources_are_previewed_and_wider_access_is_blocked(tmp_path
     for resource in grants:
         access = resource["properties"]
         assert access.pop("principalType") == "User"
-        assert access["principalId"] == "[parameters('trialPrincipalId')]"
+        assert "parameters('trialPrincipalId')" in access["principalId"]
         access["principalId"] = "*******"
         role = access["roleDefinitionId"]
         kind = "OpenAI" if role.endswith(trial.OPENAI_USER) else "FormRecognizer"

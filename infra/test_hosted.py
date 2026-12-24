@@ -95,7 +95,7 @@ def test_hosted_accounts_use_entra_over_public_https_only(tmp_path):
 
 
 def preview(tmp_path, env):
-    """Turn a local snapshot into what-if changes, masking the secure principal."""
+    """Turn a local snapshot into what-if changes, which omit principalType."""
     params = tmp_path / "main.bicepparam"
     values = {
         "environmentName": env["AZURE_ENV_NAME"],
@@ -130,11 +130,15 @@ def preview(tmp_path, env):
     changes = []
     for resource in resources:
         access = resource.get("properties", {})
-        if access.get("principalId") == "[parameters('hostPrincipalId')]":
-            access["principalId"] = "*******"
+        kind = access.pop("principalType", None)
+        if kind == "ServicePrincipal" and "Registry" not in resource["id"]:
+            assert access["principalId"] == PRINCIPAL
             role = access["roleDefinitionId"]
-            kind = "OpenAI" if role.endswith(trial.OPENAI_USER) else "FormRecognizer"
-            resource["id"] = trial.assignment_id(accounts[kind], PRINCIPAL, role)
+            scope = accounts[
+                "OpenAI" if role.endswith(trial.OPENAI_USER) else "FormRecognizer"
+            ]
+            expected = trial.assignment_id(scope, PRINCIPAL, role)
+            assert resource["id"].lower() == expected.lower()
         changes.append(
             {"changeType": "Create", "resourceId": resource["id"], "after": resource}
         )
@@ -178,10 +182,17 @@ def test_hosted_preview_allows_only_the_planned_ai(tmp_path, env, phase, monkeyp
         grant = assignment["properties"]
         mutations += [
             (role["properties"]["permissions"][0], "dataActions", ["*"]),
-            (grant, "principalType", "User"),
+            (grant, "principalId", "*******"),
             (grant, "principalId", "other"),
             (grant, "roleDefinitionId", "other"),
         ]
+    if phase == "release":
+        grant["principalType"] = "User"
+        with pytest.raises(ValueError, match="access"):
+            check(env, result, monkeypatch)
+        grant["principalType"] = "ServicePrincipal"
+        check(env, result, monkeypatch)
+        del grant["principalType"]
     for target, key, bad in mutations:
         original = target[key]
         target[key] = bad
@@ -221,6 +232,10 @@ def test_grants_follow_the_staged_app_and_wait_for_release():
     assert access["properties"]["parameters"]["principalType"] == {
         "value": "ServicePrincipal"
     }
+    assert access["properties"]["parameters"]["servicePrincipalId"] == {
+        "value": "[parameters('hostPrincipalId')]"
+    }
     assert "budget" in resources["hostedServices"]["dependsOn"]
-    assert template["parameters"]["hostPrincipalId"]["type"] == "securestring"
+    # Not secret, and what-if can't compute grant IDs from a secure value.
+    assert template["parameters"]["hostPrincipalId"]["type"] == "string"
     assert "host" in template["outputs"]["HUB_HOST_PRINCIPAL_ID"]["value"]
