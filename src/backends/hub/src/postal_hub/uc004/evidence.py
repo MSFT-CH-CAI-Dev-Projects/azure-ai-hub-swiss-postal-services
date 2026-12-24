@@ -172,6 +172,12 @@ def _merchandise(
         )
     ]
     line = lines[0] if len(lines) == 1 else []
+    # Other line items, such as a zero shipping charge, say nothing about this row.
+    items = [
+        item
+        for item in items
+        if any(_covered(w, field) for field in item.values() for w in line)
+    ]
 
     def column(name: FieldName, key: str, label: str) -> Reading:
         named = tuple(item[key] for item in items if key in item)
