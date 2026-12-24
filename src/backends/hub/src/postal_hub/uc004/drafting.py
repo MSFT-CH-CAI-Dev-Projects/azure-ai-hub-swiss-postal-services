@@ -42,30 +42,38 @@ class Draft(BaseModel):
     draftSources: list[str] = []
 
 
-PROMPT_V1 = {
+PROMPT_V2 = {
     "de": (
         "Du formulierst für den Kundenservice eine kurze, neutrale Rückfrage auf Schweizer Hochdeutsch. "
-        "Frage direkt, ob sich der deklarierte Betrag auf ein Heft oder auf alle Hefte zusammen bezieht. "
-        "Nenne D1.value genau einmal im Format CHF vor dem Betrag. Keine weiteren Zahlen, keine Anrede, "
-        "Erklärung, Entscheidung oder Handlung. Übernimm alle vier Schlüssel aus evidence einmal als sources."
+        "Frage nur, ob sich der deklarierte Betrag auf ein Heft oder auf alle Hefte zusammen bezieht. "
+        "Verwende genau diese Form und ersetze [D1.value] durch den unveränderten Wert aus evidence: "
+        "«Bezieht sich der deklarierte Betrag von [D1.value] auf ein Heft oder auf alle Hefte zusammen?» "
+        "Keine weiteren Zahlen, keine Anrede, Erklärung, Entscheidung oder Handlung. "
+        "Übernimm alle vier Schlüssel aus evidence einmal als sources."
     ),
     "fr": (
         "Pour le service à la clientèle, rédige une seule question courte et neutre en français. "
-        "Demande directement si le montant déclaré concerne un cahier ou tous les cahiers ensemble. "
-        "Cite D1.value une seule fois avec CHF avant le montant. Aucun autre chiffre, aucune salutation, "
-        "explication, décision ou action. Reprends les quatre clés de evidence une fois dans sources."
+        "Demande uniquement si le montant déclaré concerne un cahier ou tous les cahiers ensemble. "
+        "Utilise exactement cette forme et remplace [D1.value] par la valeur inchangée de evidence : "
+        "« Le montant déclaré de [D1.value] concerne-t-il un seul cahier ou tous les cahiers ensemble ? » "
+        "Aucun autre chiffre, aucune salutation, explication, décision ou action. "
+        "Reprends les quatre clés de evidence une fois dans sources."
     ),
     "it": (
         "Per il servizio clienti, scrivi una sola domanda breve e neutra in italiano. "
-        "Chiedi direttamente se l’importo dichiarato si riferisce a un quaderno o a tutti i quaderni insieme. "
-        "Cita D1.value una sola volta con CHF prima dell’importo. Nessun’altra cifra, saluto, "
-        "spiegazione, decisione o azione. Includi tutte le quattro chiavi di evidence una volta in sources."
+        "Chiedi solo se l’importo dichiarato si riferisce a un quaderno o a tutti i quaderni insieme. "
+        "Usa esattamente questa forma e sostituisci [D1.value] con il valore invariato di evidence: "
+        "«L’importo dichiarato di [D1.value] si riferisce a un solo quaderno o a tutti i quaderni insieme?» "
+        "Nessun’altra cifra, saluto, spiegazione, decisione o azione. "
+        "Includi tutte le quattro chiavi di evidence una volta in sources."
     ),
     "en": (
         "For customer service, write one short, neutral question in English. "
-        "Ask directly whether the declared amount covers one notebook or all notebooks together. "
-        "Use D1.value exactly once with CHF before the amount. No other figures, greetings, "
-        "explanations, decisions or actions. Include all four keys from evidence once in sources."
+        "Ask only whether the declared amount covers one notebook or all notebooks together. "
+        "Use exactly this form, replacing [D1.value] with the unchanged value from evidence: "
+        "“Does the declared amount of [D1.value] cover one notebook or all notebooks together?” "
+        "No other figures, greetings, explanations, decisions or actions. "
+        "Include all four keys from evidence once in sources."
     ),
 }
 
@@ -85,8 +93,10 @@ def _neutral(question: str, language: Language, amount: str, quantity: int) -> b
     price = re.escape(amount)
     plural = {
         "de": "alle|beide" if quantity == 2 else "alle",
-        "fr": "tous les|les deux" if quantity == 2 else "tous les",
-        "it": "tutti i|entrambi i" if quantity == 2 else "tutti i",
+        "fr": "tous les|les deux|l[’']ensemble des"
+        if quantity == 2
+        else "tous les|l[’']ensemble des",
+        "it": "tutti i|entrambi i|tutti e due i" if quantity == 2 else "tutti i",
         "en": "all|both" if quantity == 2 else "all",
     }[language]
     forms = {
@@ -98,13 +108,16 @@ def _neutral(question: str, language: Language, amount: str, quantity: int) -> b
         ),
         "fr": (
             rf"(?:(?:Les {price}(?: déclarés| indiqués)? (?:concernent|couvrent)(?:-ils)?|"
-            rf"Le montant (?:déclaré |indiqué )?de {price} (?:concerne-t-il|couvre-t-il)) "
+            rf"Le montant (?:déclaré |indiqué )?de {price} (?:concerne-t-il|couvre-t-il)|"
+            rf"Pouvez-vous (?:confirmer|préciser) si le montant (?:déclaré |indiqué )?de {price} "
+            rf"(?:concerne|couvre)) "
             rf"un (?:seul )?cahier ou (?:{plural}) cahiers(?: ensemble| au total)?)"
         ),
         "it": (
-            rf"(?:L[’']importo (?:dichiarato |indicato )?di {price} (?:si riferisce a|riguarda)|"
+            rf"(?:L[’']importo (?:dichiarato |indicato )?di {price}(?: dichiarato| indicato)? "
+            rf"(?:si riferisce a|riguarda)|"
             rf"I {price}(?: dichiarati| indicati)? (?:si riferiscono a|riguardano)) "
-            rf"un (?:solo )?quaderno (?:o|oppure) (?:a )?(?:{plural}) quaderni(?: insieme| in totale)?"
+            rf"un (?:solo |singolo )?quaderno (?:o|oppure) (?:a )?(?:{plural}) quaderni(?: insieme| in totale)?"
         ),
         "en": (
             rf"(?:Does (?:the (?:declared |stated )?(?:amount of )?)?{price}|"
@@ -155,7 +168,7 @@ def _generate(context: Context, calculation: Calculation) -> Draft:
         response = client.chat.completions.parse(
             model=deployment,
             messages=[
-                {"role": "developer", "content": PROMPT_V1[context.language]},
+                {"role": "developer", "content": PROMPT_V2[context.language]},
                 {"role": "user", "content": json.dumps(facts, ensure_ascii=False)},
             ],
             response_format=Question,
