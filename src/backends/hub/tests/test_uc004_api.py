@@ -9,11 +9,12 @@ from azure.identity import AzureCliCredential, CredentialUnavailableError
 from fastapi.testclient import TestClient
 from test_host import HEADER, HOST, principal
 from test_host import claims as claims  # noqa: PLC0414 - register the host fixture here
-from uc004_analysis import FIXTURES, DocumentAnalysisDouble
+from uc004_analysis import FIXTURES, DocumentAnalysisDouble, _analysis
 
 from postal_hub.host import create_app
 from postal_hub.uc004 import documents
 from postal_hub.uc004.documents import Analysis, Context
+from postal_hub.uc004.evidence import extract
 
 API = "/api/uc-004"
 CONTEXT = {"case": "A", "language": "de", "perspective": "service", "revision": 1}
@@ -159,6 +160,18 @@ def test_reviewable_regions_follow_headers_not_named_amount_or_column_position(
         case == "A"
     )
     assert declaration["value"]["polygon"][0] > declaration["valueLabel"]["polygon"][2]
+
+
+def test_only_line_items_on_the_merchandise_row_are_cross_checked() -> None:
+    result = _analysis("F", "prebuilt-invoice", "F1")
+    item = {f.name: f for f in extract(result, (1200, 800))}["item"]
+    assert item.status == "candidate" and item.normalized == "cahiers"
+    assert result.documents and result.documents[0].fields
+    lines = result.documents[0].fields["Items"].value_array or []
+    description = (lines[0].value_object or {})["Description"]
+    description.content = description.value_string = "stylos"
+    item = {f.name: f for f in extract(result, (1200, 800))}["item"]
+    assert item.status == "conflict" and item.normalized is None
 
 
 def test_replay_after_eviction_never_replaces_cache_or_image(

@@ -46,7 +46,7 @@ def _invoice(
 
     # An Amount at the price location is not a named UnitPrice. Omit unknown fields.
     items = [di.DocumentField(type="object", value_object={})]
-    if case == "A":
+    if case in ("A", "F"):
         items.insert(
             0,
             di.DocumentField(
@@ -57,6 +57,17 @@ def _invoice(
                     "Amount": field("price", "currency"),
                 },
             ),
+        )
+    if case == "F":
+        # Live analysis can also list the zero shipping row as a described item.
+        items.append(
+            di.DocumentField(
+                type="object",
+                value_object={
+                    "Description": field("shippingLabel", "string"),
+                    "Amount": field("shipping", "currency"),
+                },
+            )
         )
     return {
         "Items": di.DocumentField(type="array", value_array=items),
