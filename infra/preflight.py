@@ -87,13 +87,25 @@ def validate(env: Mapping[str, str]) -> str:
     return group
 
 
+# What-if can't preview Microsoft Graph objects; bootstrap verifies them live instead.
+GRAPH_WARNINGS = [
+    {"code": "ExtensibleResourceNotSupported", "level": "Warning", "target": target}
+    for target in ("registration", "principal")
+]
+
+
 def check_preview(preview: object, group: str) -> None:
     if (
         not isinstance(preview, dict)
         or preview.get("status") != "Succeeded"
         or preview.get("error")
-        or preview.get("diagnostics")
         or preview.get("potentialChanges")
+        or not isinstance(preview.get("diagnostics") or [], list)
+        or any(
+            not isinstance(d, dict)
+            or {k: d.get(k) for k in ("code", "level", "target")} not in GRAPH_WARNINGS
+            for d in preview.get("diagnostics") or []
+        )
     ):
         raise ValueError("Failed or incomplete ARM preview")
     changes = preview.get("changes")

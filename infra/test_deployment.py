@@ -72,7 +72,11 @@ def test_preview_checks_every_change_and_managed_group(env):
             }
         },
     }
-    preview = {"status": "Succeeded", "changes": [item, managed]}
+    graph = [
+        {"code": "ExtensibleResourceNotSupported", "level": "Warning", "target": t}
+        for t in ("registration", "principal")
+    ]
+    preview = {"status": "Succeeded", "changes": [item, managed], "diagnostics": graph}
     check_preview(preview, group)
     for override in (
         {"resourceId": "/resourceGroups/rg-other/providers/example/app"},
@@ -87,6 +91,8 @@ def test_preview_checks_every_change_and_managed_group(env):
         {"changes": []},
         {"status": "Failed"},
         {"diagnostics": ["incomplete"]},
+        {"diagnostics": [{**graph[0], "target": "other"}]},
+        {"diagnostics": [{**graph[0], "level": "Error"}]},
         {"potentialChanges": [item]},
     ):
         with pytest.raises(ValueError):
