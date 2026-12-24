@@ -126,11 +126,11 @@ sequenceDiagram
 
 ### Input
 
-Two fictional page images, German declaration D1 and French invoice F1. Order O1 contains a single parcel P1. The vague value label is deliberate, not a claim about how CN22 or CN23 defines a field. No actual labels, personal codes, addresses or official form images.
+Two fictional page images, German declaration D1 and French invoice F1. Order K4 contains a single parcel P1. The vague value label is deliberate, not a claim about how CN22 or CN23 defines a field. No actual labels, personal codes, addresses or official form images.
 
 ```text
-D1  P1 | O1 | 2 Hefte | Wert CHF 40 | Versand CHF 0
-F1  P1 | O1 | 2 cahiers | prix unitaire CHF 40 | port CHF 0 | total CHF 80
+D1  P1 | K4 | 2 Hefte | Wert CHF 40 | Versand CHF 0
+F1  P1 | K4 | 2 cahiers | prix unitaire CHF 40 | port CHF 0 | total CHF 80
 ```
 
 ### Processing

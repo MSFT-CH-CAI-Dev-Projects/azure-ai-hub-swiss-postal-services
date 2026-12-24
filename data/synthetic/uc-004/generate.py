@@ -74,7 +74,7 @@ def declaration(
     page.text("parcelLabel", "Paket", 96, 238)
     page.text("parcel", f"P{number}", 260, 238, VALUE)
     page.text("orderLabel", "Bestellung", 648, 238)
-    page.text("order", "O1", 920, 238, VALUE)
+    page.text("order", "K4", 920, 238, VALUE)
     page.text("itemLabel", "Inhalt", 96, 384)
     page.text("quantity", "1" if split_parcel else "2", 648, 384, VALUE)
     page.text("item", "Heft" if split_parcel else "Hefte", 696, 384, VALUE)
@@ -103,7 +103,7 @@ def invoice(
 ) -> Page:
     page = Page("F1", "Facture", "Données fictives", "#254876")
     page.text("orderLabel", "Commande", 96, 238)
-    page.text("order", "O1", 384, 238, VALUE)
+    page.text("order", "K4", 384, 238, VALUE)
     page.text("parcelLabel", "Colis", 648, 238)
     page.text("parcel", parcels, 800, 238, VALUE)
     columns = [

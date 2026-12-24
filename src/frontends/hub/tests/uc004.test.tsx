@@ -263,7 +263,7 @@ describe("Service import review", () => {
 			});
 			expect(body(api).fields).toContainEqual({
 				source: "D1.order",
-				original: "O1",
+				original: "K4",
 				correction: "O2",
 				confirmed: true,
 			});
