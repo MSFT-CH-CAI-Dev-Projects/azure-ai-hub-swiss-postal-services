@@ -91,7 +91,8 @@ def test_presenter_sees_only_original_pages_for_selected_case(
     ):
         assert client.get(f"{API}/cases/{path}").status_code == 404
     assert client.get("/data/synthetic/uc-004/inputs/A-F1.png").status_code == 404
-    assert client.get("/api/catalog").json() == {"demos": []}
+    (released,) = client.get("/api/catalog").json()["demos"]
+    assert released["id"] == "uc-004" and released["route"] == "/demos/uc-004"
 
 
 def test_transcripts_are_case_scoped_originals_not_ai_readings(
