@@ -17,6 +17,16 @@ CATALOG = "/api/catalog"
 HEADER = "X-MS-CLIENT-PRINCIPAL"
 PROVIDER = "X-MS-CLIENT-PRINCIPAL-IDP"
 ROLE_URI = "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
+RELEASED = {
+    "demos": [
+        {
+            "id": "uc-004",
+            "titleKey": "uc-004.title",
+            "route": "/demos/uc-004",
+            "perspectives": ["service"],
+        }
+    ]
+}
 
 
 @pytest.fixture
@@ -94,7 +104,7 @@ def test_protection_precedes_routing(claims: dict[str, object]) -> None:
         browser.headers[HEADER] = principal(claims)
         response = browser.get(CATALOG)
         assert response.status_code == 200
-        assert response.json() == {"demos": []}
+        assert response.json() == RELEASED
         assert response.headers["cache-control"] == "no-store"
         assert browser.get("/openapi.json").status_code == 404
         assert browser.get("/docs").status_code == 404

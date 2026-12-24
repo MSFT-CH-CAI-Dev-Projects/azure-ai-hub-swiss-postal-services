@@ -1,3 +1,10 @@
 {
-  "demos": []
+  "demos": [
+    {
+      "id": "uc-004",
+      "titleKey": "uc-004.title",
+      "route": "/demos/uc-004",
+      "perspectives": ["service"]
+    }
+  ]
 }

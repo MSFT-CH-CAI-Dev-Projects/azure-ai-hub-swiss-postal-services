@@ -1,6 +1,6 @@
 # Implementation plan: UC-004 Import declaration clarification
 
-**Status:** Approved
+**Status:** Implemented
 
 **Spec:** [UC-004: Import declaration clarification](../../use-cases/uc-004-import-clarification.md)
 
