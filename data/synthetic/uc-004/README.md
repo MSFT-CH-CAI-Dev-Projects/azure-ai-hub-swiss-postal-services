@@ -2,6 +2,8 @@
 
 These are original, fictional documents for the `service` perspective of [UC-004](../../../use-cases/uc-004-import-clarification.md#synthetic-data-to-prepare). The text, references, layouts and prices were invented for the exercise. They are not official forms, real shipments or evidence of extraction accuracy.
 
+The order reference is `K4`, avoiding characters that are easily confused with digits, so that only E needs a correction. In a live check on 24 December 2026, document analysis read the earlier `O1` as `01` on every page, and the new pages as printed ([#57](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/57)).
+
 | Case | German declaration | French invoice | What to look for |
 | --- | --- | --- | --- |
 | A | [D1](inputs/A-D1.png) | [F1](inputs/A-F1.png) | `Wert` does not say whether CHF 40 covers one notebook or both. |

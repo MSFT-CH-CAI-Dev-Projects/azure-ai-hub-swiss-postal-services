@@ -92,7 +92,7 @@ The [shared synthetic example](../data/synthetic/shared/README.md) shows the sam
 
 The [import review](../src/frontends/README.md#uc-004-import-review) places the two original pages and their editable readings beside the rule comparison and `ReviewPanel`. Outlines sit outside the printed text. Source links open a larger view of the same region. Changing the interface language keeps the original German declaration and French invoice.
 
-These are offline Chromium captures of the compiled app with synthetic document and wording responses, not live Azure output. The example misread order references are invented.
+These are offline Chromium captures of the compiled app with synthetic document and wording responses, not live Azure output. The example misread order references are invented. The pages in these captures still print the earlier order reference `O1`, now `K4`; the layout is unchanged.
 
 | Case A | Azure | Postal |
 | --- | --- | --- |

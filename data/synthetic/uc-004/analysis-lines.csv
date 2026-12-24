@@ -5,7 +5,7 @@ ABCDE,D1,notice,Synthetische Daten,785,82,1134,116,,
 ABCDE,D1,parcel,Paket P1,98,222,314,257,0,0
 ABCDE,D1,orderLabel,Bestellung,650,222,858,265,,
 AB,D1,order,X7,920,220,984,259,0,1
-CDE,D1,order,O1,919,222,983,258,,
+CDE,D1,order,K4,919,222,983,258,,
 ABCDE,D1,itemLabel,Inhalt,98,368,210,405,1,0
 ABDE,D1,item,2 Hefte,650,365,820,403,1,1
 C,D1,item,1 Heft,650,365,791,403,,
@@ -20,7 +20,7 @@ C,D2,title,Deklaration,196,72,516,116,,
 C,D2,notice,Synthetische Daten,785,82,1134,116,,
 C,D2,parcel,Paket P2,98,222,314,257,,
 C,D2,orderLabel,Bestellung,650,222,858,265,,
-C,D2,order,O1,920,220,984,259,,
+C,D2,order,K4,920,220,984,259,,
 C,D2,itemLabel,Inhalt,98,368,210,405,,
 C,D2,item,1 Heft,650,365,791,403,,
 C,D2,label,Wert,97,515,192,546,,
@@ -33,7 +33,7 @@ ABCFG,F1,notice,Données fictives,838,80,1135,111,,
 ABCFG,F1,orderLabel,Commande,98,221,328,259,0,0
 A,F1,order,Z4,383,222,445,258,0,1
 B,F1,order,X7,383,221,447,259,0,1
-CFG,F1,order,O1,383,221,447,259,0,1
+CFG,F1,order,K4,383,221,447,259,0,1
 ABFG,F1,parcel,Colis P1,647,222,854,258,0,2
 C,F1,parcel,Colis P1 et P2,647,222,984,258,0,2
 ACFG,F1,quantityLabel,Quantité,96,337,272,382,1,0
