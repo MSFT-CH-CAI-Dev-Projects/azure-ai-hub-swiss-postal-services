@@ -143,7 +143,7 @@ The [workspace captures](../design-system.md#uc-004-service-workspace) use synth
 
 The [document adapter](../../src/backends/hub/src/postal_hub/uc004/documents.py) sends packaged PNG bytes directly, so the hub needs no Storage account for these pages. The trial's single developer IP rule cannot serve the [default Container Apps network](https://learn.microsoft.com/en-us/azure/container-apps/networking): outbound addresses can change and the network type is fixed at environment creation.
 
-The 23 December 2026 [hosting review](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/50#issuecomment-8000139170) favours public HTTPS endpoints with Entra authentication if effective permissions and policy allow. A preview and metadata reads do not prove that the deployed app can analyse or draft. Presenter sign-in protects the hub, not direct service access through [inherited Azure roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview). Keep local keys disabled and grant the app's system-assigned identity access, never the registry pull identity or a Presenter assignment.
+The [hosted access proposal](../decisions/0010-retained-ai-access.md) separates Presenter sign-in, direct Azure permissions and policy-managed diagnostics. A preview and metadata reads do not prove that the deployed app can analyse or draft. The [live checks](#verification) remain necessary.
 
 ## Risks
 
@@ -151,6 +151,6 @@ French invoice support does not establish Swiss currency handling. A convincing 
 
 ## Open points
 
-Agree the network route and fixed costs with the owner and record the shared [decision](../decisions/README.md#when-to-write-one) before provisioning. Check effective network rules, permissions and [diagnostics](../hub-requirements.md#hub-018-minimal-usage-data) again after [delayed policy actions](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-deploy-if-not-exists). If public access is unsuitable, review private endpoints rather than overriding policy.
+Before provisioning, agree the [hosting proposal](https://github.com/MSFT-CH-CAI-Dev-Projects/azure-ai-hub-swiss-postal-services/issues/50) with the owner. Review inherited access, fixed costs, diagnostic destinations and retention privately, separately from the inference location. Private endpoints can restrict connectivity but do not change where a tenant policy sends logs.
 
 The [hub operating limits](../hub-profile.md#operating-limits) apply. Recheck regional capacity and pricing before live tests, validate the minimum document permissions and measure repeat-analysis latency separately from the one-off trial. No expansion to uploads, real documents or customs decisions.
